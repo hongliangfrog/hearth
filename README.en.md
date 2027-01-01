@@ -1,12 +1,41 @@
+<div align="center">
+
 # Hearth
 
-> [中文说明](README.md) · **Download**: [Releases (v2.0.0 APK)](https://github.com/hongliangfrog/hearth/releases/tag/v2.0.0) · **License**: [MIT](LICENSE)
+**A local-first, privacy-first home AI butler living on your phone**  
+Data stays on your home host · Switch freely between Ollama & Cloud LLMs · 8 Specialist Agents · Fully auditable & reversible
 
-![Hearth Android App](docs/assets/hearth-home.png)
+<p>
+  <a href="https://github.com/hongliangfrog/hearth/releases/tag/v2.0.0"><img src="https://img.shields.io/badge/Release-v2.0.0%20APK-2563eb?style=flat-square&logo=android&logoColor=white" alt="Release v2.0.0" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-10b981?style=flat-square" alt="License MIT" /></a>
+  <img src="https://img.shields.io/badge/Client-Kotlin%20%2B%20Compose-7F52FF?style=flat-square&logo=kotlin&logoColor=white" alt="Kotlin" />
+  <img src="https://img.shields.io/badge/Server-TypeScript%20%2B%20MCP-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript" />
+  <img src="https://img.shields.io/badge/Privacy-Local--first-0f172a?style=flat-square" alt="Local-first" />
+</p>
 
-| Multi-Agent Chat | Group Chat (8 Specialists) | Personal Ledger & Memory |
-| :---: | :---: | :---: |
-| <img src="docs/assets/hearth-chat.jpg" width="240" alt="Hearth multi-agent chat list" /> | <img src="docs/assets/hearth-team.jpg" width="240" alt="Hearth multi-agent group chat" /> | <img src="docs/assets/hearth-profile.jpg" width="240" alt="Hearth personal ledger and memory" /> |
+<p>
+  <a href="README.md">中文说明</a> ·
+  <a href="https://github.com/hongliangfrog/hearth/releases/tag/v2.0.0">Download APK</a> ·
+  <a href="docs/MANUAL.md">Manual</a> ·
+  <a href="docs/ARCHITECTURE.md">Architecture</a>
+</p>
+
+<table align="center">
+  <tr>
+    <td align="center"><img src="docs/assets/hearth-chat.jpg" width="260" alt="Hearth multi-agent chat list" /></td>
+    <td align="center"><img src="docs/assets/hearth-team.jpg" width="260" alt="Hearth multi-agent group chat" /></td>
+    <td align="center"><img src="docs/assets/hearth-profile.jpg" width="260" alt="Hearth personal ledger and memory" /></td>
+  </tr>
+  <tr>
+    <td align="center"><sub><b>Multi-Agent Chat</b><br/>Chief Butler + 7 Specialists</sub></td>
+    <td align="center"><sub><b>Group Chat</b><br/>Collaborate & confirm before acting</sub></td>
+    <td align="center"><sub><b>Ledger & Memory</b><br/>Finances, schedules, health & notes</sub></td>
+  </tr>
+</table>
+
+</div>
+
+---
 
 A **local-first, privacy-first home AI butler** living on your phone. Your data stays on your home host while letting you freely switch between local models (Ollama) and cloud LLM APIs. Every action is auditable and reversible.
 
