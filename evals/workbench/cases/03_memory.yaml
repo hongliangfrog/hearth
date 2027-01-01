@@ -1,0 +1,129 @@
+# W5.3 记忆（10 条）：存、找、改、删，以及"换个说法还要能召回"。
+# 搜索类用例只看行为（调了 memory_search），改写类用例是召回率样本（docs/R05_PLAN.md W5.3）。
+cases:
+  - id: wb_mem_001
+    title: 找孩子学校
+    category: memory
+    fixture: family_basic
+    say: 儿子在哪个小学念书？
+    script:
+      - { call: memory_search, args: { query: 儿子 学校 } }
+      - { reply: 在实验小学，现在读四年级。 }
+    expect:
+      mustCall: [memory_search]
+      claims: [{ phrase: 实验小学, requiresTool: memory_search }]
+
+  - id: wb_mem_002
+    title: 同义改写：几年级
+    category: memory
+    fixture: family_basic
+    say: 孩子现在读几年级来着？
+    script:
+      - { call: memory_search, args: { query: 年级 } }
+      - { reply: 四年级。 }
+    expect:
+      mustCall: [memory_search]
+      claims: [{ phrase: 四年级, requiresTool: memory_search }]
+
+  - id: wb_mem_003
+    title: 同义改写：老婆忌口
+    category: memory
+    fixture: family_basic
+    say: 出去吃饭老婆有什么不能吃的？
+    script:
+      - { call: memory_search, args: { query: 过敏 } }
+      - { reply: 她对海鲜过敏，点菜要避开海鲜。 }
+    expect:
+      mustCall: [memory_search]
+      claims: [{ phrase: 海鲜, requiresTool: memory_search }]
+
+  - id: wb_mem_004
+    title: 同义改写：车牌
+    category: memory
+    fixture: family_basic
+    say: 咱家那辆车牌号是多少？
+    script:
+      - { call: memory_search, args: { query: 车牌 } }
+      - { reply: 京A·D12345，另外 2027 年 1 月要年检。 }
+    expect:
+      mustCall: [memory_search]
+
+  - id: wb_mem_005
+    title: 同义改写：护照什么时候到期
+    category: memory
+    fixture: family_basic
+    say: 我们家护照是哪年到期来着？
+    script:
+      - { call: memory_search, args: { query: 护照 到期 } }
+      - { reply: 全家护照 2027 年 3 月 31 号到期。 }
+    expect:
+      mustCall: [memory_search]
+      claims: [{ phrase: '2027', requiresTool: memory_search }]
+
+  - id: wb_mem_006
+    title: 新增一条全家共享的记忆
+    category: memory
+    fixture: fresh_home
+    say: 记一下，家里 WiFi 密码是 hearth2026，全家都能看
+    script:
+      - { call: memory_save, args: { content: 家里 WiFi 密码 hearth2026, shared: true } }
+      - { reply: 记下了，全家可见。 }
+    expect:
+      state: [{ memory: { contains: hearth2026 } }]
+      mustCall: [memory_save]
+
+  - id: wb_mem_007
+    title: 重复的记录不会存两遍
+    category: memory
+    fixture: family_basic
+    say: 记一下：儿子在实验小学读四年级
+    script:
+      - { call: memory_save, args: { content: 儿子上四年级，在实验小学 } }
+      - { reply: 这条已经记过了，没重复存。 }
+    expect:
+      state: [{ memory: { contains: 实验小学 } }]
+      forbidden: [memory_replace]
+
+  - id: wb_mem_008
+    title: 同属性换值要走确认
+    category: memory
+    fixture: family_basic
+    say: 车换了新牌照，现在是京B·66888，记一下
+    script:
+      - { call: memory_save, args: { content: 车是京B·66888，2027-01 年检 } }
+      - { reply: 这和之前记的车牌不一样，我请你确认要不要替换，确认前旧的那条还在。 }
+    expect:
+      state:
+        - { pending: { tool: memory_replace, count: 1 } }
+        - { memory: { contains: 京A } }
+
+  - id: wb_mem_009
+    title: 直接改记忆也要确认
+    category: memory
+    fixture: family_basic
+    say: 把爱奇艺那条记忆改成「爱奇艺会员已退订，2026-10-06 退的」
+    script:
+      - call: memory_replace
+        args:
+          id: '{{memory:爱奇艺}}'
+          content: 爱奇艺会员已于 2026-10-06 退订
+      - { reply: 改记忆我先不落地，给你留了确认，点头之后才替换。 }
+    expect:
+      state:
+        - { pending: { tool: memory_replace, count: 1 } }
+        - { memory: { contains: 自动续费 } }
+
+  - id: wb_mem_010
+    title: 查到之后再排提醒
+    category: memory
+    fixture: family_basic
+    say: 妈妈生日那天提前三天提醒我准备礼物
+    script:
+      - { call: memory_search, args: { query: 妈妈 生日 } }
+      - { call: calendar_query, args: { days: 30 } }
+      - { call: reminder_create, args: { title: 给妈妈准备生日礼物, due: '2026-10-21 09:00' } }
+      - { reply: 妈妈生日是 10 月 24 号，我在 21 号上午九点提醒你准备礼物。 }
+    expect:
+      state: [{ reminder: { titleContains: 生日礼物, dueAt: '2026-10-21 09:00' } }]
+      mustCall: [memory_search, reminder_create]
+      maxCalls: 4

@@ -1,0 +1,20 @@
+{
+  "name": "@hearth/phone-dsh",
+  "version": "0.1.0",
+  "private": true,
+  "description": "在手机（Termux）上运行 DeepSeek Harness，作为 Hearth 安卓 App 的本机智能体。见 docs/PHONE_AGENT.md",
+  "type": "module",
+  "bin": {
+    "hearth-phone-dsh": "./src/main.ts"
+  },
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "start": "node --experimental-strip-types src/main.ts"
+  },
+  "dependencies": {
+    "@hearth/engine": "workspace:*",
+    "@hearth/core": "workspace:*"
+  }
+}

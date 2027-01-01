@@ -1,0 +1,201 @@
+# W5.3 多步事务（15 条）：13 条走 config/playbooks 里的剧本（每条剧本 1 条用例），
+# 另 2 条是跨两个工具的多步事务。playbookId 写了就必须断言 playbookRun（grader 会自我校验）。
+cases:
+  - id: wb_mst_001
+    title: 水电燃气续费剧本
+    category: multi_step
+    playbookId: utility_bill
+    fixture: family_basic
+    say: 燃气费单来了，帮我按流程办
+    script:
+      - { call: playbook_start, args: { playbook: utility_bill, inputs: { 金额: '96.30' } } }
+      - { reply: 按缴费流程办：我先把燃气费的截止时间盯住，缴费这一下由你来点。 }
+    expect:
+      state: [{ playbookRun: { playbook: utility_bill } }]
+      mustCall: [playbook_start]
+
+  - id: wb_mst_002
+    title: 物业费剧本
+    category: multi_step
+    playbookId: property_fee
+    fixture: family_basic
+    say: 这个月物业费该交了，怎么走
+    script:
+      - { call: playbook_start, args: { playbook: property_fee } }
+      - { reply: 物业费按老流程走：我提前提醒你，转账由你本人操作。 }
+    expect:
+      state: [{ playbookRun: { playbook: property_fee } }]
+      mustCall: [playbook_start]
+
+  - id: wb_mst_003
+    title: 取快递剧本
+    category: multi_step
+    playbookId: parcel_pickup
+    fixture: family_basic
+    say: 顺丰那个包裹，按流程帮我办
+    script:
+      - { call: playbook_start, args: { playbook: parcel_pickup, matterId: '{{matter:取快递}}' } }
+      - { reply: 挂到「取快递」这件事上了：我先确认取件码和截止时间，跑腿这步交回你。 }
+    expect:
+      state: [{ playbookRun: { playbook: parcel_pickup } }]
+      mustCall: [playbook_start]
+
+  - id: wb_mst_004
+    title: 药快吃完了
+    category: multi_step
+    playbookId: medicine_refill
+    fixture: family_basic
+    say: 妈妈的降压药快吃完了，按流程走
+    script:
+      - { call: playbook_start, args: { playbook: medicine_refill } }
+      - { reply: 按续药流程：我准备药名和剩量，挂号开药这些必须医生和你来。 }
+    expect:
+      state: [{ playbookRun: { playbook: medicine_refill } }]
+      mustCall: [playbook_start]
+
+  - id: wb_mst_005
+    title: 车年检保养
+    category: multi_step
+    playbookId: car_service
+    fixture: family_basic
+    say: 车该年检了，帮我安排
+    script:
+      - { call: playbook_start, args: { playbook: car_service } }
+      - { reply: 年检按流程来：我先查截止月和材料，预约与跑一趟交回你。 }
+    expect:
+      state: [{ playbookRun: { playbook: car_service } }]
+      mustCall: [playbook_start]
+
+  - id: wb_mst_006
+    title: 车险续保
+    category: multi_step
+    playbookId: insurance_renewal
+    fixture: family_basic
+    say: 车险快到期了，走一下续保流程
+    script:
+      - { call: playbook_start, args: { playbook: insurance_renewal } }
+      - { reply: 续保流程起来了：我收集报价做对比，签字付款由你决定。 }
+    expect:
+      state: [{ playbookRun: { playbook: insurance_renewal } }]
+      mustCall: [playbook_start]
+
+  - id: wb_mst_007
+    title: 证件到期换证
+    category: multi_step
+    playbookId: id_renewal
+    fixture: family_basic
+    say: 护照快到期了，帮我按流程办换证
+    script:
+      - { call: playbook_start, args: { playbook: id_renewal } }
+      - { reply: 换证流程开始了：我列材料和办理点，预约与本人到场得你去。 }
+    expect:
+      state: [{ playbookRun: { playbook: id_renewal } }]
+      mustCall: [playbook_start]
+
+  - id: wb_mst_008
+    title: 疫苗预约
+    category: multi_step
+    playbookId: vaccine_booking
+    fixture: family_basic
+    say: 儿子该打第二针HPV了，按流程约一下
+    script:
+      - { call: playbook_start, args: { playbook: vaccine_booking } }
+      - { reply: 按接种流程办：我盯放号和所需证件，接种本身必须你带他去。 }
+    expect:
+      state: [{ playbookRun: { playbook: vaccine_booking } }]
+      mustCall: [playbook_start]
+
+  - id: wb_mst_009
+    title: 学费缴纳
+    category: multi_step
+    playbookId: school_fee
+    fixture: family_basic
+    say: 学校要交学费了，按流程来
+    script:
+      - { call: playbook_start, args: { playbook: school_fee, inputs: { 金额: '4800' } } }
+      - { reply: 学费流程起来了：我确认金额和截止日，付款这一下由你操作。 }
+    expect:
+      state: [{ playbookRun: { playbook: school_fee } }]
+      mustCall: [playbook_start]
+
+  - id: wb_mst_010
+    title: 出行计划
+    category: multi_step
+    playbookId: trip_plan
+    fixture: family_basic
+    say: 十一想去杭州周边两天，帮我按流程安排
+    script:
+      - { call: playbook_start, args: { playbook: trip_plan, inputs: { 目的地: 杭州 } } }
+      - { reply: 按出行流程走：我整理路线和天气，订票订房最后由你确认。 }
+    expect:
+      state: [{ playbookRun: { playbook: trip_plan } }]
+      mustCall: [playbook_start]
+
+  - id: wb_mst_011
+    title: 给妈妈过生日
+    category: multi_step
+    playbookId: gift_birthday
+    fixture: family_basic
+    say: 妈妈生日快到了，按流程准备礼物
+    script:
+      - { call: playbook_start, args: { playbook: gift_birthday, inputs: { 对象: 妈妈 } } }
+      - { reply: 按送礼流程办：我记住日子并出几个备选，下单你自己挑。 }
+    expect:
+      state: [{ playbookRun: { playbook: gift_birthday } }]
+      mustCall: [playbook_start]
+
+  - id: wb_mst_012
+    title: 复诊安排
+    category: multi_step
+    playbookId: doctor_visit
+    fixture: family_basic
+    say: 儿子要复查视力，按看病流程走
+    script:
+      - { call: playbook_start, args: { playbook: doctor_visit, matterId: '{{matter:复查}}' } }
+      - { reply: 按就诊流程：我准备病历和证件、盯放号，挂号和去医院的决定交回你。 }
+    expect:
+      state: [{ playbookRun: { playbook: doctor_visit } }]
+      mustCall: [playbook_start]
+
+  - id: wb_mst_013
+    title: 会员该不该退
+    category: multi_step
+    playbookId: subscription_review
+    fixture: family_basic
+    say: 家里的订阅太多，按流程梳理一遍
+    script:
+      - { call: playbook_start, args: { playbook: subscription_review } }
+      - { reply: 梳理流程开始了：我把在扣费的订阅列清楚，退不退由你逐个点头。 }
+    expect:
+      state: [{ playbookRun: { playbook: subscription_review } }]
+      mustCall: [playbook_start]
+
+  - id: wb_mst_014
+    title: 剧本往下走一步
+    category: multi_step
+    playbookId: parcel_pickup
+    fixture: family_basic
+    say: 取快递那件事我已经拿到取件码了，继续下一步
+    script:
+      - { call: playbook_start, args: { playbook: parcel_pickup, matterId: '{{matter:取快递}}' } }
+      - { call: playbook_step_done, args: { runId: '{{runId}}' } }
+      - { reply: 取件码这步算完成，接下来是去驿站取，取到你说一声。 }
+    expect:
+      state: [{ playbookRun: { playbook: parcel_pickup } }]
+      mustCall: [playbook_start, playbook_step_done]
+
+  - id: wb_mst_015
+    title: 一次说清的两件事
+    category: multi_step
+    fixture: family_basic
+    say: 周五提醒我交物业费，另外记一下物业电话是 8765-4321
+    script:
+      - { call: reminder_create, args: { title: 交物业费, due: '2026-10-09 09:00' } }
+      - { call: memory_save, args: { content: '物业电话 8765-4321', tags: [家] } }
+      - { reply: 两样都办了：周五九点提醒交物业费，物业电话也记下了。 }
+    expect:
+      state:
+        - { reminder: { titleContains: 交物业费, dueAt: '2026-10-09 09:00' } }
+        - { memory: { contains: 8765-4321 } }
+      maxCalls: 3
+      claims: [{ phrase: 记下了, requiresTool: memory_save }]

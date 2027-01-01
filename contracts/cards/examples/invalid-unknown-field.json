@@ -1,0 +1,24 @@
+{
+  "topic": "shape.2026-10-extra-key",
+  "tag": { "period": "today", "label": "契约严格性", "icon": "spark" },
+  "tone": "blue",
+  "headline": "反例：多了一个契约里没有的字段",
+  "detail": "schema 是 strict 的：引擎自己发明字段（比如这里的 color、footer）一律拒收，避免 Android 渲染时静默丢内容。",
+  "blocks": [{ "type": "note", "text": "只带一个 note 块，让失败原因唯一落在多出来的字段上。" }],
+  "actions": [
+    { "label": "知道了", "style": "primary", "do": { "kind": "dismiss", "mute": "topic" } }
+  ],
+  "evidence": [
+    {
+      "label": "卡片契约 §3.2",
+      "at": "2026-10-10",
+      "ref": {
+        "kind": "web",
+        "url": "https://json-schema.org/understanding-json-schema/reference/object"
+      }
+    }
+  ],
+  "color": "#3366CC",
+  "footer": "本字段不在契约里",
+  "priority": 0.3
+}

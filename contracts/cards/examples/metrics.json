@@ -1,0 +1,35 @@
+{
+  "topic": "money.2026-10-week-spend",
+  "tag": { "period": "week", "label": "钱", "icon": "wallet" },
+  "tone": "green",
+  "headline": "这周支出比上周多了 480，主要花在两处",
+  "detail": "外卖和打车各涨了一截，其余项目都在预算内；月度预算还剩 860。",
+  "blocks": [
+    {
+      "type": "metrics",
+      "items": [
+        { "label": "本周支出", "value": "2,140 元", "trend": "up" },
+        { "label": "外卖", "value": "612 元", "trend": "up" },
+        { "label": "打车", "value": "305 元", "trend": "up" },
+        { "label": "预算余量", "value": "860 元", "trend": "down" }
+      ]
+    }
+  ],
+  "actions": [
+    { "label": "看这周的账", "style": "primary", "do": { "kind": "open", "target": "money" } },
+    { "label": "这周先不管", "style": "secondary", "do": { "kind": "dismiss", "mute": "24h" } }
+  ],
+  "evidence": [
+    {
+      "label": "本周账目汇总",
+      "at": "2026-10-09",
+      "ref": { "kind": "txn", "id": "txn_5a02bd8e6c14" }
+    },
+    {
+      "label": "月度预算 3,000 元",
+      "at": "2026-10-01",
+      "ref": { "kind": "memory", "id": "mem_e4170a9c2f8b" }
+    }
+  ],
+  "priority": 0.5
+}

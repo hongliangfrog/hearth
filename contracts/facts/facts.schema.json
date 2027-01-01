@@ -1,0 +1,536 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "FactInput",
+  "description": "事实层输入（六类实体）。由 scripts/gen-contracts.ts 从 packages/core/src/facts.ts 生成，请勿手改。",
+  "input": {
+    "anyOf": [
+      {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "default": 0.8
+          },
+          "attrs": {
+            "type": "object",
+            "additionalProperties": {},
+            "default": {}
+          },
+          "kind": {
+            "type": "string",
+            "const": "person"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 30
+          },
+          "relation": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 20
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "phoneTail": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 4
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          }
+        },
+        "required": [
+          "title",
+          "kind",
+          "name"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "default": 0.8
+          },
+          "attrs": {
+            "type": "object",
+            "additionalProperties": {},
+            "default": {}
+          },
+          "kind": {
+            "type": "string",
+            "const": "money"
+          },
+          "moneyKind": {
+            "type": "string",
+            "enum": [
+              "payment",
+              "bill",
+              "subscription",
+              "loan",
+              "lend",
+              "insurance"
+            ]
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "in",
+              "out"
+            ]
+          },
+          "amountCents": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "currency": {
+            "type": "string",
+            "maxLength": 4,
+            "default": "CNY"
+          },
+          "counterparty": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 60
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "category": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 20
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "accountTail": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 8
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "title",
+          "kind",
+          "moneyKind",
+          "direction",
+          "amountCents",
+          "occurredAt"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "default": 0.8
+          },
+          "attrs": {
+            "type": "object",
+            "additionalProperties": {},
+            "default": {}
+          },
+          "kind": {
+            "type": "string",
+            "const": "commitment"
+          },
+          "who": {
+            "type": "string",
+            "maxLength": 30
+          },
+          "toWhom": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 30
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "what": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "dueAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          }
+        },
+        "required": [
+          "title",
+          "kind",
+          "who",
+          "what"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "default": 0.8
+          },
+          "attrs": {
+            "type": "object",
+            "additionalProperties": {},
+            "default": {}
+          },
+          "kind": {
+            "type": "string",
+            "const": "asset_doc"
+          },
+          "docType": {
+            "type": "string",
+            "enum": [
+              "id_card",
+              "passport",
+              "driver",
+              "vehicle",
+              "property",
+              "contract",
+              "insurance",
+              "warranty",
+              "other"
+            ]
+          },
+          "holder": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 30
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "numberTail": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 8
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "issuedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "default": null
+          },
+          "expiresAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "default": null
+          }
+        },
+        "required": [
+          "title",
+          "kind",
+          "docType"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "default": 0.8
+          },
+          "attrs": {
+            "type": "object",
+            "additionalProperties": {},
+            "default": {}
+          },
+          "kind": {
+            "type": "string",
+            "const": "health"
+          },
+          "person": {
+            "type": "string",
+            "maxLength": 30
+          },
+          "healthKind": {
+            "type": "string",
+            "enum": [
+              "checkup",
+              "lab",
+              "medication",
+              "visit",
+              "vaccine"
+            ]
+          },
+          "metric": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 20
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 12
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "refRange": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 24
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "abnormal": {
+            "type": "boolean",
+            "default": false
+          },
+          "measuredAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "default": null
+          }
+        },
+        "required": [
+          "title",
+          "kind",
+          "person",
+          "healthKind"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "default": 0.8
+          },
+          "attrs": {
+            "type": "object",
+            "additionalProperties": {},
+            "default": {}
+          },
+          "kind": {
+            "type": "string",
+            "const": "place"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "placeKind": {
+            "type": "string",
+            "enum": [
+              "home",
+              "work",
+              "school",
+              "hospital",
+              "other"
+            ],
+            "default": "other"
+          },
+          "addressHint": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 80
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          }
+        },
+        "required": [
+          "title",
+          "kind",
+          "name"
+        ],
+        "additionalProperties": false
+      }
+    ]
+  },
+  "domains": [
+    {
+      "id": "money",
+      "title": "钱",
+      "kinds": [
+        "money"
+      ]
+    },
+    {
+      "id": "schedule",
+      "title": "日程",
+      "kinds": []
+    },
+    {
+      "id": "assets",
+      "title": "证件与资产",
+      "kinds": [
+        "asset_doc"
+      ]
+    },
+    {
+      "id": "health",
+      "title": "健康",
+      "kinds": [
+        "health"
+      ]
+    },
+    {
+      "id": "people",
+      "title": "人与承诺",
+      "kinds": [
+        "person",
+        "commitment"
+      ]
+    },
+    {
+      "id": "home",
+      "title": "家庭事务",
+      "kinds": [
+        "place"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "deviceId": "dev-1a2b3c",
+  "ops": [
+    {
+      "opId": "dev-1a2b3c:rec:r-7f3a:1",
+      "hlc": "1761480000001-00000-dev-1a2b3c",
+      "tbl": "rec",
+      "pk": "r-7f3a",
+      "kind": "upsert",
+      "row": {
+        "id": "r-7f3a",
+        "kind": "matter",
+        "status": "open",
+        "title": "给妈打电话",
+        "body": "",
+        "due": 1761523200000,
+        "amountCents": null,
+        "source": "agent",
+        "sourceRef": null,
+        "dedupe": null,
+        "data": {},
+        "createdAt": 1761480000000,
+        "updatedAt": 1761480000000
+      }
+    },
+    {
+      "opId": "dev-1a2b3c:chunk:note-1a:2",
+      "hlc": "1761480000002-00000-dev-1a2b3c",
+      "tbl": "chunk",
+      "pk": "note-1a",
+      "kind": "upsert",
+      "row": {
+        "id": "note-1a",
+        "source": "journal",
+        "title": "国庆",
+        "date": "2026-10-02",
+        "sensitivity": "private",
+        "text": "国庆第二天去了千岛湖",
+        "createdAt": 1761480000000
+      }
+    },
+    {
+      "opId": "dev-1a2b3c:audit:a-0001:3",
+      "hlc": "1761480000003-00000-dev-1a2b3c",
+      "tbl": "audit",
+      "pk": "a-0001",
+      "kind": "upsert",
+      "row": {
+        "at": "2026-10-26T12:00:00Z",
+        "model": "qwen3.8-flash",
+        "zone": "cloud",
+        "tools": [
+          "reminder_create"
+        ],
+        "messages": 6,
+        "chars": 5321,
+        "masked": {
+          "cn_mobile": 1
+        },
+        "latencyMs": 2310,
+        "ok": true
+      }
+    },
+    {
+      "opId": "dev-1a2b3c:rec:r-old:4",
+      "hlc": "1761480000004-00000-dev-1a2b3c",
+      "tbl": "rec",
+      "pk": "r-old",
+      "kind": "delete",
+      "row": null
+    }
+  ],
+  "live": {
+    "rec": [
+      "r-7f3a"
+    ],
+    "chunk": [
+      "note-1a"
+    ]
+  }
+}

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hearth_accessibility_label">Hearth 管家</string>
+    <string name="hearth_accessibility_description">让管家看懂你正在用的 App 屏幕（订单、行程、聊天里的安排），并在你确认后替你点按、填写、翻页。只在管家需要时读取当前一屏，不记录按键；支付、银行、密码类 App 不读也不点，涉及付款的一屏会交还给你。</string>
+</resources>

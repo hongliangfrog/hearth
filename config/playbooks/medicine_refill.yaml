@@ -1,0 +1,29 @@
+id: medicine_refill
+title: 常用药补货
+kinds: [todo]
+keywords: [补药, 吃完了, 药快没了, 续药, 降压药, 常用药]
+needs:
+  - key: who
+    ask: 谁的药？
+    type: text
+  - key: med
+    ask: 什么药？
+    memoryHint: 用药
+    type: text
+steps:
+  - id: stock
+    title: 估算还剩几天
+    kind: auto
+    hint: 根据记忆里 {{who}} 的 {{med}} 用量和上次购买时间，估算还能吃几天。只做估算，不调整剂量。
+    tools: [memory_search]
+  - id: remind
+    title: 快吃完前提醒
+    kind: auto
+    hint: 在只剩 5 天时提醒补药。
+    tools: [reminder_create]
+    dueOffsetDays: 5
+  - id: buy
+    title: 你来购买
+    kind: handoff
+    hint: 购药由你本人完成（处方药需要医生开具），我把常用药房和价格整理好。
+example: 爸爸的降压药快吃完了

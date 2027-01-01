@@ -1,0 +1,8 @@
+# 干净的家：什么历史记录都没有。用于「事前不存在 → 事后必须存在」这类断言。
+household:
+  name: 刚搬进来的家
+  timezone: Asia/Shanghai
+  ownerName: 主人
+
+members:
+  - { name: 老婆, role: adult }

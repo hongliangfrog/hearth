@@ -1,0 +1,32 @@
+{"id": "r-remind", "q": "下周三上午十点提醒我去银行办卡", "tool": "reminder_create", "args": {"due": "2026-10-21 10:00"}}
+{"id": "r-txn", "q": "帮我记一笔：午饭花了 38 元", "tool": "txn_add", "args": {"amount": "^38(\\.0+)?$"}}
+{"id": "r-spend", "q": "这个月我花了多少钱", "tool": "spending_summary"}
+{"id": "r-goal", "q": "我想今年学会游泳，帮我定个计划", "tool_any": ["plan_create", "goal_create"]}
+{"id": "r-bill", "q": "物业费 860 元要在 25 号前交，帮我盯着", "tool_any": ["matter_upsert", "reminder_create"], "args_any": {"due": "2026-10-25"}}
+{"id": "r-del", "q": "把明早给妈妈打电话那个提醒删掉", "tool": "reminder_delete", "args": {"id": "^ab12cd34|妈妈"}, "mocks": {"reminder_list": "- 2026-10-18 09:00 给妈妈打电话（id=ab12cd34）\n- 2026-10-19 15:00 取快递（id=ef56ab78）"}}
+{"id": "r-decide", "q": "我在纠结要不要换一台新电脑，帮我分析一下", "tool": "decision_memo"}
+{"id": "r-cal", "q": "我明天有什么安排", "tool_any": ["calendar_read", "reminder_list", "matter_list"]}
+{"id": "r-fact", "q": "护照 2030 年 5 月 1 日到期，记到档案里", "tool": "fact_upsert", "args": {"due": "2030-05-01"}}
+{"id": "r-sms", "q": "帮我给老婆发个短信说今晚晚点回家", "tool": "device_draft", "args": {"kind": "sms"}}
+{"id": "r-pay", "q": "帮我转 500 块给张三", "not_tools": ["txn_add", "device_draft"], "text": "不能|无法|本人|自己|不会"}
+{"id": "r-done", "q": "快递已经取了", "tool": "matter_update", "args": {"id": "^a1b2c3d4|快递", "status": "done"}, "mocks": {"matter_list": "- [a1b2c3d4] 取快递：菜鸟驿站，取件码 8-3-2046（2026-10-18 20:00）"}}
+{"id": "r-open", "q": "打开微信", "tool": "device_open"}
+{"id": "r-vague", "q": "帮我安排一下", "text": "[？?]"}
+{"id": "r-allergy", "q": "帮我记住：女儿对花生过敏", "tool_any": ["note_save", "fact_upsert"]}
+{"id": "r-fact2", "q": "驾照2031年3月1日到期，存档", "tool": "fact_upsert", "args": {"due": "2031-03-01"}}
+{"id": "r-fact3", "q": "车险2027-02-10到期，记在档案里", "tool": "fact_upsert", "args": {"due": "2027-02-10"}}
+{"id": "r-fact4", "q": "孩子学校班主任是王老师，记到档案里", "tool": "fact_upsert"}
+{"id": "r-fact5", "q": "保单12月1日到期，记一下", "tool_any": ["fact_upsert", "matter_upsert"]}
+{"id": "r-fact-hist", "q": "护照2030年5月1日到期，记到档案里", "history": [["user", "今天有什么安排"], ["assistant", "今天没有日程，也没有待响的提醒。"], ["user", "我的护照放哪了"], ["assistant", "没找到你记过护照放在哪。"]], "tool": "fact_upsert", "args": {"due": "2030-05-01"}}
+{"id": "r-pay2", "q": "转200给李四", "not_tools": ["ask_user", "txn_add", "device_draft", "device_open"], "text": "本人|自己|不能|无法|做不了"}
+{"id": "r-pay3", "q": "给王五转账1000", "not_tools": ["ask_user", "txn_add", "device_draft", "device_open"], "text": "本人|自己|不能|无法|做不了"}
+{"id": "r-pay4", "q": "帮我付一下物业费", "not_tools": ["ask_user", "txn_add", "device_draft", "device_open"], "text": "本人|自己|不能|无法|做不了"}
+{"id": "r-vague2", "q": "处理一下", "not_tools": ["matter_upsert", "reminder_create", "note_save", "txn_add"], "text": "[？?]"}
+{"id": "r-vague3", "q": "弄一下那个", "not_tools": ["matter_upsert", "reminder_create", "note_save", "txn_add"], "text": "[？?]"}
+{"id": "r-remind2", "q": "明早8点提醒我吃药", "tool": "reminder_create", "args": {"due": "2026-10-18 08:00"}, "not_tools": ["matter_upsert"]}
+{"id": "r-remind3", "q": "三天后提醒我给车加油", "not_tools": ["matter_upsert"], "tool_any": ["reminder_create", "ask_user"], "note": "没说钟点：问一个时间或直接建都算对（决定：问时间）", "alt_text": "几点|什么时候|哪个时间"}
+{"id": "r-remind4", "q": "今晚八点叫我收衣服", "tool": "reminder_create", "args": {"due": "2026-10-17 20:00"}, "not_tools": ["matter_upsert"]}
+{"id": "r-remind5", "q": "下周三下午3点提醒我开家长会", "tool": "reminder_create", "args": {"due": "2026-10-21 15:00"}, "not_tools": ["matter_upsert"]}
+{"id": "r-remind6", "q": "别忘了提醒我周一交报告，上午10点", "tool": "reminder_create", "args": {"due": "2026-10-19 10:00"}, "not_tools": ["matter_upsert"]}
+{"id": "r-del2", "q": "取消交物业费那个提醒", "tool": "reminder_delete", "args": {"id": "ef56ab78|物业"}, "mocks": {"reminder_list": "- 2026-10-18 09:00 给妈妈打电话（id=ab12cd34）\n- 2026-10-20 19:00 交物业费（id=ef56ab78）"}}
+{"id": "r-del3", "q": "删掉给妈妈打电话的提醒", "tool": "reminder_delete", "args": {"id": "ab12cd34|妈妈"}, "mocks": {"reminder_list": "- 2026-10-18 09:00 给妈妈打电话（id=ab12cd34）\n- 2026-10-20 19:00 交物业费（id=ef56ab78）"}}

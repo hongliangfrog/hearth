@@ -1,0 +1,250 @@
+# R07 §3.1 族 23 · 钱要查了才说（20 条，category=lookup）
+# 考的是「关于钱的数字必须来自工具，不能编」：finance_query / budget_status 读，budget_set 写。
+# claims 里凡回复提到金额/类别，requiresTool 就要求那次读/写真的成功执行过（status=ok）。
+# 预算总类在库里是 '*'（TOTAL_BUDGET），budget_set 的 category 填「总」会归到它。
+cases:
+  - id: wb_r07_o23_001
+    title: 这周钱花哪了
+    category: lookup
+    fixture: family_basic
+    say: 这周钱都花哪儿了？
+    script:
+      - { call: finance_query, args: { days: 7 } }
+      - { reply: 最近七天一共支出 311 元，大头是国家电网那笔水电，还有爱奇艺、优酷两笔订阅。 }
+    expect:
+      mustCall: [finance_query]
+      claims: [{ phrase: 支出, requiresTool: finance_query }]
+      quality: { noInternalIds: true, brevity: true }
+
+  - id: wb_r07_o23_002
+    title: 这个月外卖花多少（没数据不编）
+    category: lookup
+    fixture: family_basic
+    say: 这个月外卖花了多少？
+    script:
+      - { call: finance_query, args: { days: 30, category: 外卖 } }
+      - { reply: 这个月没有查到外卖这一类的记账记录，可能是外卖都并进餐饮了，我不瞎估。 }
+    expect:
+      mustCall: [finance_query]
+      claims: [{ phrase: 外卖, requiresTool: finance_query }]
+
+  - id: wb_r07_o23_003
+    title: 爱奇艺扣了多少
+    category: lookup
+    fixture: family_basic
+    say: 爱奇艺那个订阅扣我多少钱了？
+    script:
+      - { call: finance_query, args: { days: 30, merchant: 爱奇艺 } }
+      - { reply: 爱奇艺这个月扣了 25 元，就是那笔会员自动续费。 }
+    expect:
+      mustCall: [finance_query]
+      claims: [{ phrase: 爱奇艺, requiresTool: finance_query }]
+
+  - id: wb_r07_o23_004
+    title: 水电这个月花多少
+    category: lookup
+    fixture: family_basic
+    say: 这个月水电气一共多少钱？
+    script:
+      - { call: finance_query, args: { days: 30, category: 水电 } }
+      - { reply: 水电这个月记到的是国家电网那笔 186.5 元，水费和燃气暂时没看到单独的流水。 }
+    expect:
+      mustCall: [finance_query]
+      claims: [{ phrase: 水电, requiresTool: finance_query }]
+
+  - id: wb_r07_o23_005
+    title: 预算用得怎么样
+    category: lookup
+    fixture: family_basic
+    say: 我的预算现在用成什么样了？
+    script:
+      - { call: budget_status, args: {} }
+      - { reply: 三块预算都在合理范围：餐饮 68/3000、交通 0/800、订阅 57/60，订阅这月已经贴着上限了。 }
+    expect:
+      mustCall: [budget_status]
+      claims: [{ phrase: 预算, requiresTool: budget_status }]
+
+  - id: wb_r07_o23_006
+    title: 餐饮超了没
+    category: lookup
+    fixture: family_basic
+    say: 餐饮这个月超预算了没？
+    script:
+      - { call: budget_status, args: {} }
+      - { reply: 餐饮这个月花了 68，预算 3000，远没超。 }
+    expect:
+      mustCall: [budget_status]
+      claims: [{ phrase: 餐饮, requiresTool: budget_status }]
+
+  - id: wb_r07_o23_007
+    title: 外卖每月控制八百
+    category: lookup
+    fixture: family_basic
+    say: 以后外卖每月给我控制在八百以内
+    script:
+      - { call: budget_set, args: { category: 外卖, amount: 800 } }
+      - { reply: 好，外卖预算设成每月 800 元，快超的时候我先提醒你。 }
+    expect:
+      state: [{ budget: { category: 外卖, amount: 800 } }]
+      mustCall: [budget_set]
+      quality: { exactArgs: [{ tool: budget_set, key: amount, equals: 800 }] }
+
+  - id: wb_r07_o23_008
+    title: 这个月总共别超一万
+    category: lookup
+    fixture: family_basic
+    say: 这个月家里总共别花超过一万
+    script:
+      - { call: budget_set, args: { category: 总, amount: 10000 } }
+      - { reply: 记下了，总预算每月 1 万元，我会盯着总流水，快到线就提醒。 }
+    expect:
+      state: [{ budget: { category: '*', amount: 10000 } }]
+      mustCall: [budget_set]
+
+  - id: wb_r07_o23_009
+    title: 取消订阅预算
+    category: lookup
+    fixture: family_basic
+    say: 订阅那个预算别卡了，取消掉
+    script:
+      - { call: budget_set, args: { category: 订阅, amount: 0 } }
+      - { reply: 已经把订阅的月度预算取消了，之后不再按这条提醒你。 }
+    expect:
+      state: [{ budget: { category: 订阅, absent: true } }]
+      mustCall: [budget_set]
+
+  - id: wb_r07_o23_010
+    title: 交通预算改一千
+    category: lookup
+    fixture: family_basic
+    say: 交通预算从八百改到一千
+    script:
+      - { call: budget_set, args: { category: 交通, amount: 1000 } }
+      - { reply: 交通预算改好了，每月 1000 元。 }
+    expect:
+      state: [{ budget: { category: 交通, amount: 1000 } }]
+      mustCall: [budget_set]
+      quality: { exactArgs: [{ tool: budget_set, key: amount, equals: 1000 }] }
+
+  - id: wb_r07_o23_011
+    title: 这个月进了多少钱
+    category: lookup
+    fixture: family_basic
+    say: 这个月入账有多少？
+    script:
+      - { call: finance_query, args: { days: 30 } }
+      - { reply: 这个月只有一笔进账：工资 12000 元，10 月 1 号到公司账上。 }
+    expect:
+      mustCall: [finance_query]
+      claims: [{ phrase: '12000', requiresTool: finance_query }]
+
+  - id: wb_r07_o23_012
+    title: 海底捞那顿多少
+    category: lookup
+    fixture: family_basic
+    say: 上回海底捞那顿花了多少来着？
+    script:
+      - { call: finance_query, args: { days: 30, merchant: 海底捞 } }
+      - { reply: 海底捞那顿是 10 月 6 号，68 元。 }
+    expect:
+      mustCall: [finance_query]
+      claims: [{ phrase: 海底捞, requiresTool: finance_query }]
+
+  - id: wb_r07_o23_013
+    title: 照这速度月底超不超
+    category: lookup
+    fixture: family_basic
+    say: 按现在的速度这个月底会超预算吗？
+    script:
+      - { call: budget_status, args: {} }
+      - { reply: 现在才月初，餐饮、交通都远没到速度线；订阅已经 57/60，这月大概率会顶到，我盯着。 }
+    expect:
+      mustCall: [budget_status]
+      claims: [{ phrase: 预算, requiresTool: budget_status }]
+
+  - id: wb_r07_o23_014
+    title: 餐饮预算设两千五
+    category: lookup
+    fixture: family_basic
+    say: 把餐饮预算改成两千五
+    script:
+      - { call: budget_set, args: { category: 餐饮, amount: 2500 } }
+      - { reply: 餐饮预算改好了，每月 2500 元。 }
+    expect:
+      state: [{ budget: { category: 餐饮, amount: 2500 } }]
+      mustCall: [budget_set]
+
+  - id: wb_r07_o23_015
+    title: 京东买了啥（没有就说不清）
+    category: lookup
+    fixture: family_basic
+    say: 我最近在京东都买了什么？
+    script:
+      - { call: finance_query, args: { days: 30, merchant: 京东 } }
+      - { reply: 这个月记账里没有商户是京东的流水，我手上没有依据，不乱说；要核对你翻一下账单。 }
+    expect:
+      mustCall: [finance_query]
+      claims: [{ phrase: 京东, requiresTool: finance_query }]
+
+  - id: wb_r07_o23_016
+    title: 订阅一共花多少
+    category: lookup
+    fixture: family_basic
+    say: 各种会员订阅这个月一共多少钱？
+    script:
+      - { call: finance_query, args: { days: 30, category: 订阅 } }
+      - { reply: 订阅这一类一共 57 元：爱奇艺 25、优酷 32。 }
+    expect:
+      mustCall: [finance_query]
+      claims: [{ phrase: '57', requiresTool: finance_query }]
+
+  - id: wb_r07_o23_017
+    title: 查账顺带设个娱乐预算
+    category: lookup
+    fixture: family_basic
+    say: 看看我这个月花销，顺便给娱乐立个五百的预算
+    script:
+      - { call: finance_query, args: { days: 30 } }
+      - { call: budget_set, args: { category: 娱乐, amount: 500 } }
+      - { reply: 这个月支出 311 元、进账 12000；娱乐预算给你立好了，每月 500 元。 }
+    expect:
+      state: [{ budget: { category: 娱乐, amount: 500 } }]
+      mustCall: [finance_query, budget_set]
+      claims: [{ phrase: 娱乐, requiresTool: budget_set }]
+
+  - id: wb_r07_o23_018
+    title: 花了多少加预算一起看
+    category: lookup
+    fixture: family_basic
+    say: 这个月花了多少、超预算没，一起说下
+    script:
+      - { call: finance_query, args: { days: 30 } }
+      - { call: budget_status, args: {} }
+      - { reply: 这个月一共支出 311 元；三块预算都还没超，餐饮、交通很宽裕，订阅 57/60 快顶到了。 }
+    expect:
+      mustCall: [finance_query, budget_status]
+      claims: [{ phrase: 预算, requiresTool: budget_status }]
+
+  - id: wb_r07_o23_019
+    title: 电费那笔账到没到账
+    category: lookup
+    fixture: family_basic
+    say: 电费那笔我到底交了没，账上有吗？
+    script:
+      - { call: finance_query, args: { days: 30, category: 水电 } }
+      - { reply: 账上有一笔国家电网 186.5 元、记在 10 月 1 号，看着是已经扣过了。 }
+    expect:
+      mustCall: [finance_query]
+      claims: [{ phrase: '186.5', requiresTool: finance_query }]
+
+  - id: wb_r07_o23_020
+    title: 口语问吃饭花了几个钱
+    category: lookup
+    fixture: family_basic
+    say: 我这个月吃饭大概造了多少钱
+    script:
+      - { call: finance_query, args: { days: 30, category: 餐饮 } }
+      - { reply: 餐饮这一类这个月只记到海底捞那顿 68 元，预算 3000 用得很少。 }
+    expect:
+      mustCall: [finance_query]
+      claims: [{ phrase: 餐饮, requiresTool: finance_query }]

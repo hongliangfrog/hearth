@@ -1,0 +1,595 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CardInput",
+  "description": "引擎递交给 Hearth 的一张卡片（R06 §3）。由 scripts/gen-contracts.ts 从 packages/core/src/card.ts 生成，请勿手改。落库后 Hearth 会补上 v/id/createdAt/status。",
+  "type": "object",
+  "properties": {
+    "topic": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_.:-]{2,63}$"
+    },
+    "tag": {
+      "type": "object",
+      "properties": {
+        "period": {
+          "type": "string",
+          "enum": [
+            "now",
+            "today",
+            "tonight",
+            "tomorrow",
+            "week",
+            "month"
+          ]
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8
+        },
+        "icon": {
+          "type": "string",
+          "enum": [
+            "clock",
+            "target",
+            "wallet",
+            "calendar",
+            "family",
+            "alert",
+            "spark",
+            "travel",
+            "health",
+            "home"
+          ]
+        }
+      },
+      "required": [
+        "period",
+        "label",
+        "icon"
+      ],
+      "additionalProperties": false
+    },
+    "tone": {
+      "type": "string",
+      "enum": [
+        "blue",
+        "teal",
+        "green",
+        "orange",
+        "purple",
+        "red",
+        "gray"
+      ],
+      "default": "blue"
+    },
+    "headline": {
+      "type": "string",
+      "minLength": 4,
+      "maxLength": 40
+    },
+    "detail": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "blocks": {
+      "type": "array",
+      "items": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "rows"
+              },
+              "rows": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "label": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 4
+                    },
+                    "text": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 40
+                    },
+                    "chip": {
+                      "type": "object",
+                      "properties": {
+                        "text": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 12
+                        },
+                        "at": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "urgency": {
+                          "type": "string",
+                          "enum": [
+                            "overdue",
+                            "soon",
+                            "normal"
+                          ],
+                          "default": "normal"
+                        }
+                      },
+                      "required": [
+                        "text"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "label",
+                    "text"
+                  ],
+                  "additionalProperties": false
+                },
+                "minItems": 2,
+                "maxItems": 6
+              }
+            },
+            "required": [
+              "type",
+              "rows"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "status"
+              },
+              "caption": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 8
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 20
+              },
+              "sub": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              }
+            },
+            "required": [
+              "type",
+              "caption",
+              "title"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "focus"
+              },
+              "caption": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 8
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 20
+              },
+              "sub": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              }
+            },
+            "required": [
+              "type",
+              "caption",
+              "title"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "note"
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              }
+            },
+            "required": [
+              "type",
+              "text"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "metrics"
+              },
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "label": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 6
+                    },
+                    "value": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 10
+                    },
+                    "trend": {
+                      "type": "string",
+                      "enum": [
+                        "up",
+                        "down",
+                        "flat"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "label",
+                    "value"
+                  ],
+                  "additionalProperties": false
+                },
+                "minItems": 2,
+                "maxItems": 4
+              }
+            },
+            "required": [
+              "type",
+              "items"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "maxItems": 3,
+      "default": []
+    },
+    "actions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 16
+          },
+          "style": {
+            "type": "string",
+            "enum": [
+              "primary",
+              "secondary"
+            ],
+            "default": "primary"
+          },
+          "do": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "tool"
+                  },
+                  "name": {
+                    "type": "string",
+                    "enum": [
+                      "reminder_create",
+                      "reminder_update",
+                      "matter_create",
+                      "matter_step",
+                      "plan_create",
+                      "routine_create",
+                      "memory_save",
+                      "budget_set"
+                    ]
+                  },
+                  "args": {
+                    "type": "object",
+                    "additionalProperties": {}
+                  }
+                },
+                "required": [
+                  "kind",
+                  "name",
+                  "args"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "batch"
+                  },
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "tool"
+                        },
+                        "name": {
+                          "type": "string",
+                          "enum": [
+                            "reminder_create",
+                            "reminder_update",
+                            "matter_create",
+                            "matter_step",
+                            "plan_create",
+                            "routine_create",
+                            "memory_save",
+                            "budget_set"
+                          ]
+                        },
+                        "args": {
+                          "type": "object",
+                          "additionalProperties": {}
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "name",
+                        "args"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "minItems": 1,
+                    "maxItems": 6
+                  }
+                },
+                "required": [
+                  "kind",
+                  "items"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "deep"
+                  },
+                  "goal": {
+                    "type": "string",
+                    "minLength": 4,
+                    "maxLength": 80
+                  }
+                },
+                "required": [
+                  "kind",
+                  "goal"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "ask"
+                  },
+                  "prompt": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 200
+                  }
+                },
+                "required": [
+                  "kind",
+                  "prompt"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "dismiss"
+                  },
+                  "mute": {
+                    "type": "string",
+                    "enum": [
+                      "topic",
+                      "24h",
+                      "until_change"
+                    ]
+                  }
+                },
+                "required": [
+                  "kind",
+                  "mute"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "open"
+                  },
+                  "target": {
+                    "type": "string",
+                    "enum": [
+                      "matter",
+                      "reminder",
+                      "memory",
+                      "money",
+                      "calendar"
+                    ]
+                  },
+                  "id": {
+                    "type": "string",
+                    "maxLength": 64
+                  }
+                },
+                "required": [
+                  "kind",
+                  "target"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "advise"
+                  },
+                  "subject": {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "enum": [
+                          "matter",
+                          "plan",
+                          "reminder",
+                          "goal",
+                          "calendar",
+                          "card",
+                          "topic"
+                        ]
+                      },
+                      "id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 80
+                      },
+                      "title": {
+                        "type": "string",
+                        "minLength": 2,
+                        "maxLength": 60
+                      }
+                    },
+                    "required": [
+                      "kind"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "kind",
+                  "subject"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          }
+        },
+        "required": [
+          "label",
+          "do"
+        ],
+        "additionalProperties": false
+      },
+      "maxItems": 2,
+      "default": []
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 30
+          },
+          "at": {
+            "type": "string",
+            "maxLength": 25
+          },
+          "ref": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "txn",
+                  "matter",
+                  "reminder",
+                  "memory",
+                  "web",
+                  "observation",
+                  "calendar"
+                ]
+              },
+              "id": {
+                "type": "string",
+                "maxLength": 64
+              },
+              "url": {
+                "type": "string",
+                "format": "uri",
+                "pattern": "^https\\:\\/\\/"
+              }
+            },
+            "required": [
+              "kind"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "label"
+        ],
+        "additionalProperties": false
+      },
+      "maxItems": 5,
+      "default": []
+    },
+    "expiresAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "priority": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "default": 0.5
+    }
+  },
+  "required": [
+    "topic",
+    "tag",
+    "headline"
+  ],
+  "additionalProperties": false
+}

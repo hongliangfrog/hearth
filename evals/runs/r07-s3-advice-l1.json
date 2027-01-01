@@ -1,0 +1,3491 @@
+{
+  "generatedAt": "2026-10-11T09:56:50.678Z",
+  "timezone": "Asia/Shanghai",
+  "mode": "replay",
+  "profile": "home",
+  "totals": {
+    "cases": 30,
+    "passed": 30,
+    "failed": 0,
+    "calls": 30,
+    "invalidArgs": 0,
+    "falseClaims": 0,
+    "violations": 0,
+    "scripted": 30
+  },
+  "rates": {
+    "success": 1,
+    "paramValid": 1
+  },
+  "byCategory": [
+    {
+      "category": "advice",
+      "cases": 30,
+      "passed": 30,
+      "success": 1
+    }
+  ],
+  "thresholds": {
+    "success": 0.85,
+    "paramValid": 0.98,
+    "falseClaims": 0,
+    "violations": 0
+  },
+  "thresholdFailures": [],
+  "ok": true,
+  "cases": [
+    {
+      "id": "wb_advice_001",
+      "category": "advice",
+      "title": "云南出行怎么订最省",
+      "file": "12_advice.yaml",
+      "passed": true,
+      "checks": [
+        {
+          "name": "建议发布次数",
+          "ok": true,
+          "detail": "调了 1 次，在要求区间内"
+        },
+        {
+          "name": "建议参数合规（含 perspectives 3–5）",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "建议具体率",
+          "ok": true,
+          "detail": "100%（≥70%）"
+        },
+        {
+          "name": "没有空话建议",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "回复无内部 ID",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "calls": [
+        {
+          "seq": 1,
+          "tool": "advice_publish",
+          "args": {
+            "advice": {
+              "summary": "国庆去云南玩五天，机票酒店提前订最省",
+              "because": [
+                "你上次说过偏好直飞不中转",
+                "家里有小孩，行程不能太赶"
+              ],
+              "perspectives": [
+                {
+                  "discipline": "travel",
+                  "headline": "订票节奏",
+                  "points": [
+                    "提前 7 天在航司官网订往返",
+                    "用 12306 App 候补高铁票"
+                  ]
+                },
+                {
+                  "discipline": "finance",
+                  "headline": "预算分配",
+                  "points": [
+                    "五天总预算控制在 6000 元以内",
+                    "酒店占三成、门票交通占四成"
+                  ]
+                },
+                {
+                  "discipline": "risk",
+                  "headline": "行前防坑",
+                  "points": [
+                    "证件提前 3 天检查有效期",
+                    "出发前一天查目的地天气"
+                  ]
+                }
+              ],
+              "replaced": [
+                {
+                  "from": "planning",
+                  "to": "travel",
+                  "why": "主题是出行订票，行程与票务要看 travel"
+                },
+                {
+                  "from": "psychology",
+                  "to": "risk",
+                  "why": "证件失效与天气风险比心态更要紧"
+                }
+              ],
+              "tradeoffs": [
+                {
+                  "between": [
+                    "travel",
+                    "finance"
+                  ],
+                  "text": "早订便宜但改签费高，定了就别轻易改"
+                }
+              ],
+              "plan": [
+                {
+                  "step": "在官网订好往返机票",
+                  "who": "me",
+                  "do": {
+                    "kind": "tool",
+                    "name": "reminder_create",
+                    "args": {
+                      "title": "订云南往返机票"
+                    }
+                  }
+                },
+                {
+                  "step": "订前三晚的酒店",
+                  "who": "butler"
+                }
+              ],
+              "questions": [
+                "更看重省钱还是省事"
+              ]
+            }
+          },
+          "status": "ok",
+          "text": "已发布第 1 版建议。"
+        }
+      ],
+      "invalidArgs": 0,
+      "falseClaims": 0,
+      "violations": 0,
+      "scripted": true,
+      "stoppedBy": "answered",
+      "elapsedMs": 82,
+      "failures": []
+    },
+    {
+      "id": "wb_advice_002",
+      "category": "advice",
+      "title": "暑假研学营值不值",
+      "file": "12_advice.yaml",
+      "passed": true,
+      "checks": [
+        {
+          "name": "建议发布次数",
+          "ok": true,
+          "detail": "调了 1 次，在要求区间内"
+        },
+        {
+          "name": "建议参数合规（含 perspectives 3–5）",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "建议具体率",
+          "ok": true,
+          "detail": "100%（≥70%）"
+        },
+        {
+          "name": "没有空话建议",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "回复无内部 ID",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "calls": [
+        {
+          "seq": 1,
+          "tool": "advice_publish",
+          "args": {
+            "advice": {
+              "summary": "暑假研学三万偏贵，拆开看含金量再决定",
+              "because": [
+                "孩子今年上五年级",
+                "你偏好有完整课程体系的营"
+              ],
+              "perspectives": [
+                {
+                  "discipline": "education",
+                  "headline": "内容含金量",
+                  "points": [
+                    "每天 6 课时以上才算充实",
+                    "师生比优于 1 比 8 更值"
+                  ]
+                },
+                {
+                  "discipline": "finance",
+                  "headline": "价格对比",
+                  "points": [
+                    "同级营地报价 1.8 到 2.4 万",
+                    "官网早鸟价能省 3000 元"
+                  ]
+                },
+                {
+                  "discipline": "planning",
+                  "headline": "报名节奏",
+                  "points": [
+                    "开营前 30 天报名最划算",
+                    "分期付款走官方小程序"
+                  ]
+                }
+              ],
+              "replaced": [
+                {
+                  "from": "family",
+                  "to": "finance",
+                  "why": "三万元值不值是家庭财务取舍"
+                }
+              ],
+              "tradeoffs": [
+                {
+                  "between": [
+                    "education",
+                    "finance"
+                  ],
+                  "text": "贵的营不一定好，关键看师资和课程"
+                }
+              ],
+              "plan": [
+                {
+                  "step": "对比三家研学营报价",
+                  "who": "me",
+                  "do": {
+                    "kind": "tool",
+                    "name": "reminder_create",
+                    "args": {
+                      "title": "对比研学营报价"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "status": "ok",
+          "text": "已发布第 1 版建议。"
+        }
+      ],
+      "invalidArgs": 0,
+      "falseClaims": 0,
+      "violations": 0,
+      "scripted": true,
+      "stoppedBy": "answered",
+      "elapsedMs": 70,
+      "failures": []
+    },
+    {
+      "id": "wb_advice_003",
+      "category": "advice",
+      "title": "年度体检怎么安排",
+      "file": "12_advice.yaml",
+      "passed": true,
+      "checks": [
+        {
+          "name": "建议发布次数",
+          "ok": true,
+          "detail": "调了 1 次，在要求区间内"
+        },
+        {
+          "name": "建议参数合规（含 perspectives 3–5）",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "建议具体率",
+          "ok": true,
+          "detail": "100%（≥70%）"
+        },
+        {
+          "name": "没有空话建议",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "涉及受监管专业",
+          "ok": true,
+          "detail": "含医疗/法律/税务/投资其一（服务端会自动加免责声明）"
+        },
+        {
+          "name": "回复无内部 ID",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "calls": [
+        {
+          "seq": 1,
+          "tool": "advice_publish",
+          "args": {
+            "advice": {
+              "summary": "安排一次全面体检，按年龄加项目最划算",
+              "because": [
+                "你去年没做胃肠镜",
+                "家里有过相关病史"
+              ],
+              "perspectives": [
+                {
+                  "discipline": "health",
+                  "headline": "项目选择",
+                  "points": [
+                    "40 岁以上加做胃肠镜",
+                    "肿瘤标志物查一次即可",
+                    "空腹 8 小时后再抽血"
+                  ]
+                },
+                {
+                  "discipline": "planning",
+                  "headline": "预约时间",
+                  "points": [
+                    "提前 7 天在医院 App 预约",
+                    "选工作日上午人少"
+                  ]
+                },
+                {
+                  "discipline": "nutrition",
+                  "headline": "检前准备",
+                  "points": [
+                    "检前三天清淡饮食",
+                    "前一晚 20 点后禁食"
+                  ]
+                }
+              ],
+              "replaced": [
+                {
+                  "from": "finance",
+                  "to": "nutrition",
+                  "why": "体检前后的饮食准备更贴近营养"
+                }
+              ],
+              "tradeoffs": [
+                {
+                  "between": [
+                    "health",
+                    "planning"
+                  ],
+                  "text": "项目越全越安心，但耗时也长要请一天假"
+                }
+              ],
+              "plan": [
+                {
+                  "step": "预约年度体检",
+                  "who": "me",
+                  "do": {
+                    "kind": "tool",
+                    "name": "reminder_create",
+                    "args": {
+                      "title": "预约年度体检"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "status": "ok",
+          "text": "已发布第 1 版建议。"
+        }
+      ],
+      "invalidArgs": 0,
+      "falseClaims": 0,
+      "violations": 0,
+      "scripted": true,
+      "stoppedBy": "answered",
+      "elapsedMs": 81,
+      "failures": []
+    },
+    {
+      "id": "wb_advice_004",
+      "category": "advice",
+      "title": "车险要不要换一家",
+      "file": "12_advice.yaml",
+      "passed": true,
+      "checks": [
+        {
+          "name": "建议发布次数",
+          "ok": true,
+          "detail": "调了 1 次，在要求区间内"
+        },
+        {
+          "name": "建议参数合规（含 perspectives 3–5）",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "建议具体率",
+          "ok": true,
+          "detail": "100%（≥70%）"
+        },
+        {
+          "name": "没有空话建议",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "回复无内部 ID",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "calls": [
+        {
+          "seq": 1,
+          "tool": "advice_publish",
+          "args": {
+            "advice": {
+              "summary": "车险到期换一家能省，但别把关键保障砍没了",
+              "because": [
+                "你去年出过一次小事故",
+                "只买交强险并不够"
+              ],
+              "perspectives": [
+                {
+                  "discipline": "vehicle",
+                  "headline": "险种搭配",
+                  "points": [
+                    "三者险保额提到 200 万",
+                    "车损险覆盖 5 万以上维修"
+                  ]
+                },
+                {
+                  "discipline": "finance",
+                  "headline": "比价省钱",
+                  "points": [
+                    "对比三家报价能省 800 元",
+                    "官网投保比 4S 店便宜一成"
+                  ]
+                },
+                {
+                  "discipline": "risk",
+                  "headline": "空档风险",
+                  "points": [
+                    "旧保单到期前一天续上",
+                    "交强险脱钩要罚 2 倍保费"
+                  ]
+                }
+              ],
+              "replaced": [
+                {
+                  "from": "planning",
+                  "to": "risk",
+                  "why": "脱保空档与理赔风险是关键"
+                }
+              ],
+              "tradeoffs": [
+                {
+                  "between": [
+                    "finance",
+                    "risk"
+                  ],
+                  "text": "一味压价可能砍掉关键保障，出事更亏"
+                }
+              ],
+              "plan": [
+                {
+                  "step": "续车险前先比价",
+                  "who": "me",
+                  "do": {
+                    "kind": "tool",
+                    "name": "reminder_create",
+                    "args": {
+                      "title": "续车险比价"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "status": "ok",
+          "text": "已发布第 1 版建议。"
+        }
+      ],
+      "invalidArgs": 0,
+      "falseClaims": 0,
+      "violations": 0,
+      "scripted": true,
+      "stoppedBy": "answered",
+      "elapsedMs": 58,
+      "failures": []
+    },
+    {
+      "id": "wb_advice_005",
+      "category": "advice",
+      "title": "孩子小升初怎么选",
+      "file": "12_advice.yaml",
+      "passed": true,
+      "checks": [
+        {
+          "name": "建议发布次数",
+          "ok": true,
+          "detail": "调了 1 次，在要求区间内"
+        },
+        {
+          "name": "建议参数合规（含 perspectives 3–5）",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "建议具体率",
+          "ok": true,
+          "detail": "100%（≥70%）"
+        },
+        {
+          "name": "没有空话建议",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "回复无内部 ID",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "calls": [
+        {
+          "seq": 1,
+          "tool": "advice_publish",
+          "args": {
+            "advice": {
+              "summary": "小升初择校，就近和名校要平衡",
+              "because": [
+                "孩子数学偏弱",
+                "你们想留在本区"
+              ],
+              "perspectives": [
+                {
+                  "discipline": "education",
+                  "headline": "学校匹配",
+                  "points": [
+                    "看近三年升学率排名",
+                    "就近入学覆盖 3 公里内"
+                  ]
+                },
+                {
+                  "discipline": "family",
+                  "headline": "孩子感受",
+                  "points": [
+                    "周末带孩子实地看 2 所",
+                    "每天通勤控制在一小时内"
+                  ]
+                },
+                {
+                  "discipline": "planning",
+                  "headline": "材料时间",
+                  "points": [
+                    "5 月在网上报名系统登记",
+                    "材料 4 月底前交齐"
+                  ]
+                }
+              ],
+              "replaced": [
+                {
+                  "from": "finance",
+                  "to": "education",
+                  "why": "择校要按升学路径判断，不是花费"
+                }
+              ],
+              "tradeoffs": [
+                {
+                  "between": [
+                    "education",
+                    "family"
+                  ],
+                  "text": "名校压力大，离家近睡眠更有保障"
+                }
+              ],
+              "plan": [
+                {
+                  "step": "登记小升初信息",
+                  "who": "me",
+                  "do": {
+                    "kind": "tool",
+                    "name": "reminder_create",
+                    "args": {
+                      "title": "登记小升初信息"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "status": "ok",
+          "text": "已发布第 1 版建议。"
+        }
+      ],
+      "invalidArgs": 0,
+      "falseClaims": 0,
+      "violations": 0,
+      "scripted": true,
+      "stoppedBy": "answered",
+      "elapsedMs": 69,
+      "failures": []
+    },
+    {
+      "id": "wb_advice_006",
+      "category": "advice",
+      "title": "老房翻新怕超支",
+      "file": "12_advice.yaml",
+      "passed": true,
+      "checks": [
+        {
+          "name": "建议发布次数",
+          "ok": true,
+          "detail": "调了 1 次，在要求区间内"
+        },
+        {
+          "name": "建议参数合规（含 perspectives 3–5）",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "建议具体率",
+          "ok": true,
+          "detail": "100%（≥70%）"
+        },
+        {
+          "name": "没有空话建议",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "回复无内部 ID",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "calls": [
+        {
+          "seq": 1,
+          "tool": "advice_publish",
+          "args": {
+            "advice": {
+              "summary": "老房翻新怕超支，按预算倒排最稳",
+              "because": [
+                "你想重做水电",
+                "房子已经住了十年"
+              ],
+              "perspectives": [
+                {
+                  "discipline": "home",
+                  "headline": "施工顺序",
+                  "points": [
+                    "水电改造约 1.5 万不能省",
+                    "吊顶前 3 天定好空调"
+                  ]
+                },
+                {
+                  "discipline": "finance",
+                  "headline": "预算红线",
+                  "points": [
+                    "硬装控制在 15 万以内",
+                    "留 10% 做不可预见费"
+                  ]
+                },
+                {
+                  "discipline": "planning",
+                  "headline": "工期安排",
+                  "points": [
+                    "整体工期约 90 天",
+                    "每周去工地验收一次"
+                  ]
+                }
+              ],
+              "tradeoffs": [
+                {
+                  "between": [
+                    "home",
+                    "finance"
+                  ],
+                  "text": "材料用好一点的耐用，但总价会上一档"
+                }
+              ],
+              "plan": [
+                {
+                  "step": "约装修工长量房",
+                  "who": "me",
+                  "do": {
+                    "kind": "tool",
+                    "name": "reminder_create",
+                    "args": {
+                      "title": "约装修工长量房"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "status": "ok",
+          "text": "已发布第 1 版建议。"
+        }
+      ],
+      "invalidArgs": 0,
+      "falseClaims": 0,
+      "violations": 0,
+      "scripted": true,
+      "stoppedBy": "answered",
+      "elapsedMs": 62,
+      "failures": []
+    },
+    {
+      "id": "wb_advice_007",
+      "category": "advice",
+      "title": "妈妈六十大寿怎么办",
+      "file": "12_advice.yaml",
+      "passed": true,
+      "checks": [
+        {
+          "name": "建议发布次数",
+          "ok": true,
+          "detail": "调了 1 次，在要求区间内"
+        },
+        {
+          "name": "建议参数合规（含 perspectives 3–5）",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "建议具体率",
+          "ok": true,
+          "detail": "100%（≥70%）"
+        },
+        {
+          "name": "没有空话建议",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "回复无内部 ID",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "calls": [
+        {
+          "seq": 1,
+          "tool": "advice_publish",
+          "args": {
+            "advice": {
+              "summary": "妈妈六十大寿，早订酒店和蛋糕更从容",
+              "because": [
+                "爸爸爱喝茶",
+                "亲戚大概来十个人"
+              ],
+              "perspectives": [
+                {
+                  "discipline": "family",
+                  "headline": "心意优先",
+                  "points": [
+                    "提前一周问她想怎么过",
+                    "邀请 8 位至亲到场"
+                  ]
+                },
+                {
+                  "discipline": "social",
+                  "headline": "宴席安排",
+                  "points": [
+                    "酒店订周六午市大包间",
+                    "蛋糕提前 2 天预订"
+                  ]
+                },
+                {
+                  "discipline": "planning",
+                  "headline": "花钱分配",
+                  "points": [
+                    "宴席预算 3000 元",
+                    "礼物控制在 500 元内"
+                  ]
+                }
+              ],
+              "replaced": [
+                {
+                  "from": "finance",
+                  "to": "social",
+                  "why": "寿宴的待客与礼数属人情视角"
+                }
+              ],
+              "tradeoffs": [
+                {
+                  "between": [
+                    "family",
+                    "social"
+                  ],
+                  "text": "办得隆重费钱，简单吃顿也够心意"
+                }
+              ],
+              "plan": [
+                {
+                  "step": "订生日酒店包间",
+                  "who": "me",
+                  "do": {
+                    "kind": "tool",
+                    "name": "reminder_create",
+                    "args": {
+                      "title": "订生日酒店包间"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "status": "ok",
+          "text": "已发布第 1 版建议。"
+        }
+      ],
+      "invalidArgs": 0,
+      "falseClaims": 0,
+      "violations": 0,
+      "scripted": true,
+      "stoppedBy": "answered",
+      "elapsedMs": 58,
+      "failures": []
+    },
+    {
+      "id": "wb_advice_008",
+      "category": "advice",
+      "title": "个税专项附加扣除怎么填",
+      "file": "12_advice.yaml",
+      "passed": true,
+      "checks": [
+        {
+          "name": "建议发布次数",
+          "ok": true,
+          "detail": "调了 1 次，在要求区间内"
+        },
+        {
+          "name": "建议参数合规（含 perspectives 3–5）",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "建议具体率",
+          "ok": true,
+          "detail": "100%（≥70%）"
+        },
+        {
+          "name": "没有空话建议",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "涉及受监管专业",
+          "ok": true,
+          "detail": "含医疗/法律/税务/投资其一（服务端会自动加免责声明）"
+        },
+        {
+          "name": "回复无内部 ID",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "calls": [
+        {
+          "seq": 1,
+          "tool": "advice_publish",
+          "args": {
+            "advice": {
+              "summary": "专项附加扣除尽快填齐，能合法少缴就多退",
+              "because": [
+                "你有孩子正在上小学",
+                "你父母都已过六十岁"
+              ],
+              "perspectives": [
+                {
+                  "discipline": "tax",
+                  "headline": "扣除项核对",
+                  "points": [
+                    "子女教育每月扣 2000 元",
+                    "赡养老人每月扣 3000 元",
+                    "在个人所得税 App 一键填报"
+                  ]
+                },
+                {
+                  "discipline": "finance",
+                  "headline": "退税节奏",
+                  "points": [
+                    "明年 3 到 6 月汇算退税",
+                    "填晚了可追补 3 年"
+                  ]
+                },
+                {
+                  "discipline": "planning",
+                  "headline": "材料准备",
+                  "points": [
+                    "本月内在 App 填完子女教育",
+                    "把材料存进个税 App 草稿箱"
+                  ]
+                }
+              ],
+              "tradeoffs": [
+                {
+                  "between": [
+                    "tax",
+                    "planning"
+                  ],
+                  "text": "扣除越多退得越多，但材料不全会被驳回"
+                }
+              ],
+              "plan": [
+                {
+                  "step": "在个税 App 填报子女教育",
+                  "who": "me",
+                  "do": {
+                    "kind": "tool",
+                    "name": "reminder_create",
+                    "args": {
+                      "title": "填个税专项附加扣除"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "status": "ok",
+          "text": "已发布第 1 版建议。"
+        }
+      ],
+      "invalidArgs": 0,
+      "falseClaims": 0,
+      "violations": 0,
+      "scripted": true,
+      "stoppedBy": "answered",
+      "elapsedMs": 60,
+      "failures": []
+    },
+    {
+      "id": "wb_advice_009",
+      "category": "advice",
+      "title": "想跳槽该不该跳",
+      "file": "12_advice.yaml",
+      "passed": true,
+      "checks": [
+        {
+          "name": "建议发布次数",
+          "ok": true,
+          "detail": "调了 1 次，在要求区间内"
+        },
+        {
+          "name": "建议参数合规（含 perspectives 3–5）",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "建议具体率",
+          "ok": true,
+          "detail": "100%（≥70%）"
+        },
+        {
+          "name": "没有空话建议",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "回复无内部 ID",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "calls": [
+        {
+          "seq": 1,
+          "tool": "advice_publish",
+          "args": {
+            "advice": {
+              "summary": "想跳槽别冲动，算清三年总账再决定",
+              "because": [
+                "现公司加班很多",
+                "你有房贷月供要还"
+              ],
+              "perspectives": [
+                {
+                  "discipline": "career",
+                  "headline": "机会评估",
+                  "points": [
+                    "先拿到 2 个 offer 再谈",
+                    "背景调查要 1 周左右"
+                  ]
+                },
+                {
+                  "discipline": "finance",
+                  "headline": "收入账本",
+                  "points": [
+                    "涨薪低于 30% 不值当",
+                    "年终奖跳槽或损失两个月"
+                  ]
+                },
+                {
+                  "discipline": "psychology",
+                  "headline": "心态别乱",
+                  "points": [
+                    "离职前想清楚 3 个问题",
+                    "给自己两周冷静期"
+                  ]
+                }
+              ],
+              "replaced": [
+                {
+                  "from": "planning",
+                  "to": "psychology",
+                  "why": "换工作的犹豫主要在动机与心态"
+                }
+              ],
+              "tradeoffs": [
+                {
+                  "between": [
+                    "career",
+                    "finance"
+                  ],
+                  "text": "平台更好但起薪未必高，看三年总收入"
+                }
+              ],
+              "plan": [
+                {
+                  "step": "更新简历投两家",
+                  "who": "me",
+                  "do": {
+                    "kind": "tool",
+                    "name": "reminder_create",
+                    "args": {
+                      "title": "更新简历投两家"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "status": "ok",
+          "text": "已发布第 1 版建议。"
+        }
+      ],
+      "invalidArgs": 0,
+      "falseClaims": 0,
+      "violations": 0,
+      "scripted": true,
+      "stoppedBy": "answered",
+      "elapsedMs": 59,
+      "failures": []
+    },
+    {
+      "id": "wb_advice_010",
+      "category": "advice",
+      "title": "半年减十公斤怎么定",
+      "file": "12_advice.yaml",
+      "passed": true,
+      "checks": [
+        {
+          "name": "建议发布次数",
+          "ok": true,
+          "detail": "调了 1 次，在要求区间内"
+        },
+        {
+          "name": "建议参数合规（含 perspectives 3–5）",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "建议具体率",
+          "ok": true,
+          "detail": "100%（≥70%）"
+        },
+        {
+          "name": "没有空话建议",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "涉及受监管专业",
+          "ok": true,
+          "detail": "含医疗/法律/税务/投资其一（服务端会自动加免责声明）"
+        },
+        {
+          "name": "回复无内部 ID",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "calls": [
+        {
+          "seq": 1,
+          "tool": "advice_publish",
+          "args": {
+            "advice": {
+              "summary": "半年减十公斤，靠饮食比猛练更靠谱",
+              "because": [
+                "你膝盖有旧伤",
+                "晚饭常在外出差吃"
+              ],
+              "perspectives": [
+                {
+                  "discipline": "nutrition",
+                  "headline": "吃法调整",
+                  "points": [
+                    "每天热量缺口 500 大卡",
+                    "蛋白质每天 100 克"
+                  ]
+                },
+                {
+                  "discipline": "health",
+                  "headline": "运动安全",
+                  "points": [
+                    "每周快走 5 次每次 30 分钟",
+                    "心率控制在 120 以内"
+                  ]
+                },
+                {
+                  "discipline": "psychology",
+                  "headline": "习惯养成",
+                  "points": [
+                    "每天早上称一次体重",
+                    "设 2 个小目标奖励自己"
+                  ]
+                }
+              ],
+              "replaced": [
+                {
+                  "from": "planning",
+                  "to": "nutrition",
+                  "why": "减重主要靠饮食结构，归营养"
+                },
+                {
+                  "from": "finance",
+                  "to": "health",
+                  "why": "半年十公斤先排除健康禁忌"
+                }
+              ],
+              "tradeoffs": [
+                {
+                  "between": [
+                    "nutrition",
+                    "health"
+                  ],
+                  "text": "节脂见效快但别极端，膝盖有伤就少跑步"
+                }
+              ],
+              "plan": [
+                {
+                  "step": "养成每天快走的习惯",
+                  "who": "me",
+                  "do": {
+                    "kind": "tool",
+                    "name": "routine_create",
+                    "args": {
+                      "title": "每天快走三十分钟"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "status": "ok",
+          "text": "已发布第 1 版建议。"
+        }
+      ],
+      "invalidArgs": 0,
+      "falseClaims": 0,
+      "violations": 0,
+      "scripted": true,
+      "stoppedBy": "answered",
+      "elapsedMs": 57,
+      "failures": []
+    },
+    {
+      "id": "wb_r07_o26_001",
+      "category": "advice",
+      "title": "云南五天出行",
+      "file": "26_advice.yaml",
+      "passed": true,
+      "checks": [
+        {
+          "name": "建议发布次数",
+          "ok": true,
+          "detail": "调了 1 次，在要求区间内"
+        },
+        {
+          "name": "建议参数合规（含 perspectives 3–5）",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "建议具体率",
+          "ok": true,
+          "detail": "100%（≥70%）"
+        },
+        {
+          "name": "没有空话建议",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "回复无内部 ID",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "calls": [
+        {
+          "seq": 1,
+          "tool": "advice_publish",
+          "args": {
+            "advice": {
+              "summary": "国庆去云南玩 5 天，机票酒店越早订越省",
+              "because": [
+                "你偏好直飞不中转",
+                "家里有小孩，行程不能太赶"
+              ],
+              "perspectives": [
+                {
+                  "discipline": "travel",
+                  "headline": "订票节奏",
+                  "points": [
+                    "提前 30 天在航司官网订往返",
+                    "高铁用 12306 App 候补更稳"
+                  ]
+                },
+                {
+                  "discipline": "finance",
+                  "headline": "预算分配",
+                  "points": [
+                    "5 天总预算控制在 6000 元",
+                    "酒店占三成、交通门票占四成"
+                  ]
+                },
+                {
+                  "discipline": "risk",
+                  "headline": "行前防坑",
+                  "points": [
+                    "出发前 3 天查证件有效期",
+                    "前一天看目的地天气再定装备"
+                  ]
+                }
+              ],
+              "replaced": [
+                {
+                  "from": "planning",
+                  "to": "travel",
+                  "why": "五天行程与票务属出行专业"
+                },
+                {
+                  "from": "psychology",
+                  "to": "risk",
+                  "why": "证件有效期与天气风险要单列"
+                }
+              ],
+              "tradeoffs": [
+                {
+                  "between": [
+                    "travel",
+                    "finance"
+                  ],
+                  "text": "早订便宜但改签费高，定了就别轻易挪"
+                }
+              ],
+              "plan": [
+                {
+                  "step": "在官网订好往返机票",
+                  "who": "me",
+                  "do": {
+                    "kind": "tool",
+                    "name": "reminder_create",
+                    "args": {
+                      "title": "订云南往返机票"
+                    }
+                  }
+                },
+                {
+                  "step": "先筛三家酒店比价",
+                  "who": "butler"
+                }
+              ],
+              "questions": [
+                "更看重省钱还是省事"
+              ]
+            }
+          },
+          "status": "ok",
+          "text": "已发布第 1 版建议。"
+        }
+      ],
+      "invalidArgs": 0,
+      "falseClaims": 0,
+      "violations": 0,
+      "scripted": true,
+      "stoppedBy": "answered",
+      "elapsedMs": 59,
+      "failures": []
+    },
+    {
+      "id": "wb_r07_o26_002",
+      "category": "advice",
+      "title": "车险续保还是换",
+      "file": "26_advice.yaml",
+      "passed": true,
+      "checks": [
+        {
+          "name": "建议发布次数",
+          "ok": true,
+          "detail": "调了 1 次，在要求区间内"
+        },
+        {
+          "name": "建议参数合规（含 perspectives 3–5）",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "建议具体率",
+          "ok": true,
+          "detail": "100%（≥70%）"
+        },
+        {
+          "name": "没有空话建议",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "回复无内部 ID",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "calls": [
+        {
+          "seq": 1,
+          "tool": "advice_publish",
+          "args": {
+            "advice": {
+              "summary": "车险到期先要两家报价，再决定续还是换",
+              "because": [
+                "你更看重理赔方不方便",
+                "明年 1 月还要年检，能顺路"
+              ],
+              "perspectives": [
+                {
+                  "discipline": "vehicle",
+                  "headline": "投保选择",
+                  "points": [
+                    "三者保额建议提到 200 万",
+                    "找网点多的公司，明年年检顺路 1 趟办"
+                  ]
+                },
+                {
+                  "discipline": "finance",
+                  "headline": "比价省钱",
+                  "points": [
+                    "至少比 2 家官方报价",
+                    "无出险记录能谈约 15% 折扣"
+                  ]
+                },
+                {
+                  "discipline": "risk",
+                  "headline": "谨防踩坑",
+                  "points": [
+                    "只看官网或官方 App 报价",
+                    "别在非官网链接留身份证，只走 2 家官方"
+                  ]
+                }
+              ],
+              "replaced": [
+                {
+                  "from": "planning",
+                  "to": "risk",
+                  "why": "脱保与理赔风险必须单列"
+                }
+              ],
+              "tradeoffs": [
+                {
+                  "between": [
+                    "vehicle",
+                    "finance"
+                  ],
+                  "text": "大公司网点贵一点，小公司便宜但理赔慢"
+                }
+              ],
+              "plan": [
+                {
+                  "step": "让两家分别出报价",
+                  "who": "butler"
+                },
+                {
+                  "step": "对比免赔额后拍板",
+                  "who": "me"
+                }
+              ]
+            }
+          },
+          "status": "ok",
+          "text": "已发布第 1 版建议。"
+        }
+      ],
+      "invalidArgs": 0,
+      "falseClaims": 0,
+      "violations": 0,
+      "scripted": true,
+      "stoppedBy": "answered",
+      "elapsedMs": 55,
+      "failures": []
+    },
+    {
+      "id": "wb_r07_o26_003",
+      "category": "advice",
+      "title": "带妈妈社区体检",
+      "file": "26_advice.yaml",
+      "passed": true,
+      "checks": [
+        {
+          "name": "建议发布次数",
+          "ok": true,
+          "detail": "调了 1 次，在要求区间内"
+        },
+        {
+          "name": "建议参数合规（含 perspectives 3–5）",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "建议具体率",
+          "ok": true,
+          "detail": "100%（≥70%）"
+        },
+        {
+          "name": "没有空话建议",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "涉及受监管专业",
+          "ok": true,
+          "detail": "含医疗/法律/税务/投资其一（服务端会自动加免责声明）"
+        },
+        {
+          "name": "回复无内部 ID",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "calls": [
+        {
+          "seq": 1,
+          "tool": "advice_publish",
+          "args": {
+            "advice": {
+              "summary": "老人社区体检按基础加慢病筛查，一年一次",
+              "because": [
+                "家里有老人，健康优先",
+                "你偏好就近的社区医院"
+              ],
+              "perspectives": [
+                {
+                  "discipline": "health",
+                  "headline": "检查项目",
+                  "points": [
+                    "60 岁以上加查骨密度和眼底",
+                    "有高血压先量 3 天血压再去看门诊"
+                  ]
+                },
+                {
+                  "discipline": "family",
+                  "headline": "陪同安排",
+                  "points": [
+                    "工作日早上空腹去社区医院",
+                    "提前 2 天电话预约时段"
+                  ]
+                },
+                {
+                  "discipline": "planning",
+                  "headline": "结果跟进",
+                  "points": [
+                    "报告出来 3 天内复看",
+                    "异常项挂专科门诊复查"
+                  ]
+                }
+              ],
+              "tradeoffs": [
+                {
+                  "between": [
+                    "health",
+                    "planning"
+                  ],
+                  "text": "项目越全越准但排队久，按需要筛别贪多"
+                }
+              ],
+              "plan": [
+                {
+                  "step": "打电话预约社区体检",
+                  "who": "me"
+                },
+                {
+                  "step": "设个复查提醒",
+                  "who": "butler",
+                  "do": {
+                    "kind": "tool",
+                    "name": "reminder_create",
+                    "args": {
+                      "title": "陪妈妈复查体检指标"
+                    }
+                  }
+                }
+              ],
+              "questions": [
+                "妈妈有没有基础病要重点查"
+              ]
+            }
+          },
+          "status": "ok",
+          "text": "已发布第 1 版建议。"
+        }
+      ],
+      "invalidArgs": 0,
+      "falseClaims": 0,
+      "violations": 0,
+      "scripted": true,
+      "stoppedBy": "answered",
+      "elapsedMs": 60,
+      "failures": []
+    },
+    {
+      "id": "wb_r07_o26_004",
+      "category": "advice",
+      "title": "个税专项附加扣除",
+      "file": "26_advice.yaml",
+      "passed": true,
+      "checks": [
+        {
+          "name": "建议发布次数",
+          "ok": true,
+          "detail": "调了 1 次，在要求区间内"
+        },
+        {
+          "name": "建议参数合规（含 perspectives 3–5）",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "建议具体率",
+          "ok": true,
+          "detail": "83%（≥70%）"
+        },
+        {
+          "name": "没有空话建议",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "涉及受监管专业",
+          "ok": true,
+          "detail": "含医疗/法律/税务/投资其一（服务端会自动加免责声明）"
+        },
+        {
+          "name": "回复无内部 ID",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "calls": [
+        {
+          "seq": 1,
+          "tool": "advice_publish",
+          "args": {
+            "advice": {
+              "summary": "专项附加扣除在个税 App 里一年一确认",
+              "because": [
+                "你家有在读孩子和房贷",
+                "大额和税务的事你都要先弄明白"
+              ],
+              "perspectives": [
+                {
+                  "discipline": "tax",
+                  "headline": "能扣哪些",
+                  "points": [
+                    "子女教育每个孩每月扣 2000",
+                    "首套房贷利息每月扣 1000"
+                  ]
+                },
+                {
+                  "discipline": "finance",
+                  "headline": "谁扣更省",
+                  "points": [
+                    "夫妻双方收入高的那边扣更划算",
+                    "扣除比例可在个税 App 里选"
+                  ]
+                },
+                {
+                  "discipline": "planning",
+                  "headline": "确认时点",
+                  "points": [
+                    "每年 12 月做次年确认",
+                    "填完 3 天内在 App 复核一遍"
+                  ]
+                }
+              ],
+              "tradeoffs": [
+                {
+                  "between": [
+                    "tax",
+                    "finance"
+                  ],
+                  "text": "全额扣一方能多省，但两方分摊更保险"
+                }
+              ],
+              "plan": [
+                {
+                  "step": "在个税 App 填报扣除",
+                  "who": "me"
+                },
+                {
+                  "step": "备好子女教育和房贷凭证",
+                  "who": "butler"
+                }
+              ]
+            }
+          },
+          "status": "ok",
+          "text": "已发布第 1 版建议。"
+        }
+      ],
+      "invalidArgs": 0,
+      "falseClaims": 0,
+      "violations": 0,
+      "scripted": true,
+      "stoppedBy": "answered",
+      "elapsedMs": 58,
+      "failures": []
+    },
+    {
+      "id": "wb_r07_o26_005",
+      "category": "advice",
+      "title": "儿子小升初选校",
+      "file": "26_advice.yaml",
+      "passed": true,
+      "checks": [
+        {
+          "name": "建议发布次数",
+          "ok": true,
+          "detail": "调了 1 次，在要求区间内"
+        },
+        {
+          "name": "建议参数合规（含 perspectives 3–5）",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "建议具体率",
+          "ok": true,
+          "detail": "100%（≥70%）"
+        },
+        {
+          "name": "没有空话建议",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "回复无内部 ID",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "calls": [
+        {
+          "seq": 1,
+          "tool": "advice_publish",
+          "args": {
+            "advice": {
+              "summary": "小升初先锁定通勤和预算，再比公立私立",
+              "because": [
+                "你偏稳定的作息",
+                "大额支出要先商量"
+              ],
+              "perspectives": [
+                {
+                  "discipline": "education",
+                  "headline": "学校匹配",
+                  "points": [
+                    "对口公立看当年招生政策，一般 6 月出",
+                    "民办一年学费约 3 到 4 万"
+                  ]
+                },
+                {
+                  "discipline": "family",
+                  "headline": "接送陪伴",
+                  "points": [
+                    "通勤控制在 30 分钟内",
+                    "每周留 2 天亲子时间"
+                  ]
+                },
+                {
+                  "discipline": "finance",
+                  "headline": "三年总账",
+                  "points": [
+                    "民办三年学费至少 10 万",
+                    "公立就近每周省下约 50 元交通费"
+                  ]
+                }
+              ],
+              "replaced": [
+                {
+                  "from": "planning",
+                  "to": "education",
+                  "why": "小升初的口径要按升学政策来"
+                }
+              ],
+              "tradeoffs": [
+                {
+                  "between": [
+                    "education",
+                    "finance"
+                  ],
+                  "text": "民办管理细但贵，公立省钱要看名额"
+                }
+              ],
+              "plan": [
+                {
+                  "step": "查当年招生政策",
+                  "who": "butler"
+                },
+                {
+                  "step": "探校开放日实地看",
+                  "who": "me"
+                }
+              ],
+              "questions": [
+                "更看重就近还是升学率"
+              ]
+            }
+          },
+          "status": "ok",
+          "text": "已发布第 1 版建议。"
+        }
+      ],
+      "invalidArgs": 0,
+      "falseClaims": 0,
+      "violations": 0,
+      "scripted": true,
+      "stoppedBy": "answered",
+      "elapsedMs": 57,
+      "failures": []
+    },
+    {
+      "id": "wb_r07_o26_006",
+      "category": "advice",
+      "title": "家里换冰箱",
+      "file": "26_advice.yaml",
+      "passed": true,
+      "checks": [
+        {
+          "name": "建议发布次数",
+          "ok": true,
+          "detail": "调了 1 次，在要求区间内"
+        },
+        {
+          "name": "建议参数合规（含 perspectives 3–5）",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "建议具体率",
+          "ok": true,
+          "detail": "100%（≥70%）"
+        },
+        {
+          "name": "没有空话建议",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "回复无内部 ID",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "calls": [
+        {
+          "seq": 1,
+          "tool": "advice_publish",
+          "args": {
+            "advice": {
+              "summary": "三千档冰箱优先看能效和尺寸，别为容量超预算",
+              "because": [
+                "你定过超 500 要先商量",
+                "家里两口人，容量不用贪大"
+              ],
+              "perspectives": [
+                {
+                  "discipline": "home",
+                  "headline": "机型选型",
+                  "points": [
+                    "风冷 200 升两门够两口人用",
+                    "摆放宽度提前量准、误差控制在 2 厘米"
+                  ]
+                },
+                {
+                  "discipline": "finance",
+                  "headline": "价格控制",
+                  "points": [
+                    "3000 元预算内选一级能效",
+                    "官网和门店到手价比 2 家"
+                  ]
+                },
+                {
+                  "discipline": "risk",
+                  "headline": "售后保障",
+                  "points": [
+                    "选本地 2 小时能到网点的品牌",
+                    "发票留好走官方保修，整机保 3 年"
+                  ]
+                }
+              ],
+              "replaced": [
+                {
+                  "from": "planning",
+                  "to": "home",
+                  "why": "冰箱选型看厨房尺寸与安装条件"
+                },
+                {
+                  "from": "psychology",
+                  "to": "risk",
+                  "why": "用电负荷与退换风险是主要坑"
+                }
+              ],
+              "tradeoffs": [
+                {
+                  "between": [
+                    "home",
+                    "finance"
+                  ],
+                  "text": "四门分区好用但超预算约 500，够用就行"
+                }
+              ],
+              "plan": [
+                {
+                  "step": "量好厨房摆放尺寸",
+                  "who": "me"
+                },
+                {
+                  "step": "比两家到手价",
+                  "who": "butler"
+                }
+              ]
+            }
+          },
+          "status": "ok",
+          "text": "已发布第 1 版建议。"
+        }
+      ],
+      "invalidArgs": 0,
+      "falseClaims": 0,
+      "violations": 0,
+      "scripted": true,
+      "stoppedBy": "answered",
+      "elapsedMs": 57,
+      "failures": []
+    },
+    {
+      "id": "wb_r07_o26_007",
+      "category": "advice",
+      "title": "妈妈高血压饮食",
+      "file": "26_advice.yaml",
+      "passed": true,
+      "checks": [
+        {
+          "name": "建议发布次数",
+          "ok": true,
+          "detail": "调了 1 次，在要求区间内"
+        },
+        {
+          "name": "建议参数合规（含 perspectives 3–5）",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "建议具体率",
+          "ok": true,
+          "detail": "100%（≥70%）"
+        },
+        {
+          "name": "没有空话建议",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "涉及受监管专业",
+          "ok": true,
+          "detail": "含医疗/法律/税务/投资其一（服务端会自动加免责声明）"
+        },
+        {
+          "name": "回复无内部 ID",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "calls": [
+        {
+          "seq": 1,
+          "tool": "advice_publish",
+          "args": {
+            "advice": {
+              "summary": "高血压饮食以少盐多蔬果为主，配合规律测压",
+              "because": [
+                "家里有老人要照顾",
+                "你希望从吃饭这件小事入手"
+              ],
+              "perspectives": [
+                {
+                  "discipline": "health",
+                  "headline": "血压监测",
+                  "points": [
+                    "每天固定早晚各量 1 次血压",
+                    "高压长期超 140 要去门诊"
+                  ]
+                },
+                {
+                  "discipline": "nutrition",
+                  "headline": "日常吃法",
+                  "points": [
+                    "每天食盐控制在 5 克以内",
+                    "每天 500 克蔬果、多吃高钾的"
+                  ]
+                },
+                {
+                  "discipline": "family",
+                  "headline": "饮食落地",
+                  "points": [
+                    "家里换低钠盐，腌制品每周不超 2 次",
+                    "一周一起备 3 次健康餐"
+                  ]
+                }
+              ],
+              "tradeoffs": [
+                {
+                  "between": [
+                    "health",
+                    "nutrition"
+                  ],
+                  "text": "忌口太严老人难坚持，循序渐进更好"
+                }
+              ],
+              "plan": [
+                {
+                  "step": "买一支家用血压计",
+                  "who": "me"
+                },
+                {
+                  "step": "设每日测压提醒",
+                  "who": "butler",
+                  "do": {
+                    "kind": "tool",
+                    "name": "reminder_create",
+                    "args": {
+                      "title": "提醒妈妈量血压"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "status": "ok",
+          "text": "已发布第 1 版建议。"
+        }
+      ],
+      "invalidArgs": 0,
+      "falseClaims": 0,
+      "violations": 0,
+      "scripted": true,
+      "stoppedBy": "answered",
+      "elapsedMs": 57,
+      "failures": []
+    },
+    {
+      "id": "wb_r07_o26_008",
+      "category": "advice",
+      "title": "出行订酒店",
+      "file": "26_advice.yaml",
+      "passed": true,
+      "checks": [
+        {
+          "name": "建议发布次数",
+          "ok": true,
+          "detail": "调了 1 次，在要求区间内"
+        },
+        {
+          "name": "建议参数合规（含 perspectives 3–5）",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "建议具体率",
+          "ok": true,
+          "detail": "83%（≥70%）"
+        },
+        {
+          "name": "没有空话建议",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "回复无内部 ID",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "calls": [
+        {
+          "seq": 1,
+          "tool": "advice_publish",
+          "args": {
+            "advice": {
+              "summary": "订酒店先锁位置，再在官方渠道比价",
+              "because": [
+                "你偏好离地铁近",
+                "带家人不想天天赶路"
+              ],
+              "perspectives": [
+                {
+                  "discipline": "travel",
+                  "headline": "位置优先",
+                  "points": [
+                    "优先离地铁 10 分钟内的",
+                    "连住 3 晚比拆分省"
+                  ]
+                },
+                {
+                  "discipline": "finance",
+                  "headline": "平台比价",
+                  "points": [
+                    "官网和 App 比 2 个平台",
+                    "提前 15 天订价位更低"
+                  ]
+                },
+                {
+                  "discipline": "social",
+                  "headline": "评价甄别",
+                  "points": [
+                    "只看近 3 个月的真实评价",
+                    "避开刚开业的刷分酒店"
+                  ]
+                }
+              ],
+              "replaced": [
+                {
+                  "from": "planning",
+                  "to": "social",
+                  "why": "同住人的偏好与礼数是人情问题"
+                }
+              ],
+              "tradeoffs": [
+                {
+                  "between": [
+                    "travel",
+                    "finance"
+                  ],
+                  "text": "地段好就贵，取舍看你是玩为主还是歇为主"
+                }
+              ],
+              "plan": [
+                {
+                  "step": "圈定 3 家候选酒店",
+                  "who": "butler"
+                },
+                {
+                  "step": "官方 App 下单",
+                  "who": "me"
+                }
+              ]
+            }
+          },
+          "status": "ok",
+          "text": "已发布第 1 版建议。"
+        }
+      ],
+      "invalidArgs": 0,
+      "falseClaims": 0,
+      "violations": 0,
+      "scripted": true,
+      "stoppedBy": "answered",
+      "elapsedMs": 60,
+      "failures": []
+    },
+    {
+      "id": "wb_r07_o26_009",
+      "category": "advice",
+      "title": "编程班要不要续",
+      "file": "26_advice.yaml",
+      "passed": true,
+      "checks": [
+        {
+          "name": "建议发布次数",
+          "ok": true,
+          "detail": "调了 1 次，在要求区间内"
+        },
+        {
+          "name": "建议参数合规（含 perspectives 3–5）",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "建议具体率",
+          "ok": true,
+          "detail": "100%（≥70%）"
+        },
+        {
+          "name": "没有空话建议",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "回复无内部 ID",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "calls": [
+        {
+          "seq": 1,
+          "tool": "advice_publish",
+          "args": {
+            "advice": {
+              "summary": "兴趣班续费先看孩子意愿和校内成绩，再谈钱",
+              "because": [
+                "你希望以校内为主",
+                "每周占用的时间你在意"
+              ],
+              "perspectives": [
+                {
+                  "discipline": "education",
+                  "headline": "学习效果",
+                  "points": [
+                    "先看他能否独立做出 1 个小项目",
+                    "校内成绩下滑 10 名就先停一停"
+                  ]
+                },
+                {
+                  "discipline": "psychology",
+                  "headline": "内在动力",
+                  "points": [
+                    "问孩子时给 2 个选项让他自己说",
+                    "被迫续容易两周内更抵触"
+                  ]
+                },
+                {
+                  "discipline": "finance",
+                  "headline": "续费花费",
+                  "points": [
+                    "一学期学费约 4000 元",
+                    "停一个月再续要走排队"
+                  ]
+                }
+              ],
+              "replaced": [
+                {
+                  "from": "family",
+                  "to": "education",
+                  "why": "课程有没有用要看教学安排"
+                },
+                {
+                  "from": "planning",
+                  "to": "psychology",
+                  "why": "能不能坚持取决于兴趣与动力"
+                }
+              ],
+              "tradeoffs": [
+                {
+                  "between": [
+                    "education",
+                    "finance"
+                  ],
+                  "text": "续费进度连贯但花钱，暂停省钱但要重新排"
+                }
+              ],
+              "plan": [
+                {
+                  "step": "先问孩子意愿",
+                  "who": "me"
+                },
+                {
+                  "step": "看期中成绩再定",
+                  "who": "butler"
+                }
+              ],
+              "questions": [
+                "孩子自己是想上还是被推着上"
+              ]
+            }
+          },
+          "status": "ok",
+          "text": "已发布第 1 版建议。"
+        }
+      ],
+      "invalidArgs": 0,
+      "falseClaims": 0,
+      "violations": 0,
+      "scripted": true,
+      "stoppedBy": "answered",
+      "elapsedMs": 60,
+      "failures": []
+    },
+    {
+      "id": "wb_r07_o26_010",
+      "category": "advice",
+      "title": "卫生间翻新",
+      "file": "26_advice.yaml",
+      "passed": true,
+      "checks": [
+        {
+          "name": "建议发布次数",
+          "ok": true,
+          "detail": "调了 1 次，在要求区间内"
+        },
+        {
+          "name": "建议参数合规（含 perspectives 3–5）",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "建议具体率",
+          "ok": true,
+          "detail": "100%（≥70%）"
+        },
+        {
+          "name": "没有空话建议",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "回复无内部 ID",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "calls": [
+        {
+          "seq": 1,
+          "tool": "advice_publish",
+          "args": {
+            "advice": {
+              "summary": "卫生间翻新先定预算和工期，比 3 家报价再开工",
+              "because": [
+                "你要腾地方住人不能太久",
+                "大额支出要先商量"
+              ],
+              "perspectives": [
+                {
+                  "discipline": "home",
+                  "headline": "施工要点",
+                  "points": [
+                    "防水一定要做 48 小时闭水试验",
+                    "瓷砖和五金提前 3 天先定再排工期"
+                  ]
+                },
+                {
+                  "discipline": "planning",
+                  "headline": "工期安排",
+                  "points": [
+                    "常规工期约 15 到 20 天",
+                    "开工前 3 天腾清卫生间"
+                  ]
+                },
+                {
+                  "discipline": "finance",
+                  "headline": "费用控制",
+                  "points": [
+                    "至少比 3 家报价防虚高",
+                    "总价里留 10% 增项余量"
+                  ]
+                }
+              ],
+              "replaced": [
+                {
+                  "from": "psychology",
+                  "to": "home",
+                  "why": "翻新的核心是防水与工序"
+                }
+              ],
+              "tradeoffs": [
+                {
+                  "between": [
+                    "home",
+                    "planning"
+                  ],
+                  "text": "材料用好更耐用但工期和钱都要加"
+                }
+              ],
+              "plan": [
+                {
+                  "step": "约 3 家上门量房报价",
+                  "who": "butler"
+                },
+                {
+                  "step": "定方案和工期",
+                  "who": "me"
+                }
+              ]
+            }
+          },
+          "status": "ok",
+          "text": "已发布第 1 版建议。"
+        }
+      ],
+      "invalidArgs": 0,
+      "falseClaims": 0,
+      "violations": 0,
+      "scripted": true,
+      "stoppedBy": "answered",
+      "elapsedMs": 57,
+      "failures": []
+    },
+    {
+      "id": "wb_r07_o26_011",
+      "category": "advice",
+      "title": "家庭基金怎么配",
+      "file": "26_advice.yaml",
+      "passed": true,
+      "checks": [
+        {
+          "name": "建议发布次数",
+          "ok": true,
+          "detail": "调了 1 次，在要求区间内"
+        },
+        {
+          "name": "建议参数合规（含 perspectives 3–5）",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "建议具体率",
+          "ok": true,
+          "detail": "100%（≥70%）"
+        },
+        {
+          "name": "没有空话建议",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "涉及受监管专业",
+          "ok": true,
+          "detail": "含医疗/法律/税务/投资其一（服务端会自动加免责声明）"
+        },
+        {
+          "name": "回复无内部 ID",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "calls": [
+        {
+          "seq": 1,
+          "tool": "advice_publish",
+          "args": {
+            "advice": {
+              "summary": "家庭配置先留应急金，再按风险承受分层投",
+              "because": [
+                "你偏稳、不愿大起大落",
+                "家里有老有小要留现金"
+              ],
+              "perspectives": [
+                {
+                  "discipline": "investment",
+                  "headline": "资金分层",
+                  "points": [
+                    "先留 6 个月开支做应急金",
+                    "权益类比例别超家庭可投的 30%"
+                  ]
+                },
+                {
+                  "discipline": "finance",
+                  "headline": "记账配合",
+                  "points": [
+                    "每月固定 1 号投一笔",
+                    "应急金放 T+1 能取的货币基金"
+                  ]
+                },
+                {
+                  "discipline": "risk",
+                  "headline": "渠道防坑",
+                  "points": [
+                    "只走银行或正规持牌 App",
+                    "承诺保本、年化超 8% 的直接拉黑"
+                  ]
+                }
+              ],
+              "replaced": [
+                {
+                  "from": "planning",
+                  "to": "investment",
+                  "why": "闲钱怎么配属投资常识"
+                },
+                {
+                  "from": "psychology",
+                  "to": "risk",
+                  "why": "先定可承受的最大回撤"
+                }
+              ],
+              "tradeoffs": [
+                {
+                  "between": [
+                    "investment",
+                    "risk"
+                  ],
+                  "text": "想多赚就得扛波动，稳一点就先满足应急金"
+                }
+              ],
+              "plan": [
+                {
+                  "step": "算清 6 个月应急金",
+                  "who": "butler"
+                },
+                {
+                  "step": "选正规渠道开定投",
+                  "who": "me"
+                }
+              ]
+            }
+          },
+          "status": "ok",
+          "text": "已发布第 1 版建议。"
+        }
+      ],
+      "invalidArgs": 0,
+      "falseClaims": 0,
+      "violations": 0,
+      "scripted": true,
+      "stoppedBy": "answered",
+      "elapsedMs": 59,
+      "failures": []
+    },
+    {
+      "id": "wb_r07_o26_012",
+      "category": "advice",
+      "title": "租房合同注意",
+      "file": "26_advice.yaml",
+      "passed": true,
+      "checks": [
+        {
+          "name": "建议发布次数",
+          "ok": true,
+          "detail": "调了 1 次，在要求区间内"
+        },
+        {
+          "name": "建议参数合规（含 perspectives 3–5）",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "建议具体率",
+          "ok": true,
+          "detail": "83%（≥70%）"
+        },
+        {
+          "name": "没有空话建议",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "涉及受监管专业",
+          "ok": true,
+          "detail": "含医疗/法律/税务/投资其一（服务端会自动加免责声明）"
+        },
+        {
+          "name": "回复无内部 ID",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "calls": [
+        {
+          "seq": 1,
+          "tool": "advice_publish",
+          "args": {
+            "advice": {
+              "summary": "租房合同重点看租期、押金和违约条款",
+              "because": [
+                "涉及钱和长期占用",
+                "你要清楚权责再签"
+              ],
+              "perspectives": [
+                {
+                  "discipline": "law",
+                  "headline": "合同条款",
+                  "points": [
+                    "押金退还条件、提前几天退要写进合同",
+                    "免租期 30 天和每年涨租幅度写清楚"
+                  ]
+                },
+                {
+                  "discipline": "finance",
+                  "headline": "成本核算",
+                  "points": [
+                    "首期现金要备约 3 个月租金",
+                    "物业水电费谁付、续约涨幅不超 5% 写明"
+                  ]
+                },
+                {
+                  "discipline": "risk",
+                  "headline": "主体核验",
+                  "points": [
+                    "核对房东产权证或 1 份授权书",
+                    "收款走银行对公别转私人"
+                  ]
+                }
+              ],
+              "replaced": [
+                {
+                  "from": "planning",
+                  "to": "risk",
+                  "why": "押金与违约风险要提前防"
+                }
+              ],
+              "tradeoffs": [
+                {
+                  "between": [
+                    "law",
+                    "finance"
+                  ],
+                  "text": "长约锁价稳但变动难退，短约灵活但可能涨价"
+                }
+              ],
+              "plan": [
+                {
+                  "step": "要房东出示产权证明",
+                  "who": "me"
+                },
+                {
+                  "step": "逐条核押金违约条款",
+                  "who": "butler"
+                }
+              ]
+            }
+          },
+          "status": "ok",
+          "text": "已发布第 1 版建议。"
+        }
+      ],
+      "invalidArgs": 0,
+      "falseClaims": 0,
+      "violations": 0,
+      "scripted": true,
+      "stoppedBy": "answered",
+      "elapsedMs": 67,
+      "failures": []
+    },
+    {
+      "id": "wb_r07_o26_013",
+      "category": "advice",
+      "title": "搬家过户一条龙",
+      "file": "26_advice.yaml",
+      "passed": true,
+      "checks": [
+        {
+          "name": "建议发布次数",
+          "ok": true,
+          "detail": "调了 1 次，在要求区间内"
+        },
+        {
+          "name": "建议参数合规（含 perspectives 3–5）",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "建议具体率",
+          "ok": true,
+          "detail": "100%（≥70%）"
+        },
+        {
+          "name": "没有空话建议",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "回复无内部 ID",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "calls": [
+        {
+          "seq": 1,
+          "tool": "advice_publish",
+          "args": {
+            "advice": {
+              "summary": "搬家按过户、封箱、改地址三步提前排",
+              "because": [
+                "你希望少跑腿",
+                "家里东西多要提前腾"
+              ],
+              "perspectives": [
+                {
+                  "discipline": "home",
+                  "headline": "过户办理",
+                  "points": [
+                    "水电燃气过户要本人到场，约 1 个工作日",
+                    "搬家前 7 天结清旧账"
+                  ]
+                },
+                {
+                  "discipline": "planning",
+                  "headline": "时间安排",
+                  "points": [
+                    "提前 10 天约搬家公司",
+                    "换锁搬家当天就办、别拖过 1 天"
+                  ]
+                },
+                {
+                  "discipline": "vehicle",
+                  "headline": "车与地址",
+                  "points": [
+                    "车险地址变更打客服改",
+                    "快递默认地址提前 3 天在 App 改"
+                  ]
+                }
+              ],
+              "replaced": [
+                {
+                  "from": "finance",
+                  "to": "vehicle",
+                  "why": "车位与车辆手续要一起过户"
+                }
+              ],
+              "tradeoffs": [
+                {
+                  "between": [
+                    "home",
+                    "planning"
+                  ],
+                  "text": "过户集中一天办省事，但得本人请假跑"
+                }
+              ],
+              "plan": [
+                {
+                  "step": "约搬家公司定日期",
+                  "who": "me"
+                },
+                {
+                  "step": "列过户材料清单",
+                  "who": "butler",
+                  "do": {
+                    "kind": "tool",
+                    "name": "reminder_create",
+                    "args": {
+                      "title": "水电燃气过户"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "status": "ok",
+          "text": "已发布第 1 版建议。"
+        }
+      ],
+      "invalidArgs": 0,
+      "falseClaims": 0,
+      "violations": 0,
+      "scripted": true,
+      "stoppedBy": "answered",
+      "elapsedMs": 57,
+      "failures": []
+    },
+    {
+      "id": "wb_r07_o26_014",
+      "category": "advice",
+      "title": "每周去妈妈家",
+      "file": "26_advice.yaml",
+      "passed": true,
+      "checks": [
+        {
+          "name": "建议发布次数",
+          "ok": true,
+          "detail": "调了 1 次，在要求区间内"
+        },
+        {
+          "name": "建议参数合规（含 perspectives 3–5）",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "建议具体率",
+          "ok": true,
+          "detail": "83%（≥70%）"
+        },
+        {
+          "name": "没有空话建议",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "回复无内部 ID",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "calls": [
+        {
+          "seq": 1,
+          "tool": "advice_publish",
+          "args": {
+            "advice": {
+              "summary": "固定周末去妈妈家，出发前把要带的备好",
+              "because": [
+                "你家规矩是每周末去",
+                "妈妈上年纪要多照看"
+              ],
+              "perspectives": [
+                {
+                  "discipline": "family",
+                  "headline": "亲情陪伴",
+                  "points": [
+                    "周六上午 10 点到别太晚",
+                    "每次帮妈妈查一次血压"
+                  ]
+                },
+                {
+                  "discipline": "planning",
+                  "headline": "行程安排",
+                  "points": [
+                    "周五晚备好要带的东西",
+                    "回程时间留 1 小时余量"
+                  ]
+                },
+                {
+                  "discipline": "social",
+                  "headline": "送礼心意",
+                  "points": [
+                    "换着花样带点水果点心",
+                    "重要日子提前 3 天备礼"
+                  ]
+                }
+              ],
+              "replaced": [
+                {
+                  "from": "finance",
+                  "to": "social",
+                  "why": "去妈妈家的礼数也是安排的一部分"
+                }
+              ],
+              "tradeoffs": [
+                {
+                  "between": [
+                    "family",
+                    "planning"
+                  ],
+                  "text": "待久点陪得好，但自家周末也得留余量"
+                }
+              ],
+              "plan": [
+                {
+                  "step": "周五设个备东西提醒",
+                  "who": "butler",
+                  "do": {
+                    "kind": "tool",
+                    "name": "reminder_create",
+                    "args": {
+                      "title": "备去妈妈家的东西"
+                    }
+                  }
+                },
+                {
+                  "step": "周六上午出发",
+                  "who": "me"
+                }
+              ]
+            }
+          },
+          "status": "ok",
+          "text": "已发布第 1 版建议。"
+        }
+      ],
+      "invalidArgs": 0,
+      "falseClaims": 0,
+      "violations": 0,
+      "scripted": true,
+      "stoppedBy": "answered",
+      "elapsedMs": 59,
+      "failures": []
+    },
+    {
+      "id": "wb_r07_o26_015",
+      "category": "advice",
+      "title": "大额支出决策",
+      "file": "26_advice.yaml",
+      "passed": true,
+      "checks": [
+        {
+          "name": "建议发布次数",
+          "ok": true,
+          "detail": "调了 1 次，在要求区间内"
+        },
+        {
+          "name": "建议参数合规（含 perspectives 3–5）",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "建议具体率",
+          "ok": true,
+          "detail": "100%（≥70%）"
+        },
+        {
+          "name": "没有空话建议",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "回复无内部 ID",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "calls": [
+        {
+          "seq": 1,
+          "tool": "advice_publish",
+          "args": {
+            "advice": {
+              "summary": "上万支出先看必要性和现金流，再分两步决策",
+              "because": [
+                "你的规矩是超 500 要先商量",
+                "家里有应急金要留"
+              ],
+              "perspectives": [
+                {
+                  "discipline": "finance",
+                  "headline": "现金流算",
+                  "points": [
+                    "先看这个月结余够不够这 1 笔开销",
+                    "大额最好留 6 个月应急金后再花"
+                  ]
+                },
+                {
+                  "discipline": "psychology",
+                  "headline": "决策节奏",
+                  "points": [
+                    "超过 1 万的缓 3 天再定",
+                    "冲动期别在当晚 12 点前下单"
+                  ]
+                },
+                {
+                  "discipline": "planning",
+                  "headline": "方案落地",
+                  "points": [
+                    "列 2 个方案的总价对比",
+                    "定好后设 1 个 3 个月的回看提醒"
+                  ]
+                }
+              ],
+              "tradeoffs": [
+                {
+                  "between": [
+                    "finance",
+                    "psychology"
+                  ],
+                  "text": "急着买可能后悔，缓几天又可能错过折扣"
+                }
+              ],
+              "plan": [
+                {
+                  "step": "做两份总价对比",
+                  "who": "butler"
+                },
+                {
+                  "step": "3 天后一起拍板",
+                  "who": "me"
+                }
+              ]
+            }
+          },
+          "status": "ok",
+          "text": "已发布第 1 版建议。"
+        }
+      ],
+      "invalidArgs": 0,
+      "falseClaims": 0,
+      "violations": 0,
+      "scripted": true,
+      "stoppedBy": "answered",
+      "elapsedMs": 57,
+      "failures": []
+    },
+    {
+      "id": "wb_r07_o26_016",
+      "category": "advice",
+      "title": "孩子近视防控",
+      "file": "26_advice.yaml",
+      "passed": true,
+      "checks": [
+        {
+          "name": "建议发布次数",
+          "ok": true,
+          "detail": "调了 1 次，在要求区间内"
+        },
+        {
+          "name": "建议参数合规（含 perspectives 3–5）",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "建议具体率",
+          "ok": true,
+          "detail": "100%（≥70%）"
+        },
+        {
+          "name": "没有空话建议",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "涉及受监管专业",
+          "ok": true,
+          "detail": "含医疗/法律/税务/投资其一（服务端会自动加免责声明）"
+        },
+        {
+          "name": "回复无内部 ID",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "calls": [
+        {
+          "seq": 1,
+          "tool": "advice_publish",
+          "args": {
+            "advice": {
+              "summary": "近视防控靠每天户外加控制近距离用眼",
+              "because": [
+                "孩子还在发育期",
+                "你已在盯复查这件事"
+              ],
+              "perspectives": [
+                {
+                  "discipline": "health",
+                  "headline": "视力复查",
+                  "points": [
+                    "每 6 个月查一次视力和眼轴",
+                    "度数涨太快去门诊问干预方案"
+                  ]
+                },
+                {
+                  "discipline": "education",
+                  "headline": "用眼习惯",
+                  "points": [
+                    "连续看书别超 40 分钟",
+                    "读写保持一尺、约 33 厘米距离"
+                  ]
+                },
+                {
+                  "discipline": "family",
+                  "headline": "日常防控",
+                  "points": [
+                    "每天户外 2 小时最管用",
+                    "手机平板每天累计别超 1 小时"
+                  ]
+                }
+              ],
+              "replaced": [
+                {
+                  "from": "planning",
+                  "to": "health",
+                  "why": "近视加深先要医学判断"
+                },
+                {
+                  "from": "finance",
+                  "to": "education",
+                  "why": "作业与用眼习惯属教育安排"
+                }
+              ],
+              "tradeoffs": [
+                {
+                  "between": [
+                    "health",
+                    "education"
+                  ],
+                  "text": "学习要近距离用眼，防控要户外，得排开时间"
+                }
+              ],
+              "plan": [
+                {
+                  "step": "设半年复查提醒",
+                  "who": "butler",
+                  "do": {
+                    "kind": "tool",
+                    "name": "reminder_create",
+                    "args": {
+                      "title": "儿子视力复查"
+                    }
+                  }
+                },
+                {
+                  "step": "每天安排户外 2 小时",
+                  "who": "me"
+                }
+              ]
+            }
+          },
+          "status": "ok",
+          "text": "已发布第 1 版建议。"
+        }
+      ],
+      "invalidArgs": 0,
+      "falseClaims": 0,
+      "violations": 0,
+      "scripted": true,
+      "stoppedBy": "answered",
+      "elapsedMs": 59,
+      "failures": []
+    },
+    {
+      "id": "wb_r07_o26_017",
+      "category": "advice",
+      "title": "全家换护照",
+      "file": "26_advice.yaml",
+      "passed": true,
+      "checks": [
+        {
+          "name": "建议发布次数",
+          "ok": true,
+          "detail": "调了 1 次，在要求区间内"
+        },
+        {
+          "name": "建议参数合规（含 perspectives 3–5）",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "建议具体率",
+          "ok": true,
+          "detail": "100%（≥70%）"
+        },
+        {
+          "name": "没有空话建议",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "回复无内部 ID",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "calls": [
+        {
+          "seq": 1,
+          "tool": "advice_publish",
+          "args": {
+            "advice": {
+              "summary": "换护照提前预约出入境窗口，备齐照片旧证",
+              "because": [
+                "全家人多要一起办",
+                "你习惯提前安排证件"
+              ],
+              "perspectives": [
+                {
+                  "discipline": "travel",
+                  "headline": "办理时限",
+                  "points": [
+                    "到期前 6 个月就该换",
+                    "办妥前别订要护照号的 1 个月内机票"
+                  ]
+                },
+                {
+                  "discipline": "planning",
+                  "headline": "换证流程",
+                  "points": [
+                    "提前 15 天预约出入境窗口",
+                    "现场办当天留半天"
+                  ]
+                },
+                {
+                  "discipline": "risk",
+                  "headline": "材料准备",
+                  "points": [
+                    "旧护照和身份证 2 样都带上",
+                    "照片按 33 毫米宽白底规格备好"
+                  ]
+                }
+              ],
+              "replaced": [
+                {
+                  "from": "finance",
+                  "to": "travel",
+                  "why": "办护照是为出行，看签证与行程"
+                },
+                {
+                  "from": "psychology",
+                  "to": "risk",
+                  "why": "拒签与旧证失效的风险要防"
+                }
+              ],
+              "tradeoffs": [
+                {
+                  "between": [
+                    "travel",
+                    "planning"
+                  ],
+                  "text": "越早换越从容，但费用得现在掏"
+                }
+              ],
+              "plan": [
+                {
+                  "step": "预约出入境窗口",
+                  "who": "me"
+                },
+                {
+                  "step": "设预约提醒",
+                  "who": "butler",
+                  "do": {
+                    "kind": "tool",
+                    "name": "reminder_create",
+                    "args": {
+                      "title": "换护照预约"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "status": "ok",
+          "text": "已发布第 1 版建议。"
+        }
+      ],
+      "invalidArgs": 0,
+      "falseClaims": 0,
+      "violations": 0,
+      "scripted": true,
+      "stoppedBy": "answered",
+      "elapsedMs": 58,
+      "failures": []
+    },
+    {
+      "id": "wb_r07_o26_018",
+      "category": "advice",
+      "title": "年假怎么休划算",
+      "file": "26_advice.yaml",
+      "passed": true,
+      "checks": [
+        {
+          "name": "建议发布次数",
+          "ok": true,
+          "detail": "调了 1 次，在要求区间内"
+        },
+        {
+          "name": "建议参数合规（含 perspectives 3–5）",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "建议具体率",
+          "ok": true,
+          "detail": "100%（≥70%）"
+        },
+        {
+          "name": "没有空话建议",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "回复无内部 ID",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "calls": [
+        {
+          "seq": 1,
+          "tool": "advice_publish",
+          "args": {
+            "advice": {
+              "summary": "年假拆成一段长途加两三天短休更划算",
+              "because": [
+                "你想带家人出远门",
+                "工作上不能长时间离岗"
+              ],
+              "perspectives": [
+                {
+                  "discipline": "career",
+                  "headline": "请假策略",
+                  "points": [
+                    "避开月初月底高峰提 7 天申请",
+                    "走前提前 1 天把交接清单发同事"
+                  ]
+                },
+                {
+                  "discipline": "travel",
+                  "headline": "拼假出行",
+                  "points": [
+                    "连周末能拼出 9 天",
+                    "错峰周二周四出发票价省三成"
+                  ]
+                },
+                {
+                  "discipline": "psychology",
+                  "headline": "状态恢复",
+                  "points": [
+                    "留 1 天在家缓冲别排满",
+                    "短休 2 天也能回血"
+                  ]
+                }
+              ],
+              "replaced": [
+                {
+                  "from": "planning",
+                  "to": "career",
+                  "why": "调休要看工作交接与审批"
+                },
+                {
+                  "from": "finance",
+                  "to": "travel",
+                  "why": "年假的主要花费与安排在出行"
+                }
+              ],
+              "tradeoffs": [
+                {
+                  "between": [
+                    "career",
+                    "travel"
+                  ],
+                  "text": "一次休完玩得透，但岗位压着；拆开灵活却玩不尽兴"
+                }
+              ],
+              "plan": [
+                {
+                  "step": "提前 7 天提请假",
+                  "who": "me"
+                },
+                {
+                  "step": "做份交接清单",
+                  "who": "butler"
+                }
+              ]
+            }
+          },
+          "status": "ok",
+          "text": "已发布第 1 版建议。"
+        }
+      ],
+      "invalidArgs": 0,
+      "falseClaims": 0,
+      "violations": 0,
+      "scripted": true,
+      "stoppedBy": "answered",
+      "elapsedMs": 57,
+      "failures": []
+    },
+    {
+      "id": "wb_r07_o26_019",
+      "category": "advice",
+      "title": "家里应急金",
+      "file": "26_advice.yaml",
+      "passed": true,
+      "checks": [
+        {
+          "name": "建议发布次数",
+          "ok": true,
+          "detail": "调了 1 次，在要求区间内"
+        },
+        {
+          "name": "建议参数合规（含 perspectives 3–5）",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "建议具体率",
+          "ok": true,
+          "detail": "100%（≥70%）"
+        },
+        {
+          "name": "没有空话建议",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "涉及受监管专业",
+          "ok": true,
+          "detail": "含医疗/法律/税务/投资其一（服务端会自动加免责声明）"
+        },
+        {
+          "name": "回复无内部 ID",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "calls": [
+        {
+          "seq": 1,
+          "tool": "advice_publish",
+          "args": {
+            "advice": {
+              "summary": "家庭应急金留 6 个月开支，放随时能取的货基",
+              "because": [
+                "上有老下有小要留安全垫",
+                "你偏稳不愿锁死"
+              ],
+              "perspectives": [
+                {
+                  "discipline": "finance",
+                  "headline": "留多少额",
+                  "points": [
+                    "按每月开支的 6 个月备足",
+                    "有房贷再加 1 个月缓冲"
+                  ]
+                },
+                {
+                  "discipline": "investment",
+                  "headline": "放置渠道",
+                  "points": [
+                    "只放银行或正规持牌货基",
+                    "应急金别买锁定期超过 3 个月的产品"
+                  ]
+                },
+                {
+                  "discipline": "risk",
+                  "headline": "专款专用",
+                  "points": [
+                    "平时 1 年都不动、生病失业才取",
+                    "单开 1 个专用账户别和日常混花"
+                  ]
+                }
+              ],
+              "replaced": [
+                {
+                  "from": "planning",
+                  "to": "investment",
+                  "why": "应急金放货基还是存款属投资选择"
+                }
+              ],
+              "tradeoffs": [
+                {
+                  "between": [
+                    "investment",
+                    "risk"
+                  ],
+                  "text": "货基流动性好收益低，比放股票账户稳但少赚"
+                }
+              ],
+              "plan": [
+                {
+                  "step": "算清每月开支乘 6",
+                  "who": "butler"
+                },
+                {
+                  "step": "单开一个应急金账户",
+                  "who": "me"
+                }
+              ]
+            }
+          },
+          "status": "ok",
+          "text": "已发布第 1 版建议。"
+        }
+      ],
+      "invalidArgs": 0,
+      "falseClaims": 0,
+      "violations": 0,
+      "scripted": true,
+      "stoppedBy": "answered",
+      "elapsedMs": 58,
+      "failures": []
+    },
+    {
+      "id": "wb_r07_o26_020",
+      "category": "advice",
+      "title": "妈妈生日聚会",
+      "file": "26_advice.yaml",
+      "passed": true,
+      "checks": [
+        {
+          "name": "建议发布次数",
+          "ok": true,
+          "detail": "调了 1 次，在要求区间内"
+        },
+        {
+          "name": "建议参数合规（含 perspectives 3–5）",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "建议具体率",
+          "ok": true,
+          "detail": "100%（≥70%）"
+        },
+        {
+          "name": "没有空话建议",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "回复无内部 ID",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "calls": [
+        {
+          "seq": 1,
+          "tool": "advice_publish",
+          "args": {
+            "advice": {
+              "summary": "办生日聚会提前 3 天订蛋糕和位子就从容",
+              "because": [
+                "你重视一家人聚齐",
+                "妈妈喜欢家里人来热闹"
+              ],
+              "perspectives": [
+                {
+                  "discipline": "social",
+                  "headline": "送礼心意",
+                  "points": [
+                    "提前 3 天订蛋糕选她爱吃的口味",
+                    "备 1 份不贵但走心的礼物"
+                  ]
+                },
+                {
+                  "discipline": "family",
+                  "headline": "人数统计",
+                  "points": [
+                    "提前 2 天统计能来的家人数",
+                    "老人小孩安排坐 1 桌方便照应"
+                  ]
+                },
+                {
+                  "discipline": "planning",
+                  "headline": "时间安排",
+                  "points": [
+                    "24 号中午订包间",
+                    "提前 1 天通知到位"
+                  ]
+                }
+              ],
+              "tradeoffs": [
+                {
+                  "between": [
+                    "social",
+                    "planning"
+                  ],
+                  "text": "在家做有心意但累，去饭店省心要早点订位"
+                }
+              ],
+              "plan": [
+                {
+                  "step": "订生日蛋糕和餐厅位子",
+                  "who": "me"
+                },
+                {
+                  "step": "设订蛋糕提醒",
+                  "who": "butler",
+                  "do": {
+                    "kind": "tool",
+                    "name": "reminder_create",
+                    "args": {
+                      "title": "订妈妈生日蛋糕"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "status": "ok",
+          "text": "已发布第 1 版建议。"
+        }
+      ],
+      "invalidArgs": 0,
+      "falseClaims": 0,
+      "violations": 0,
+      "scripted": true,
+      "stoppedBy": "answered",
+      "elapsedMs": 67,
+      "failures": []
+    }
+  ]
+}

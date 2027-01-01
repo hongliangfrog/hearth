@@ -1,0 +1,36 @@
+{
+  "name": "@hearth/hearthd",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "hearthd": "./dist/main.js"
+  },
+  "scripts": {
+    "build": "tsup",
+    "start": "node dist/main.js serve"
+  },
+  "dependencies": {
+    "@hearth/butler": "workspace:*",
+    "@hearth/core": "workspace:*",
+    "@hearth/engine": "workspace:*",
+    "@hearth/gateway": "workspace:*",
+    "@hearth/goals": "workspace:*",
+    "@hearth/mcp-server": "workspace:*",
+    "@hearth/model-gateway": "workspace:*",
+    "@hearth/notify": "workspace:*",
+    "@hearth/playbooks": "workspace:*",
+    "@hearth/policy": "workspace:*",
+    "@hearth/privacy": "workspace:*",
+    "@hearth/signals": "workspace:*",
+    "@hearth/store": "workspace:*",
+    "@hearth/workbench": "workspace:*",
+    "@modelcontextprotocol/sdk": "1.17.0",
+    "better-sqlite3": "11.8.1",
+    "fastify": "5.2.1",
+    "pino": "9.6.0",
+    "yaml": "2.7.0",
+    "zod": "3.25.76",
+    "zod-to-json-schema": "3.25.2"
+  }
+}

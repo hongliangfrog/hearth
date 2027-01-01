@@ -1,0 +1,28 @@
+{
+  "deviceId": "dev-1a2b3c",
+  "ops": [
+    {
+      "opId": "dev-1a2b3c:audit:a-0002:1",
+      "hlc": "1761480000001-00000-dev-1a2b3c",
+      "tbl": "audit",
+      "pk": "a-0002",
+      "kind": "upsert",
+      "row": {
+        "at": "2026-10-26T12:00:00Z",
+        "model": "qwen3.8-flash",
+        "zone": "cloud",
+        "tools": [
+          "reminder_create"
+        ],
+        "messages": 6,
+        "chars": 5321,
+        "masked": {
+          "cn_mobile": 1
+        },
+        "latencyMs": 2310,
+        "ok": true,
+        "text": "完整对话内容"
+      }
+    }
+  ]
+}

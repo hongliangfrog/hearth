@@ -1,0 +1,26 @@
+id: utility_bill
+title: 水电燃气费
+kinds: [bill]
+keywords: [电费, 水费, 燃气费, 煤气费, 宽带费, 话费]
+needs: []
+steps:
+  - id: read_bill
+    title: 读账单金额和期限
+    kind: auto
+    hint: 从短信或通知里读出金额和缴费截止日，和上月对比，异常偏高要提一句。
+    tools: [observations_read, finance_query]
+  - id: remind
+    title: 截止前提醒
+    kind: auto
+    hint: 截止前 2 天提醒。
+    tools: [reminder_create]
+    dueOffsetDays: 2
+  - id: pay
+    title: 你来缴费
+    kind: handoff
+    hint: 缴费由你本人完成。
+  - id: record
+    title: 记账
+    kind: auto
+    hint: 缴完后记账并标记完成。
+example: 电费账单出来了

@@ -1,0 +1,168 @@
+# Hearth 主配置。复制为 config/hearth.yaml 后按需修改。
+# 密钥一律写引用（env:NAME），不要把密钥本身写进配置文件。
+
+server:
+  # 默认只监听本机。手机访问请通过 Caddy + Tailscale（见 deploy/），不要直接改成 0.0.0.0。
+  host: 127.0.0.1
+  port: 8700
+
+# 数据目录（数据库与文件），相对路径以本配置文件所在目录为基准
+dataDir: ../data
+
+# 令牌签名密钥（至少 32 个字符）
+secretRef: env:HEARTH_SECRET
+
+household:
+  name: 我的家
+  ownerName: 我
+  timezone: Asia/Shanghai
+
+engines:
+  # 内置引擎（千问经 Hearth 模型网关 + Hearth 家庭工具），Hermes 作为备选
+  default: butler
+  providers:
+    butler:
+      kind: native
+      model: hearth-auto
+      maxToolRounds: 8
+    butler-think:
+      kind: native
+      model: hearth-think
+      maxToolRounds: 12
+      timeoutMs: 600000
+    # Hermes Agent：开启其 API Server 后，以 OpenAI 兼容接口接入。
+    # 地址、端口与鉴权方式以你安装的 Hermes 版本为准，见 docs/ENGINE_INTEGRATION.md
+    hermes:
+      kind: openai_compatible
+      baseUrl: http://127.0.0.1:8642/v1
+      apiKeyRef: env:HERMES_API_KEY
+      model: hermes-agent
+      timeoutMs: 300000
+      maxHistoryMessages: 40
+    # DeepSeek Harness（第二个引擎，docs/AGENT_RUNTIMES.md 第 3 章）：
+    # Hearth 以子进程启动 `dsh --profile sdk`，走 stdio JSON-RPC。
+    # 运行目录与数据全部隔离在仓库内：dsh-runtime（程序）、dsh-home（DSH_HOME：profile/会话/插件）、
+    # dsh-workspace（dsh 的只读工作区）。profile 补丁 data/dsh-home/profiles/sdk/cordis.patch.yml：
+    # 沙箱只读、禁用 tool-bash / tool-pwsh、接 Hearth /mcp 与 dsh-hearth 情境插件。
+    # 模型路由 provider: hearth / model: hearth-auto —— 经 Hearth 模型网关 /llm/v1，数据不出家门。
+    # 默认引擎仍是 butler，这一段只是把 dsh 接上待验证。
+    dsh:
+      kind: dsh
+      command: /data/workspace/ai_app1/data/dsh-runtime/node_modules/.bin/dsh
+      profile: sdk
+      args: []
+      cwd: ../data/dsh-workspace
+      home: ../data/dsh-home
+      provider: hearth
+      model: hearth-auto
+      env:
+        HEARTH_ENGINE_TOKEN: env:HEARTH_DSH_ENGINE_TOKEN
+        HEARTH_BASE_URL: http://127.0.0.1:8700
+      timeoutMs: 600000
+      # D3 降 token：dsh 通过 /mcp 只看到下列核心工具（家庭管家高频场景），
+      # 其余低频工具（计划/预算/例行/画像/steward/洞察/复盘/文档/能力等）不进 dsh 提示词，
+      # 但内置 butler 仍在进程内使用全量工具。此表可直接增删调整；删掉某个工具即削弱 dsh 对应能力。
+      tools:
+        - reminder_create
+        - reminder_list
+        - reminder_update
+        - reminder_delete
+        - family_remind
+        - matter_create
+        - matter_list
+        - matter_update
+        - matter_step
+        - matter_decide
+        - memory_save
+        - memory_search
+        - memory_replace
+        - memory_delete
+        - butler_briefing
+        - calendar_query
+        - finance_query
+        - web_search
+        - web_fetch
+        - decision_memo
+        - playbook_list
+        - playbook_start
+        - card_present
+        - advice_publish
+    # OpenDots（第三个可选大脑，CopilotKit/OpenDots，docs/ENGINE_INTEGRATION.md「OpenDots 作为可选引擎」）：
+    # 常驻 HTTP 服务，Hearth 作 AG-UI 客户端跨进程无头驱动其 Dot（适配器 packages/engine/src/adapters/opendots.ts）。
+    # 与 dsh 的区别：生命周期归 systemd（deploy/systemd/opendots.service），Hearth 不 fork 子进程。
+    # 默认引擎仍是 butler，这一段只是把 opendots「接上待启用」——手机侧零改动，切换只改配置：
+    #   · 静态：把上面的 engines.default 改成 opendots（需重启服务）；
+    #   · 运行时：PUT /api/v1/settings {"defaultEngine":"opendots"}（不重启，只影响之后新建的会话）。
+    # 启用前必须先跑起 OpenDots 服务，并把它的模型指向 Hearth 网关 /llm/v1、家庭工具只走 /mcp、
+    # Intelligence 本地自托管、关公网检索与遥测（护栏清单见该引擎 verifyProvisioning / 接入文档）。
+    opendots:
+      kind: opendots
+      baseUrl: http://127.0.0.1:8710 # OpenDots 服务根地址（不含 runtime 路径），与 systemd 的 PORT 一致
+      runtimePath: /api/copilotkit # CopilotKit runtime 挂载点（默认即可）
+      dot: butler # 充当大脑的 Dot / agent id，须存在于 OpenDots runtime 的 agents 中
+      apiKeyRef: env:OPENDOTS_TOKEN # OpenDots 服务侧访问令牌（Bearer）
+      timeoutMs: 600000
+      maxHistoryMessages: 40
+      # D3 降 token：与 dsh 同表，让 opendots 经 /mcp 只看到核心工具，便于与 dsh 公平对拍
+      tools:
+        - reminder_create
+        - reminder_list
+        - reminder_update
+        - reminder_delete
+        - family_remind
+        - matter_create
+        - matter_list
+        - matter_update
+        - matter_step
+        - matter_decide
+        - memory_save
+        - memory_search
+        - memory_replace
+        - memory_delete
+        - butler_briefing
+        - calendar_query
+        - finance_query
+        - web_search
+        - web_fetch
+        - decision_memo
+        - playbook_list
+        - playbook_start
+
+privacy:
+  # 只允许家里和手机上的模型（断网或完全不信任云端时开启）
+  localOnly: false
+  # 未命中检测规则的用户消息视为什么级别。private：拿不准就不出网（推荐）
+  defaultUserSensitivity: public
+  # 引擎的系统提示中通常带有它自己的用户记忆，默认按 private 处理
+  systemMessages: inspect
+
+notify:
+  # 取消下面 ntfy 段的注释以启用推送
+  # 自托管 ntfy（见 deploy/docker-compose.yaml）。不配置时提醒只写日志。
+  # 不要使用 ntfy.sh 公共服务，否则提醒内容会经过第三方。
+  # ntfy:
+  #   baseUrl: http://127.0.0.1:8090
+  #   topic: hearth-<随机字符串>
+  #   tokenRef: env:NTFY_TOKEN
+  #   includeContent: true
+
+scheduler:
+  intervalSeconds: 30
+
+# 后台交代的事、每日复盘：用开启深度思考的千问
+tasks:
+  engine: butler-think
+  maxConcurrent: 2
+  timeoutMinutes: 20
+
+review:
+  enabled: true
+  at: '21:30'
+
+# 自主管家（docs/STEWARD.md）：有新情况、自己约的时间、每天 07:30 醒来，对照家庭目标自己判断做什么
+steward:
+  enabled: true
+  engine: butler-think
+  maxRunsPerDay: 12
+  minIntervalMinutes: 20
+  dailyAt: '07:30'

@@ -1,0 +1,47 @@
+{
+  "summary": "计划步骤里放了白名单外的 notify_owner，应当被 plan.0.do 拒掉",
+  "because": [
+    "你希望关键节点能有提示",
+    "但提醒应当走提醒而不是内部通知"
+  ],
+  "perspectives": [
+    {
+      "discipline": "planning",
+      "headline": "节点安排",
+      "points": [
+        "提前 2 天在日历确认场地",
+        "当天上午 9 点前把材料打印好"
+      ]
+    },
+    {
+      "discipline": "finance",
+      "headline": "费用确认",
+      "points": [
+        "定金 800 元走官方 App 支付",
+        "尾款到账后再签确认单"
+      ]
+    },
+    {
+      "discipline": "family",
+      "headline": "家人分工",
+      "points": [
+        "爱人负责接孩子，你负责签到",
+        "提前把联系人存进手机「紧急名单」"
+      ]
+    }
+  ],
+  "tradeoffs": [
+    { "between": ["planning", "finance"], "text": "早订场地便宜但要提前垫付，临近订灵活但可能满" }
+  ],
+  "plan": [
+    {
+      "step": "到点提醒全家出发",
+      "who": "butler",
+      "do": { "kind": "tool", "name": "notify_owner", "args": { "text": "该出发了" } }
+    },
+    { "step": "出发前给场地打个电话确认", "who": "me" }
+  ],
+  "questions": [],
+  "replaced": [],
+  "evidence": []
+}

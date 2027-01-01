@@ -1,0 +1,16 @@
+{"id":"czb-out","sender":"95527","text":"【浙商银行】您尾号1234账户10月28日11:05快捷支付扣款人民币66.00元，余额1,234.00元。","expect":"txn","dir":"out","cents":6600}
+{"id":"hzb-in","sender":"95398","text":"【杭州银行】您尾号1234的账户于10月28日到账人民币2,600.00元，摘要：报销款。","expect":"txn","dir":"in","cents":260000}
+{"id":"njcb-cc","sender":"95302","text":"【南京银行】您尾号1234信用卡10月28日18:30于某某超市刷卡消费人民币312.60元。","expect":"txn","dir":"out","cents":31260}
+{"id":"rcb-out","sender":"96008","text":"【农商银行】您尾号1234账户10月28日POS消费支出 88.00元，余额 900.12元。","expect":"txn","dir":"out","cents":8800}
+{"id":"douyin-pay","sender":"抖音支付","text":"抖音支付 支付成功 ¥59.90 某某旗舰店","expect":"txn","dir":"out","cents":5990}
+{"id":"wx-qr-in","sender":"微信支付","text":"微信收款助手 收款到账¥35.00 今日第3笔收款","expect":"txn","dir":"in","cents":3500}
+{"id":"ali-yuebao","sender":"支付宝","text":"支付宝 余额宝收益已到账 ¥1.23","expect":"txn","dir":"in","cents":123}
+{"id":"etc-out","sender":"95533","text":"您尾号1234的储蓄卡10月28日17时10分ETC通行费扣款支出人民币45.00元,活期余额855.12元。[建设银行]","expect":"txn","dir":"out","cents":4500}
+{"id":"didi-pay","sender":"滴滴出行","text":"【滴滴出行】您的行程已完成，实付金额23.40元，已从微信支付扣款。","expect":"txn","dir":"out","cents":2340}
+{"id":"water-paid","sender":"95588","text":"您尾号1234卡10月28日缴费支出(自来水费)45.60元，余额809.52元。【工商银行】","expect":"txn","dir":"out","cents":4560}
+{"id":"loan-due","sender":"95555","text":"【招商银行】您的个人贷款本月应还2,800.00元，扣款日11月5日，请保证账户余额充足。","expect":"bill"}
+{"id":"isp-due","sender":"10000","text":"【中国电信】您的宽带将于11月3日到期，续费请缴纳360元，逾期将停机。","expect":"bill"}
+{"id":"otp-icbc-2","sender":"95588","text":"【工商银行】您正在使用尾号1234卡支付168.00元，短信验证码为：225617，请勿告知他人。","expect":"none"}
+{"id":"frozen","sender":"95533","text":"【建设银行】您尾号1234的储蓄卡因交易异常已被临时冻结，如有疑问请致电95533。","expect":"none"}
+{"id":"points","sender":"95555","text":"【招商银行】您的信用卡积分本月新增268分，可兑换礼品，退订回T","expect":"none"}
+{"id":"cc-installment","sender":"95555","text":"【招商银行】您尾号1234信用卡账单分期已办理成功，分期金额3,000.00元，每期应还256.50元。","expect":"none"}

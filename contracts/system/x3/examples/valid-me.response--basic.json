@@ -1,0 +1,15 @@
+{
+  "member": {
+    "id": "m-dad",
+    "role": "admin"
+  },
+  "household": {
+    "id": "h-1"
+  },
+  "contracts": {
+    "x3": 1,
+    "replica": 1,
+    "backup": 1,
+    "robot": 1
+  }
+}

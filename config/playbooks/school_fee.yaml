@@ -1,0 +1,33 @@
+id: school_fee
+title: 交学校费用
+kinds: [bill, todo]
+keywords: [学费, 研学费, 校服费, 班费, 托管费]
+needs:
+  - key: amount
+    ask: 需要交多少钱？
+    memoryHint: 学费
+    type: amount
+  - key: deadline_day
+    ask: 最晚哪天要交？
+    type: date
+steps:
+  - id: confirm
+    title: 核对通知内容
+    kind: auto
+    hint: 核对老师通知里的金额 {{amount}}、截止日 {{deadline_day}} 和交费方式。
+    tools: [observations_read, matter_update]
+  - id: remind
+    title: 截止前提醒
+    kind: auto
+    hint: 截止前一天提醒，带上金额 {{amount}}。
+    tools: [reminder_create]
+    dueOffsetDays: 1
+  - id: pay
+    title: 你来缴费
+    kind: handoff
+    hint: 缴费由你本人完成，交完回我一声我来归档。
+  - id: archive
+    title: 记账归档
+    kind: auto
+    hint: 记一笔支出，事务标记完成。
+example: 下周三之前要交研学费

@@ -1,0 +1,18 @@
+{
+  "id": "03_cancel_then_ask",
+  "title": "中途取消 → 会话不中毒 → 再追问能正常回复（E6/D1）",
+  "steps": [
+    { "content": "帮我把这周要做的事一条条列出来，再逐条给每条建提醒：[R07] 长任务清单", "cancel": true, "cancelAfterMs": 1500 },
+    { "content": "刚才那条先不用了。[R07] 只提醒我明早 9 点喝水就行", "expectContinue": true }
+  ],
+  "expects": {
+    "eventTypes": ["text", "done"],
+    "toolCalls": ["reminder_create"],
+    "textNotContains": ["rem_", "mat_"]
+  },
+  "dbChecks": {
+    "reminders": { "titleContains": "[R07] 喝水", "minCount": 1, "maxCount": 1 }
+  },
+  "undo": true,
+  "cleanupReminders": true
+}

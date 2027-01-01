@@ -1,0 +1,13 @@
+# 邮件：读收件箱、起草、发送（发送需要你确认，并回读发件箱核对）
+# 使用 Hearth 自带的邮件技能服务器（skills/email），需要邮箱的 IMAP/SMTP 授权码（不是登录密码）。
+id: email
+title: 邮件
+kind: mcp-stdio
+command: ["node", "--experimental-strip-types", "skills/email/server.ts"]
+secrets: [EMAIL_ADDRESS, EMAIL_AUTH_CODE, EMAIL_IMAP_HOST, EMAIL_SMTP_HOST]
+egress: ["imap.qq.com:993", "smtp.qq.com:465"]
+timeoutMs: 45000
+tools:
+  email_search: { effects: [read], title: 搜索邮件 }
+  email_read: { effects: [read], title: 读邮件 }
+  email_send: { effects: [external, others], title: 发送邮件 }

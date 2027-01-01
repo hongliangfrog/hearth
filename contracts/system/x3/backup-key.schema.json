@@ -1,0 +1,26 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://hearth.local/contracts/x3-backup-key.schema.json",
+  "title": "PUT/GET /api/v1/backup/key（密钥托管，仅 admin）",
+  "type": "object",
+  "properties": {
+    "alg": {
+      "const": "A256GCM"
+    },
+    "keyB64": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9+/]{43}=$"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d+)?)?(Z|[+-]\\d{2}:\\d{2})$"
+    }
+  },
+  "required": [
+    "alg",
+    "keyB64",
+    "createdAt"
+  ],
+  "additionalProperties": false
+}

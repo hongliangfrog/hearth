@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 通知栏小图标：单色火苗 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M12,2C14,5 17,7.5 16.5,11.5C16,15.5 14.2,18 12,18C9.8,18 7.5,15.8 7.5,12.5C7.5,10 9,8.8 9.5,6.8C10.5,8.3 10.8,5.5 12,2Z M12,11.5C13.2,12.8 13.6,14.5 12.8,15.8C12.4,16.5 11.6,16.5 11.2,15.8C10.4,14.5 10.8,12.8 12,11.5Z M6,20h12v2H6z" />
+</vector>

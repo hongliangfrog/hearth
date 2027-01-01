@@ -1,0 +1,14 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://hearth.local/contracts/i4-status-input.schema.json",
+  "title": "status 输入",
+  "type": "object",
+  "properties": {
+    "task_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9\\-]{4,64}$"
+    }
+  },
+  "required": [],
+  "additionalProperties": false
+}

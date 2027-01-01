@@ -1,0 +1,7 @@
+# 任意 MCP 服务器都可以这样接入。这里以官方 fetch 服务器为例（网页转 Markdown，只读）。
+id: fetch
+title: 网页抓取
+kind: mcp-stdio
+command: ["uvx", "mcp-server-fetch"]
+tools:
+  fetch: { effects: [read], title: 抓取网页 }

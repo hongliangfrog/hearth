@@ -1,0 +1,34 @@
+id: gift_birthday
+title: 生日和纪念日
+kinds: [todo]
+keywords: [生日, 纪念日, 送礼, 礼物]
+needs:
+  - key: who
+    ask: 给谁准备？
+    type: text
+  - key: budget
+    ask: 预算大概多少？
+    type: amount
+steps:
+  - id: ideas
+    title: 想几个礼物方案
+    kind: decide
+    question: 送什么好？
+    options: [方案一, 方案二, 自己再想想]
+    hint: 结合 {{who}} 的喜好（查记忆）和预算 {{budget}}，给出 3 个方案和理由。
+  - id: remind
+    title: 提前提醒备礼
+    kind: auto
+    hint: 生日前 5 天提醒准备，留出快递时间。买什么、在哪买由主人自己定。
+    tools: [reminder_create]
+    dueOffsetDays: 5
+  - id: order
+    title: 你来下单
+    kind: handoff
+    hint: 下单付款由你本人完成，我把链接和比价准备好。
+  - id: day_of
+    title: 当天提醒祝福
+    kind: auto
+    hint: 当天早上提醒发祝福。
+    tools: [reminder_create]
+example: 下个月是妈妈生日

@@ -1,0 +1,15 @@
+# Hearth 日志按大小轮转（用户级，无 root）。由 hearth-logrotate.timer 每小时驱动。
+# 选 logrotate 的理由：systemd 的 append: 不会自己轮转；本机用户级 journald 取不到日志；
+# logrotate 已安装在 /usr/sbin，且天生就是「按大小切割 + 保留 N 份」。
+#
+# 关键：service 用 append: 打开日志后会长期握着同一个 fd，所以必须 copytruncate——
+# 先复制内容再原地截断，进程无需重启也能继续往同一个文件写。绝不能用默认的 move。
+/data/workspace/ai_lm/ai_app/data/logs/hearth.log {
+    size 20M
+    rotate 3
+    copytruncate
+    compress
+    delaycompress
+    missingok
+    notifempty
+}

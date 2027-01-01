@@ -1,0 +1,34 @@
+{
+  "schema": "hearth.pack/1",
+  "kind": "journal-pack",
+  "id": "journal",
+  "version": "jp-20261026-1",
+  "builtAt": "2026-10-26T18:40:00+00:00",
+  "producer": "ai_faminy_llm@b5432c9",
+  "gate": {
+    "status": "passed",
+    "metrics": {
+      "qa": "17/18",
+      "holdout": "13/14"
+    }
+  },
+  "sensitivity": "private",
+  "embedder": "bge-small-zh-v1.5-f16.gguf",
+  "dim": 512,
+  "count": 895,
+  "files": [
+    {
+      "role": "chunks",
+      "name": "../chunks.jsonl",
+      "bytes": 812345,
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+      "role": "vectors",
+      "name": "vectors.f32",
+      "bytes": 1832960,
+      "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    }
+  ],
+  "version_legacy": "journal-v1"
+}

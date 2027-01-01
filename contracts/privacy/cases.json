@@ -1,0 +1,513 @@
+{
+ "version": 1,
+ "description": "X4 三边对拍样例（全部虚构）。scrubbed = 只打码 secret 级；cloud = 出云打码（D3：手机号留尾 4 位，地址到街道/小区）。",
+ "cases": [
+  {
+   "id": "mobile-basic",
+   "text": "张三电话13812345678，明天打给他",
+   "expect": {
+    "level": "private",
+    "hits": [
+     "cn_mobile"
+    ],
+    "scrubbed": "张三电话13812345678，明天打给他",
+    "cloud": "张三电话[手机尾号5678]，明天打给他"
+   }
+  },
+  {
+   "id": "mobile-plus86",
+   "text": "客服回电 +86 13987654321 请留意",
+   "expect": {
+    "level": "private",
+    "hits": [
+     "cn_mobile"
+    ],
+    "scrubbed": "客服回电 +86 13987654321 请留意",
+    "cloud": "客服回电 [手机尾号4321] 请留意"
+   }
+  },
+  {
+   "id": "mobile-86-dash",
+   "text": "号码86-15011112222",
+   "expect": {
+    "level": "private",
+    "hits": [
+     "cn_mobile"
+    ],
+    "scrubbed": "号码86-15011112222",
+    "cloud": "号码[手机尾号2222]"
+   }
+  },
+  {
+   "id": "mobile-two-same-tail",
+   "text": "李四13800005678，王五13900005678，都要通知",
+   "expect": {
+    "level": "private",
+    "hits": [
+     "cn_mobile"
+    ],
+    "scrubbed": "李四13800005678，王五13900005678，都要通知",
+    "cloud": "李四[手机尾号5678]，王五[手机尾号5678#2]，都要通知"
+   }
+  },
+  {
+   "id": "mobile-repeat-same",
+   "text": "13812345678 和 13812345678 是同一个人",
+   "expect": {
+    "level": "private",
+    "hits": [
+     "cn_mobile"
+    ],
+    "scrubbed": "13812345678 和 13812345678 是同一个人",
+    "cloud": "[手机尾号5678] 和 [手机尾号5678] 是同一个人"
+   }
+  },
+  {
+   "id": "mobile-not-12digits",
+   "text": "订单号138123456789不是手机号",
+   "expect": {
+    "level": "public",
+    "hits": [],
+    "scrubbed": "订单号138123456789不是手机号",
+    "cloud": "订单号138123456789不是手机号"
+   }
+  },
+  {
+   "id": "mobile-not-2prefix",
+   "text": "座机12812345678不算",
+   "expect": {
+    "level": "public",
+    "hits": [],
+    "scrubbed": "座机12812345678不算",
+    "cloud": "座机12812345678不算"
+   }
+  },
+  {
+   "id": "mobile-in-word",
+   "text": "编号A13812345678B",
+   "expect": {
+    "level": "private",
+    "hits": [
+     "cn_mobile"
+    ],
+    "scrubbed": "编号A13812345678B",
+    "cloud": "编号A[手机尾号5678]B"
+   }
+  },
+  {
+   "id": "addr-full",
+   "text": "快递送到幸福路88号3栋2单元501室",
+   "expect": {
+    "level": "private",
+    "hits": [
+     "address"
+    ],
+    "scrubbed": "快递送到幸福路88号3栋2单元501室",
+    "cloud": "快递送到幸福路[门牌已隐藏]"
+   }
+  },
+  {
+   "id": "addr-community",
+   "text": "住在阳光花园12栋1801室",
+   "expect": {
+    "level": "private",
+    "hits": [
+     "address"
+    ],
+    "scrubbed": "住在阳光花园12栋1801室",
+    "cloud": "住在阳光花园[门牌已隐藏]"
+   }
+  },
+  {
+   "id": "addr-no-number",
+   "text": "我们在中山路附近吃饭",
+   "expect": {
+    "level": "public",
+    "hits": [],
+    "scrubbed": "我们在中山路附近吃饭",
+    "cloud": "我们在中山路附近吃饭"
+   }
+  },
+  {
+   "id": "addr-two",
+   "text": "从建设路6号去人民街120号",
+   "expect": {
+    "level": "private",
+    "hits": [
+     "address"
+    ],
+    "scrubbed": "从建设路6号去人民街120号",
+    "cloud": "从建设路[门牌已隐藏]去人民街[门牌已隐藏#2]"
+   }
+  },
+  {
+   "id": "addr-lane",
+   "text": "老家在长乐巷5弄17号",
+   "expect": {
+    "level": "private",
+    "hits": [
+     "address"
+    ],
+    "scrubbed": "老家在长乐巷5弄17号",
+    "cloud": "老家在长乐巷[门牌已隐藏]"
+   }
+  },
+  {
+   "id": "email",
+   "text": "发到 zhang.san@example.com 就行",
+   "expect": {
+    "level": "private",
+    "hits": [
+     "email"
+    ],
+    "scrubbed": "发到 zhang.san@example.com 就行",
+    "cloud": "发到 zhang.san@example.com 就行"
+   }
+  },
+  {
+   "id": "plate",
+   "text": "车牌粤B12345停在楼下",
+   "expect": {
+    "level": "private",
+    "hits": [
+     "cn_plate"
+    ],
+    "scrubbed": "车牌粤B12345停在楼下",
+    "cloud": "车牌粤B12345停在楼下"
+   }
+  },
+  {
+   "id": "plate-new-energy",
+   "text": "新车牌京AD12345",
+   "expect": {
+    "level": "private",
+    "hits": [
+     "cn_plate"
+    ],
+    "scrubbed": "新车牌京AD12345",
+    "cloud": "新车牌京AD12345"
+   }
+  },
+  {
+   "id": "kw-health",
+   "text": "妈妈最近血压有点高",
+   "expect": {
+    "level": "private",
+    "hits": [
+     "personal_keywords"
+    ],
+    "scrubbed": "妈妈最近血压有点高",
+    "cloud": "妈妈最近血压有点高"
+   }
+  },
+  {
+   "id": "kw-money",
+   "text": "我的工资这个月到账了",
+   "expect": {
+    "level": "private",
+    "hits": [
+     "personal_keywords"
+    ],
+    "scrubbed": "我的工资这个月到账了",
+    "cloud": "我的工资这个月到账了"
+   }
+  },
+  {
+   "id": "kw-far",
+   "text": "我今天去公园散步看见很多人跳舞然后去了医院",
+   "expect": {
+    "level": "private",
+    "hits": [
+     "personal_keywords"
+    ],
+    "scrubbed": "我今天去公园散步看见很多人跳舞然后去了医院",
+    "cloud": "我今天去公园散步看见很多人跳舞然后去了医院"
+   }
+  },
+  {
+   "id": "kw-none",
+   "text": "今天天气不错",
+   "expect": {
+    "level": "public",
+    "hits": [],
+    "scrubbed": "今天天气不错",
+    "cloud": "今天天气不错"
+   }
+  },
+  {
+   "id": "pwd-assign",
+   "text": "wifi密码是abc12345",
+   "expect": {
+    "level": "secret",
+    "hits": [
+     "credential_assignment"
+    ],
+    "scrubbed": "wifi密码是[已隐藏]",
+    "cloud": "wifi密码是[已隐藏]"
+   }
+  },
+  {
+   "id": "pwd-colon-fullwidth",
+   "text": "支付密码：889900",
+   "expect": {
+    "level": "secret",
+    "hits": [
+     "credential_assignment"
+    ],
+    "scrubbed": "支付密码：[已隐藏]",
+    "cloud": "支付密码：[已隐藏]"
+   }
+  },
+  {
+   "id": "pwd-word-only",
+   "text": "忘记password了怎么办",
+   "expect": {
+    "level": "public",
+    "hits": [],
+    "scrubbed": "忘记password了怎么办",
+    "cloud": "忘记password了怎么办"
+   }
+  },
+  {
+   "id": "pwd-short",
+   "text": "密码是12",
+   "expect": {
+    "level": "public",
+    "hits": [],
+    "scrubbed": "密码是12",
+    "cloud": "密码是12"
+   }
+  },
+  {
+   "id": "token-assign",
+   "text": "token=abcDEF123456",
+   "expect": {
+    "level": "secret",
+    "hits": [
+     "credential_assignment"
+    ],
+    "scrubbed": "token=[已隐藏]",
+    "cloud": "token=[已隐藏]"
+   }
+  },
+  {
+   "id": "apikey-sk",
+   "text": "配置里写着 sk-abcdefghijklmnopqrstuvwx 别外传",
+   "expect": {
+    "level": "secret",
+    "hits": [
+     "api_key_like"
+    ],
+    "scrubbed": "配置里写着 [密钥已隐藏] 别外传",
+    "cloud": "配置里写着 [密钥已隐藏] 别外传"
+   }
+  },
+  {
+   "id": "apikey-ghp",
+   "text": "ghp_ABCDEFGHIJKLMNOPQRSTUVWXYZabcd1234",
+   "expect": {
+    "level": "secret",
+    "hits": [
+     "api_key_like"
+    ],
+    "scrubbed": "[密钥已隐藏]",
+    "cloud": "[密钥已隐藏]"
+   }
+  },
+  {
+   "id": "apikey-akia",
+   "text": "AKIAABCDEFGHIJKLMNOP 是测试 key",
+   "expect": {
+    "level": "secret",
+    "hits": [
+     "api_key_like"
+    ],
+    "scrubbed": "[密钥已隐藏] 是测试 key",
+    "cloud": "[密钥已隐藏] 是测试 key"
+   }
+  },
+  {
+   "id": "apikey-too-short",
+   "text": "sk-abc123 不是真的 key",
+   "expect": {
+    "level": "public",
+    "hits": [],
+    "scrubbed": "sk-abc123 不是真的 key",
+    "cloud": "sk-abc123 不是真的 key"
+   }
+  },
+  {
+   "id": "apikey-in-word",
+   "text": "xsk-abcdefghijklmnopqrstuvwx",
+   "expect": {
+    "level": "public",
+    "hits": [],
+    "scrubbed": "xsk-abcdefghijklmnopqrstuvwx",
+    "cloud": "xsk-abcdefghijklmnopqrstuvwx"
+   }
+  },
+  {
+   "id": "privkey",
+   "text": "-----BEGIN RSA PRIVATE KEY-----\nMIIEow\n-----END RSA PRIVATE KEY-----",
+   "expect": {
+    "level": "secret",
+    "hits": [
+     "private_key_block"
+    ],
+    "scrubbed": "[私钥已隐藏]",
+    "cloud": "[私钥已隐藏]"
+   }
+  },
+  {
+   "id": "idcard-valid",
+   "text": "身份证110105199003071239办护照",
+   "expect": {
+    "level": "secret",
+    "hits": [
+     "cn_id_card"
+    ],
+    "scrubbed": "身份证110*************39办护照",
+    "cloud": "身份证110*************39办护照"
+   }
+  },
+  {
+   "id": "idcard-x",
+   "text": "证件44030619851201002X",
+   "expect": {
+    "level": "secret",
+    "hits": [
+     "cn_id_card"
+    ],
+    "scrubbed": "证件440*************2X",
+    "cloud": "证件440*************2X"
+   }
+  },
+  {
+   "id": "idcard-bad-check",
+   "text": "号码110105199003071230校验位不对",
+   "expect": {
+    "level": "public",
+    "hits": [],
+    "scrubbed": "号码110105199003071230校验位不对",
+    "cloud": "号码110105199003071230校验位不对"
+   }
+  },
+  {
+   "id": "idcard-in-word",
+   "text": "ID110105199003071239A",
+   "expect": {
+    "level": "public",
+    "hits": [],
+    "scrubbed": "ID110105199003071239A",
+    "cloud": "ID110105199003071239A"
+   }
+  },
+  {
+   "id": "bank-valid",
+   "text": "工资卡6222021001123456789",
+   "expect": {
+    "level": "secret",
+    "hits": [
+     "bank_card"
+    ],
+    "scrubbed": "工资卡***************6789",
+    "cloud": "工资卡***************6789"
+   }
+  },
+  {
+   "id": "bank-spaced",
+   "text": "卡号 6217 0000 1234 5670",
+   "expect": {
+    "level": "secret",
+    "hits": [
+     "bank_card"
+    ],
+    "scrubbed": "卡号 ************5670",
+    "cloud": "卡号 ************5670"
+   }
+  },
+  {
+   "id": "bank-bad-luhn",
+   "text": "编号6222021001123456780",
+   "expect": {
+    "level": "public",
+    "hits": [],
+    "scrubbed": "编号6222021001123456780",
+    "cloud": "编号6222021001123456780"
+   }
+  },
+  {
+   "id": "order-token-sk",
+   "text": "token: sk-abcdefghijklmnopqrstuvwx",
+   "expect": {
+    "level": "secret",
+    "hits": [
+     "api_key_like",
+     "credential_assignment"
+    ],
+    "scrubbed": "token: [已隐藏]",
+    "cloud": "token: [已隐藏]"
+   }
+  },
+  {
+   "id": "order-id-pwd",
+   "text": "身份证110105199003071239 密码：qwe123",
+   "expect": {
+    "level": "secret",
+    "hits": [
+     "credential_assignment",
+     "cn_id_card"
+    ],
+    "scrubbed": "身份证110*************39 密码：[已隐藏]",
+    "cloud": "身份证110*************39 密码：[已隐藏]"
+   }
+  },
+  {
+   "id": "combo",
+   "text": "给妈妈13812345678寄到幸福路88号501室，取件码密码是8888",
+   "expect": {
+    "level": "secret",
+    "hits": [
+     "credential_assignment",
+     "cn_mobile",
+     "address"
+    ],
+    "scrubbed": "给妈妈13812345678寄到幸福路88号501室，取件码密码是[已隐藏]",
+    "cloud": "给妈妈[手机尾号5678]寄到幸福路[门牌已隐藏]，取件码密码是[已隐藏]"
+   }
+  },
+  {
+   "id": "combo-email-phone",
+   "text": "联系 a.b@x.cn 或 15011112222",
+   "expect": {
+    "level": "private",
+    "hits": [
+     "cn_mobile",
+     "email"
+    ],
+    "scrubbed": "联系 a.b@x.cn 或 15011112222",
+    "cloud": "联系 a.b@x.cn 或 [手机尾号2222]"
+   }
+  },
+  {
+   "id": "plain",
+   "text": "明天下午三点开家长会",
+   "expect": {
+    "level": "public",
+    "hits": [],
+    "scrubbed": "明天下午三点开家长会",
+    "cloud": "明天下午三点开家长会"
+   }
+  },
+  {
+   "id": "blank",
+   "text": "   ",
+   "expect": {
+    "level": "public",
+    "hits": [],
+    "scrubbed": "   ",
+    "cloud": "   "
+   }
+  }
+ ]
+}

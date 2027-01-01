@@ -1,0 +1,226 @@
+# Hearth API 补充契约（docs/ENTERPRISE_ROUNDS.md、docs/LEAP.md）
+# 与 hearth-v1.yaml 合并阅读；鉴权相同（Bearer 设备令牌，作用域 api）。
+openapi: 3.1.0
+info:
+  title: Hearth API — 可控、可信、实时、越用越准
+  version: 1.1.0
+security:
+  - bearer: []
+
+paths:
+  /api/v1/stream:
+    get:
+      summary: '实时通道（SSE）。事件 outbox / pending / command / reminders 只表示“有新东西”，不带内容；每 45 秒一次 ping 注释行心跳'
+      responses:
+        '200':
+          description: text/event-stream
+          content:
+            text/event-stream:
+              schema: { type: string }
+
+  /api/v1/feedback:
+    post:
+      summary: 对管家日志或推送的显式反馈。signal=never 且带 note 时，note 会成为主人要求的做事规矩
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [targetType, targetId, signal]
+              properties:
+                targetType: { type: string, enum: [journal, nudge] }
+                targetId: { type: string, maxLength: 64 }
+                signal: { type: string, enum: [useful, useless, never] }
+                note: { type: string, maxLength: 300 }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties: { id: { type: string }, signal: { type: string } }
+        '404': { description: 目标不存在 }
+
+  /api/v1/feedback/signals:
+    post:
+      summary: 隐式反馈批量上报（通知被点开 / 被划掉）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [signals]
+              properties:
+                signals:
+                  type: array
+                  maxItems: 200
+                  items:
+                    type: object
+                    additionalProperties: false
+                    required: [targetType, targetId, signal]
+                    properties:
+                      targetType: { type: string, enum: [outbox, nudge] }
+                      targetId: { type: string, maxLength: 64 }
+                      signal: { type: string, enum: [opened, ignored] }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { type: object, properties: { accepted: { type: integer } } }
+
+  /api/v1/feedback/summary:
+    get:
+      summary: 最近 N 天反馈汇总与最近一次每周复盘结论
+      parameters:
+        - { name: days, in: query, schema: { type: integer, minimum: 1, maximum: 90, default: 7 } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  days: { type: integer }
+                  total: { type: integer }
+                  ignoreRate: { type: [number, 'null'] }
+                  lastReview: { type: [string, 'null'] }
+                  byKind:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        kind: { type: string }
+                        useful: { type: integer }
+                        useless: { type: integer }
+                        never: { type: integer }
+                        opened: { type: integer }
+                        ignored: { type: integer }
+                        undone: { type: integer }
+                  notes:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        kind: { type: [string, 'null'] }
+                        signal: { type: string }
+                        note: { type: string }
+                        at: { type: string, format: date-time }
+
+  /api/v1/usage:
+    get:
+      summary: 模型用量（今天 / 本月，按用途拆分）与月度额度
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  today: { $ref: '#/components/schemas/UsagePeriod' }
+                  month: { $ref: '#/components/schemas/UsagePeriod' }
+                  budgets:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        {
+                          provider: { type: string },
+                          budget: { type: integer },
+                          used: { type: integer },
+                        }
+
+  /api/v1/devices:
+    get:
+      summary: 我的已配对设备
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  devices:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id: { type: string }
+                        label: { type: string }
+                        kind: { type: string }
+                        createdAt: { type: string, format: date-time }
+                        lastUsedAt: { type: [string, 'null'], format: date-time }
+                        current: { type: boolean }
+
+  /api/v1/devices/{id}:
+    delete:
+      summary: 移除设备（吊销令牌）。只能移除自己的
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '204': { description: 已移除 }
+        '404': { description: 设备不存在 }
+
+  /api/v1/export:
+    get:
+      summary: 导出我的数据（记忆、提醒、事务、计划、定时任务、画像、规矩、账目、预算）
+      responses:
+        '200':
+          description: JSON 附件
+          content:
+            application/json:
+              schema: { type: object }
+
+  /api/v1/steward/reset:
+    post:
+      summary: 清除管家的学习（观察、规矩、自约时间、画像）。记忆、提醒、事务、账目不受影响
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [confirm]
+              properties:
+                confirm: { type: string, const: 清除 }
+      responses:
+        '200':
+          description: 各类清除条数
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  observations: { type: integer }
+                  notes: { type: integer }
+                  wakes: { type: integer }
+                  portrait: { type: integer }
+
+components:
+  securitySchemes:
+    bearer: { type: http, scheme: bearer }
+  schemas:
+    UsagePeriod:
+      type: object
+      properties:
+        calls: { type: integer }
+        tokens: { type: integer }
+        cloudCalls: { type: integer }
+        byPurpose:
+          type: array
+          items:
+            type: object
+            properties:
+              purpose: { type: string }
+              label: { type: string }
+              calls: { type: integer }
+              tokens: { type: integer }

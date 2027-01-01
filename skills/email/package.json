@@ -1,0 +1,14 @@
+{
+  "name": "@hearth-skill/email",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Hearth 邮件技能：IMAP 读取、SMTP 发送（MCP stdio 服务器）",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.17.0",
+    "imapflow": "1.0.188",
+    "mailparser": "3.7.4",
+    "nodemailer": "6.10.1",
+    "zod": "3.25.76"
+  }
+}

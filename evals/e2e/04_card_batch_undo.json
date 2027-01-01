@@ -1,0 +1,16 @@
+{
+  "id": "04_card_batch_undo",
+  "title": "出卡 → 点按钮 batch → 撤销全部（E4/E5）",
+  "steps": [
+    { "content": "把 [R07] 这周的水费、燃气费、物业费三笔到期事并排一张卡片给我，按钮能一次性都提醒我" }
+  ],
+  "expects": {
+    "eventTypes": ["text", "card", "done"],
+    "sawCard": true
+  },
+  "cardActions": [
+    { "surface": "chat", "cardIndex": 0, "index": 0, "expectOk": true, "expectUndo": true, "dedupeTitle": "[R07]", "idempotent": true }
+  ],
+  "undo": true,
+  "cleanupReminders": true
+}

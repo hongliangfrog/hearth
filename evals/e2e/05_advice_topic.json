@@ -1,0 +1,17 @@
+{
+  "id": "05_advice_topic",
+  "title": "专家建议：打开 topic → 后台生成 → 讨论出第 2 版",
+  "steps": [],
+  "adviceFlows": [
+    {
+      "subject": { "kind": "topic", "title": "[R07] 带爸妈周末近郊出行" },
+      "conversationId": true,
+      "discuss": "爸妈腿脚不太方便，把节奏放慢些，给更具体的时间点",
+      "expectV2": true,
+      "pollTries": 24,
+      "pollMs": 5000
+    }
+  ],
+  "expects": { "eventTypes": [] },
+  "undo": false
+}

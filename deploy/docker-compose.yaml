@@ -1,0 +1,89 @@
+# Hearth 家庭主机部署（Docker Compose）
+#
+# 网络隔离（出网哨兵）：
+#   - engine 网络为 internal，没有外网出口。智能体引擎只接入这个网络，只能访问 Hearth。
+#   - Hearth 同时接入 engine 网络和 egress 网络，由它统一决定能否出网（模型网关 + 审计）。
+#
+# 本文件不包含 Hermes 容器：Hermes 的部署方式以其官方文档为准。
+# 如果 Hermes 以容器运行，把它只接入 engine 网络；如果在宿主机运行，请按
+# docs/ENGINE_INTEGRATION.md 用 nftables 限制其出网。
+
+name: hearth
+
+services:
+  hearth:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    restart: unless-stopped
+    env_file: ../.env
+    environment:
+      HEARTH_CONFIG_DIR: /opt/hearth/config
+      # 容器内需要监听所有网卡，端口映射仍只绑定宿主机 127.0.0.1
+      HEARTH_LISTEN_HOST: 0.0.0.0
+    volumes:
+      - ../config:/opt/hearth/config:ro
+      - ../data:/opt/hearth/data
+    # 只映射到宿主机本地回环；手机通过 Caddy + Tailscale 访问
+    ports:
+      - '127.0.0.1:8700:8700'
+    networks: [engine, egress]
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://127.0.0.1:8700/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  ollama:
+    image: ollama/ollama:0.5.7
+    restart: unless-stopped
+    volumes:
+      - ollama:/root/.ollama
+    # 只供 Hearth 访问，不映射端口到宿主机
+    networks: [egress]
+    # 有 NVIDIA 显卡时取消注释
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: all
+    #           capabilities: [gpu]
+
+  ntfy:
+    image: binwiederhier/ntfy:v2.11.0
+    restart: unless-stopped
+    command: serve
+    environment:
+      NTFY_BASE_URL: https://ntfy.your-tailnet.ts.net
+      NTFY_AUTH_DEFAULT_ACCESS: deny-all
+      NTFY_AUTH_FILE: /var/lib/ntfy/user.db
+      NTFY_CACHE_FILE: /var/lib/ntfy/cache.db
+    volumes:
+      - ntfy:/var/lib/ntfy
+    ports:
+      - '127.0.0.1:8090:80'
+    networks: [egress]
+
+  # 引擎容器示例（按 Hermes 官方镜像与配置方式调整）：
+  # hermes:
+  #   image: <hermes 官方镜像>
+  #   networks: [engine]      # 只接入 internal 网络：无法直接访问外网
+  #   environment:
+  #     OPENAI_BASE_URL: http://hearth:8700/llm/v1
+  #     OPENAI_API_KEY: ${HERMES_ENGINE_TOKEN}
+
+networks:
+  engine:
+    internal: true
+  egress: {}
+
+volumes:
+  ollama: {}
+  ntfy: {}

@@ -1,0 +1,341 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://hearth.local/contracts/x3-replica-push-request.schema.json",
+  "title": "POST /api/v1/replica/push（手机 → hearthd 副本；手机为主本，HLC 大者胜）",
+  "type": "object",
+  "properties": {
+    "deviceId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9\\-]{3,40}$"
+    },
+    "ops": {
+      "type": "array",
+      "maxItems": 500,
+      "items": {
+        "$ref": "#/definitions/op"
+      }
+    },
+    "live": {
+      "type": "object",
+      "description": "可选：本机现存主键全集，服务端据此删除副本里多出来的行（不含 audit）",
+      "additionalProperties": false,
+      "properties": {
+        "rec": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "chunk": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "required": [
+    "deviceId",
+    "ops"
+  ],
+  "additionalProperties": false,
+  "definitions": {
+    "op": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "opId",
+        "hlc",
+        "tbl",
+        "pk",
+        "kind",
+        "row"
+      ],
+      "properties": {
+        "opId": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "hlc": {
+          "type": "string",
+          "pattern": "^\\d{13}-\\d{5}-.+$"
+        },
+        "tbl": {
+          "enum": [
+            "rec",
+            "chunk",
+            "audit"
+          ]
+        },
+        "pk": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "kind": {
+          "enum": [
+            "upsert",
+            "delete"
+          ]
+        },
+        "row": {
+          "type": [
+            "object",
+            "null"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "delete"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "row": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "upsert"
+              },
+              "tbl": {
+                "const": "rec"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "row": {
+                "$ref": "#/definitions/rec"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "upsert"
+              },
+              "tbl": {
+                "const": "chunk"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "row": {
+                "$ref": "#/definitions/chunk"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "tbl": {
+                "const": "audit"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "kind": {
+                "const": "upsert"
+              },
+              "row": {
+                "$ref": "#/definitions/audit"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "rec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "status",
+        "title",
+        "body",
+        "source",
+        "data",
+        "createdAt",
+        "updatedAt"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "body": {
+          "type": "string"
+        },
+        "due": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "amountCents": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "source": {
+          "type": "string"
+        },
+        "sourceRef": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "dedupe": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "data": {
+          "type": "object"
+        },
+        "createdAt": {
+          "type": "integer"
+        },
+        "updatedAt": {
+          "type": "integer"
+        }
+      }
+    },
+    "chunk": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "source",
+        "title",
+        "date",
+        "sensitivity",
+        "text",
+        "createdAt"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "date": {
+          "type": "string"
+        },
+        "sensitivity": {
+          "enum": [
+            "public",
+            "family",
+            "private",
+            "secret"
+          ]
+        },
+        "text": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "integer"
+        }
+      }
+    },
+    "audit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "at",
+        "model",
+        "zone",
+        "tools",
+        "messages",
+        "chars",
+        "masked",
+        "ok"
+      ],
+      "properties": {
+        "at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d+)?)?(Z|[+-]\\d{2}:\\d{2})$"
+        },
+        "model": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "zone": {
+          "enum": [
+            "cloud",
+            "device",
+            "home"
+          ]
+        },
+        "tools": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{1,60}$"
+          },
+          "maxItems": 40
+        },
+        "messages": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "chars": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "masked": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "propertyNames": {
+            "pattern": "^[a-z_]{2,40}$"
+          }
+        },
+        "latencyMs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "ok": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}

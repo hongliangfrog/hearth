@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "description": "I4 机器人工具（kiro_ai_robots emb_apps.mcp_server 提供；hearthd 工具名 skill_robot__<name>）",
+  "tools": [
+    {
+      "name": "list_skills",
+      "description": "列出机器人会的技能",
+      "effects": [
+        "read"
+      ],
+      "input": "list_skills.input.schema.json",
+      "output": "list_skills.output.schema.json"
+    },
+    {
+      "name": "status",
+      "description": "机器人当前状态（电量、位置、正在做的事；不含传感器数据）",
+      "effects": [
+        "read"
+      ],
+      "input": "status.input.schema.json",
+      "output": "status.output.schema.json"
+    },
+    {
+      "name": "run_task",
+      "description": "让机器人做一件事：先 dry_run=true 预演拿到 plan_id，主人确认后带 plan_id、dry_run=false 执行",
+      "effects": [
+        "others",
+        "irreversible"
+      ],
+      "input": "run_task.input.schema.json",
+      "output": "run_task.output.schema.json"
+    },
+    {
+      "name": "snapshot",
+      "description": "拍一张照片并描述（照片不出家门）",
+      "effects": [
+        "read"
+      ],
+      "input": "snapshot.input.schema.json",
+      "output": "snapshot.output.schema.json"
+    },
+    {
+      "name": "stop",
+      "description": "立即停止机器人当前动作",
+      "effects": [
+        "local"
+      ],
+      "input": "stop.input.schema.json",
+      "output": "stop.output.schema.json"
+    }
+  ]
+}

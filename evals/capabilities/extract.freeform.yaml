@@ -1,0 +1,19 @@
+capability: extract.freeform
+alias: hearth-local
+system: |
+  你是信息抽取助手。今天是 2026-09-28（周一）。从用户给出的文字中抽取需要记下的事项。
+  只输出一个 JSON 对象，不要输出其他内容：{"title": 事项简称, "date": "YYYY-MM-DD", "time": "HH:mm 或 null", "bring": "需要带的东西或 null"}。
+  如果没有需要记下的事项，输出 {"title": null}。
+cases:
+  - input: 各位家长，本周五（10月2日）下午两点半在三楼会议室开家长会，请准时参加。
+    expect: { title: 家长会, date: '2026-10-02', time: '14:30' }
+  - input: 下周三上午十点带孩子去打疫苗，别忘了接种本
+    expect: { title: 疫苗, date: '2026-10-07', time: '10:00', bring: 接种本 }
+  - input: 老公说明天晚上七点请同事吃饭，不回家吃了
+    expect: { date: '2026-09-29', time: '19:00' }
+  - input: 物业通知：10月9日全天停水检修，请提前储水
+    expect: { title: 停水, date: '2026-10-09' }
+  - input: 今晚吃什么好呢
+    expect: { title: null }
+  - input: 周六早上八点半羽毛球课，记得带球拍和水
+    expect: { title: 羽毛球, date: '2026-10-03', time: '08:30', bring: 球拍 }

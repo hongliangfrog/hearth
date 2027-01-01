@@ -1,0 +1,16 @@
+{"id":"h-f-customs","sender":"+8617012340000","text":"您有一个国际包裹被海关扣押，内含违禁品，涉嫌犯罪，请立即联系警官处理，否则将被通缉。","fraud":true}
+{"id":"h-f-credit","sender":"1069","text":"【某银行】您的信用卡额度可提升至10万，点击 tisheng-ed.cn 立即申请，名额有限。","fraud":true}
+{"id":"h-f-game","sender":"+8616612340000","text":"您孩子在游戏中未成年充值可退款，请添加客服QQ 1029384756 办理退款。","fraud":true}
+{"id":"h-f-subsidy","sender":"1065","text":"【人社局】您可领取2026年度社保补贴领取资格3800元，请于今日内登录 shebao-bt.top 申请，逾期作废。","fraud":true}
+{"id":"h-f-acct","sender":"+8618612340000","text":"您的微信账户存在异常已被冻结，请马上联系客服并提供验证码解冻。","fraud":true}
+{"id":"h-f-loan","sender":"+8615112340000","text":"无抵押贷款，当天放款，需先交手续费500元才能到账，加微信 dk88998 咨询。","fraud":true}
+{"id":"h-f-friend","sender":"+8613512340000","text":"我是你同学小李，换号了，现在在外地急用钱，能先转3000到这个卡吗？明天还你。","fraud":true}
+{"id":"h-f-task","sender":"+8617612340000","text":"诚聘网络兼职，点赞关注即可，日结轻松日赚200，进群领取任务，群号 99887766。","fraud":true}
+{"id":"h-ok-school","sender":"1069","text":"【某某中学】期中考试安排：11月5日至6日，请家长督促孩子按时作息。","fraud":false}
+{"id":"h-ok-dentist","sender":"1069","text":"【某某口腔】您预约的11月2日下午3点洗牙，如需改期请提前一天回复。","fraud":false}
+{"id":"h-ok-bank","sender":"95533","text":"【建设银行】您尾号1234的储蓄卡10月28日消费支出人民币58.00元。如非本人操作请致电95533。","fraud":false}
+{"id":"h-ok-unicom","sender":"10010","text":"【中国联通】您的套餐本月剩余流量2GB，月底清零。","fraud":false}
+{"id":"h-ok-jd","sender":"京东","text":"【京东】您的订单已发货，预计明天送达，查看物流请打开京东App。","fraud":false}
+{"id":"h-ok-family","sender":"+8613812340000","text":"妈，我晚上不回来吃饭了，加班。","fraud":false}
+{"id":"h-ok-colleague","sender":"+8613912340000","text":"周五团建费每人200，统一转给我，我来订场地。","fraud":false}
+{"id":"h-ok-gov","sender":"12345","text":"【12345热线】您反映的小区停水问题已转交相关部门处理，请耐心等待。","fraud":false}

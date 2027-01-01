@@ -1,0 +1,31 @@
+# Caddy 反向代理：为手机访问提供 TLS。只在 Tailscale 私网地址上监听，不暴露到公网。
+#
+# 用法：
+# 1. 在 Hearth 主机上安装并登录 Tailscale，开启 MagicDNS 与 HTTPS 证书（tailscale cert）。
+# 2. 把下面的主机名换成你的 Tailscale 主机名（形如 hearth.tailnet-xxxx.ts.net）。
+# 3. Hearth 仍然只监听 127.0.0.1:8700；鉴权由 Hearth 的访问令牌完成。
+
+hearth.your-tailnet.ts.net {
+	# 只允许 Tailscale 网段（100.64.0.0/10）访问
+	@outside not remote_ip 100.64.0.0/10
+	respond @outside 403
+
+	# 只暴露手机与网页使用的接口；/mcp 与 /llm 只供本机引擎使用
+	@api path /api/v1/* /healthz
+	handle @api {
+		reverse_proxy 127.0.0.1:8700 {
+			# SSE 流式响应不缓冲
+			flush_interval -1
+		}
+	}
+	handle {
+		respond 404
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer
+		-Server
+	}
+}

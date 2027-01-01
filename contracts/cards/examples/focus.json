@@ -1,0 +1,34 @@
+{
+  "topic": "focus.2026-10-parking-renew",
+  "tag": { "period": "tomorrow", "label": "要定一件事", "icon": "alert" },
+  "tone": "red",
+  "headline": "明早之前不定，车位就要按临时价算",
+  "detail": "物业给的续费窗口到 10 月 12 日 12:00，过了按每天 20 元收。",
+  "blocks": [
+    {
+      "type": "focus",
+      "caption": "唯一要定",
+      "title": "车位续不续半年",
+      "sub": "省下的约 240 元，代价是先付 1200"
+    }
+  ],
+  "actions": [
+    {
+      "label": "问问管家",
+      "style": "primary",
+      "do": {
+        "kind": "ask",
+        "prompt": "车位是续半年还是按月交划算？把两种交法未来两年的总账列出来，再按我现在现金流的情况给结论。"
+      }
+    }
+  ],
+  "evidence": [
+    {
+      "label": "物业续费通知",
+      "at": "2026-10-08",
+      "ref": { "kind": "matter", "id": "mat_c05e8a31f7b2" }
+    }
+  ],
+  "expiresAt": "2026-10-12T04:00:00Z",
+  "priority": 0.8
+}

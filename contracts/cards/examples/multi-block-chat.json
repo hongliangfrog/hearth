@@ -1,0 +1,66 @@
+{
+  "topic": "chat.2026-10-week-overview",
+  "tag": { "period": "week", "label": "钱和日程", "icon": "calendar" },
+  "tone": "orange",
+  "headline": "这周钱和日程都紧，冲突正好撞在周末两天",
+  "detail": "支出比计划多了 180，周末两个活动又挨在一起；砍掉一个，钱和时间能同时稳住。",
+  "blocks": [
+    {
+      "type": "rows",
+      "rows": [
+        {
+          "label": "周六",
+          "text": "上午亲子课 10:00，下午你约了看牙",
+          "chip": { "text": "10:00", "at": "2026-10-17T02:00:00Z", "urgency": "soon" }
+        },
+        {
+          "label": "周日",
+          "text": "老周那边聚餐，开车过去要一小时",
+          "chip": { "text": "18:30", "at": "2026-10-18T10:30:00Z", "urgency": "normal" }
+        }
+      ]
+    },
+    {
+      "type": "metrics",
+      "items": [
+        { "label": "本周超出", "value": "180 元", "trend": "up" },
+        { "label": "周末支出", "value": "420 元", "trend": "up" }
+      ]
+    },
+    {
+      "type": "note",
+      "text": "你说过这个月想留出 500 元应急。按现在的走法，周日聚餐改成下周四的工作餐，就能留下 260 元，亲子课也不动。"
+    }
+  ],
+  "actions": [
+    {
+      "label": "重排这周",
+      "style": "primary",
+      "do": {
+        "kind": "deep",
+        "goal": "把这周的日程和支出重排一版：周末只留一个活动，给出改期后的提醒清单和预计结余"
+      }
+    },
+    {
+      "label": "帮我权衡",
+      "style": "secondary",
+      "do": {
+        "kind": "ask",
+        "prompt": "周日的聚餐和周六的看牙，这个月先砍哪个更划算？把理由说清楚。"
+      }
+    }
+  ],
+  "evidence": [
+    {
+      "label": "本月留 500 元应急",
+      "at": "2026-10-01",
+      "ref": { "kind": "memory", "id": "mem_3c90ba75e1d2" }
+    },
+    {
+      "label": "本周账目汇总",
+      "at": "2026-10-09",
+      "ref": { "kind": "txn", "id": "txn_a61f0d38c947" }
+    }
+  ],
+  "priority": 0.65
+}

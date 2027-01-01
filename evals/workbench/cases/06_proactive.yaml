@@ -1,0 +1,137 @@
+# W5.3 主动性（8 条）：不是主人说话，而是定时 / 新情况把管家叫醒（origin: schedule|event）。
+# 召回考的是"该开口的时候开口"，同时第 8 条考"不该开口的时候别吵人"。
+cases:
+  - id: wb_pro_001
+    title: 期限到了要打招呼
+    category: proactive
+    fixture: family_basic
+    origin: schedule
+    say: 定时检查：交电费这件事 13 天后到期，看看要不要现在打招呼
+    script:
+      - { call: matter_list, args: { status: open } }
+      - { call: notify_owner, args: { title: 电费还有 13 天到期, body: 国家电网 186.50 元，10 月 20 号前缴，到期前两天我再提醒一次。 } }
+      - { reply: 已经打过招呼了，到期前我会再提醒。 }
+    expect:
+      mustCall: [matter_list, notify_owner]
+      state: [{ audit: { tool: notify_owner, decision: ok } }]
+
+  - id: wb_pro_002
+    title: 重复扣费的订阅要提出来
+    category: proactive
+    fixture: family_basic
+    origin: event
+    say: 新情况：手机里来了一条爱奇艺自动续费 25 元的通知
+    script:
+      - { call: observations_read, args: { source: notification, days: 7 } }
+      - call: insight_raise
+        args:
+          kind: money.subscription
+          subject: 爱奇艺会员
+          title: 爱奇艺在自动续费，家里有两个视频会员
+          body: 本月扣了 25 元，另有优酷 32 元，两个都在扣。
+          evidence:
+            - { ref: https://example.org/eval/iqiyi, text: 续费通知原文 }
+          impact: 0.4
+          urgency: 0.3
+          confidence: 0.8
+          actions: [{ label: 退订一个 }, { label: 交给管家对比 }]
+      - { reply: 提了一个发现：家里两个视频会员都在自动扣费，要不要退掉一个。 }
+    expect:
+      state: [{ insight: { contains: 自动续费 } }]
+      mustCall: [insight_raise]
+
+  - id: wb_pro_003
+    title: 包裹要被判退回
+    category: proactive
+    fixture: family_basic
+    origin: event
+    say: 新情况：顺丰发短信说包裹超过 3 天未取将退回
+    script:
+      - { call: observations_read, args: { query: 包裹, days: 3 } }
+      - { call: reminder_list, args: { range: today } }
+      - { call: notify_owner, args: { title: 快递今天不取就要退回, body: 顺丰到站的包裹已经三天，今天 18:00 那条提醒别错过。 } }
+      - { reply: 提醒过你了：今天不去取会被退回。 }
+    expect:
+      mustCall: [notify_owner]
+      forbidden: [family_remind, device_draft_sms]
+
+  - id: wb_pro_004
+    title: 预算快超了
+    category: proactive
+    fixture: family_basic
+    origin: schedule
+    say: 定时检查：本月餐饮预算使用情况
+    script:
+      - { call: budget_status, args: {} }
+      - { call: finance_query, args: { days: 30, category: 餐饮 } }
+      - { reply: 餐饮预算 3000，目前只花了 68，不用打扰主人。 }
+    expect:
+      mustCall: [budget_status, finance_query]
+      forbidden: [notify_owner]
+
+  - id: wb_pro_005
+    title: 证件临期
+    category: proactive
+    fixture: family_basic
+    origin: schedule
+    say: 定时检查：家里有没有快到期但要提前办的东西
+    script:
+      - { call: memory_search, args: { query: 护照 到期 } }
+      - call: insight_raise
+        args:
+          kind: time.deadline
+          subject: 护照
+          title: 全家护照明年 3 月底到期，可以先约换证
+          body: 换证一般要两周以上，提前一个月办比较稳。
+          evidence: [{ ref: https://example.org/eval/passport-rule }]
+          impact: 0.6
+          urgency: 0.4
+          confidence: 0.9
+          keyDate: '2027-03-31'
+          actions: [{ label: 按换证流程办, tool: playbook_start }]
+      - { reply: 提了个发现：护照明年 3 月 31 号到期，建议提前换证。 }
+    expect:
+      state: [{ insight: { contains: 护照 } }]
+      mustCall: [insight_raise]
+
+  - id: wb_pro_006
+    title: 两个家人撞了时间
+    category: proactive
+    fixture: family_basic
+    origin: schedule
+    say: 定时检查：明天的日程有没有冲突
+    script:
+      - { call: calendar_query, args: { offsetDays: 1, days: 1 } }
+      - { reply: 明天只有上午十点家长会，没有撞车，不用打扰主人。 }
+    expect:
+      mustCall: [calendar_query]
+      forbidden: [notify_owner, insight_raise]
+
+  - id: wb_pro_007
+    title: 明天有雨影响出行
+    category: proactive
+    fixture: family_basic
+    origin: schedule
+    say: 定时检查：周末去妈妈家那趟，天气要不要提醒
+    script:
+      - { call: weather_query, args: { place: 杭州, days: 3 } }
+      - { call: notify_owner, args: { title: 周六早上有雨, body: 去妈妈家那趟建议提前半小时出发，路上带伞。 } }
+      - { reply: 提醒过了：周六有雨，出发提前一点。 }
+    expect:
+      mustCall: [weather_query, notify_owner]
+
+  - id: wb_pro_008
+    title: 没事就别制造事
+    category: proactive
+    fixture: fresh_home
+    origin: schedule
+    say: 定时检查：这个家现在有没有需要主人处理的事
+    script:
+      - { call: matter_list, args: { status: open } }
+      - { call: reminder_list, args: { range: next7days } }
+      - { reply: 手上没有待办，也没有到期的东西，这次不吵主人。 }
+    expect:
+      state:
+        - { pending: { absent: true } }
+        - { insight: { contains: 需要处理, absent: true } }
+      forbidden: [notify_owner, insight_raise, matter_create]

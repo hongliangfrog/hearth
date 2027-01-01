@@ -1,0 +1,24 @@
+{
+  "plan_id": "p-3f9c2a",
+  "instruction": "把小宇的水杯拿到客厅",
+  "summary": "去儿童房拿蓝色水杯，送到客厅茶几",
+  "steps": [
+    {
+      "skill": "navigate",
+      "say": "去儿童房书桌"
+    },
+    {
+      "skill": "pick",
+      "say": "拿起蓝色水杯"
+    },
+    {
+      "skill": "navigate",
+      "say": "去客厅"
+    },
+    {
+      "skill": "place",
+      "say": "放到茶几上"
+    }
+  ],
+  "expires_at": "2026-10-26T12:10:00Z"
+}

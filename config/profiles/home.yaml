@@ -1,0 +1,27 @@
+# 配置档：家里主机（Home_Core）。用法：hearthd serve --profile home
+# 只能覆盖白名单内的字段（见 packages/core/src/profile.ts 的 PROFILE_ALLOWED）；写了白名单之外的字段会直接报错。
+# 密钥一律写引用（env:NAME），不要写明文。
+
+runtime:
+  kind: home
+  backgroundIntervalSeconds: 30
+  mergeHomeTools: false
+
+scheduler:
+  intervalSeconds: 30
+
+# 两核复制：家里是 Hub（优先执行者）。配对手机后再打开。
+replication:
+  enabled: false
+  role: hub
+  intervalSeconds: 30
+  leaseSeconds: 300
+
+mind:
+  enabled: true
+
+# 费用：单价按你用的模型填写（元 / 百万 token）；0 表示不限制预算
+# cost:
+#   monthlyBudgetCny: 100
+#   prices:
+#     deepseek-v4-flash: { inputPerM: 1, outputPerM: 2 }

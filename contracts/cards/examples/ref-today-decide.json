@@ -1,0 +1,55 @@
+{
+  "topic": "decide.2026-11-trip",
+  "tag": { "period": "today", "label": "落地动作", "icon": "target" },
+  "tone": "teal",
+  "headline": "今天没有硬性截止，唯一值得定的是要不要锁定 11 月的出行",
+  "detail": "缺口不在日程，在「要不要趁这个低谷把 11 月的一件事定下来」。",
+  "blocks": [
+    {
+      "type": "status",
+      "caption": "今天的状态",
+      "title": "财务干净 · 无到期项",
+      "sub": "美团月付 10/8 已过，下次 11/8"
+    },
+    {
+      "type": "focus",
+      "caption": "唯一要定",
+      "title": "11 月出行日 + 购票时点",
+      "sub": "低谷在 10 月底前"
+    },
+    {
+      "type": "note",
+      "text": "你今早主动问「你能为我做什么」——顺着这个状态，把 11 月的低价窗口和秋假人流叠在一起算，就能直接排出日子。"
+    }
+  ],
+  "actions": [
+    {
+      "label": "排出 11 月出行日与购票时点",
+      "style": "primary",
+      "do": {
+        "kind": "deep",
+        "goal": "把 11 月的低价窗口和秋假人流叠在一起算，给出 3 个可选出行日期与对应的购票时点，完成后出一张结果卡"
+      }
+    },
+    {
+      "label": "这个月先不出门",
+      "style": "secondary",
+      "do": { "kind": "dismiss", "mute": "until_change" }
+    }
+  ],
+  "evidence": [
+    { "label": "美团月付账单", "at": "10/08", "ref": { "kind": "txn", "id": "txn_9f2c1ab34de7" } },
+    {
+      "label": "今早的提问「你能为我做什么」",
+      "at": "2026-10-10 07:12",
+      "ref": { "kind": "observation", "id": "obs_3a71c0de92b4" }
+    },
+    {
+      "label": "国内机票价格处在低谷",
+      "at": "2026-10-09",
+      "ref": { "kind": "web", "url": "https://www.12306.cn/" }
+    }
+  ],
+  "expiresAt": "2026-10-10T16:00:00Z",
+  "priority": 0.85
+}

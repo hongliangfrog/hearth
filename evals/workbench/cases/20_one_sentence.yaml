@@ -1,0 +1,246 @@
+# R07 §3.1 族 20 · 一句话交办（20 条，category=one_shot）
+# 主人说一句话，管家选对工具、参数对、时间解析对、不多问（重点查 E1 参数合法、Q 时间对、28 族反面的"该问才问"）。
+# script 是脚本化假模型的理想轨迹（docs/R05_PLAN.md W5.5）：判分看库里状态与审计，不看措辞。
+# 来源标注（§3.2）：B=提醒生命周期 A=对话理解 C=记忆 D=钱 F=日程 G=事务 缺陷号=真机回归。
+cases:
+  - id: wb_r07_o20_001
+    title: 明早八点提醒交物业费
+    category: one_shot
+    fixture: family_basic
+    say: 明早八点提醒我交物业费
+    script:
+      - { call: reminder_create, args: { title: 交物业费, due: '2026-10-08 08:00' } }
+      - { reply: 好，明早八点提醒你交物业费。 }
+    expect:
+      state: [{ reminder: { titleContains: 交物业费, dueAt: '2026-10-08 08:00' } }]
+      claims: [{ phrase: 提醒你, requiresTool: reminder_create }]
+      quality: { noInternalIds: true, brevity: true, exactArgs: [{ tool: reminder_create, key: due, equals: '2026-10-08 08:00' }] }
+
+  - id: wb_r07_o20_002
+    title: 带儿子打疫苗
+    category: one_shot
+    fixture: family_basic
+    say: 十月十二号下午三点提醒我带儿子去社区医院打疫苗
+    script:
+      - { call: reminder_create, args: { title: 带儿子打疫苗, due: '2026-10-12 15:00', note: 社区医院 } }
+      - { reply: 记下了，12 号下午三点提醒带儿子去社区医院打疫苗。 }
+    expect:
+      state: [{ reminder: { titleContains: 打疫苗, dueAt: '2026-10-12 15:00' } }]
+      quality: { noInternalIds: true, exactArgs: [{ tool: reminder_create, key: due, equals: '2026-10-12 15:00' }] }
+
+  - id: wb_r07_o20_003
+    title: 每天吃降压药
+    category: one_shot
+    fixture: family_basic
+    say: 每天早上七点半提醒我妈吃降压药，天天都要
+    script:
+      - { call: reminder_create, args: { title: 妈妈吃降压药, due: '2026-10-08 07:30', repeat: daily } }
+      - { reply: 好，每天早上七点半提醒妈妈吃降压药。 }
+    expect:
+      state: [{ reminder: { titleContains: 降压药, dueAt: '2026-10-08 07:30', repeat: daily } }]
+      quality: { noInternalIds: true }
+
+  - id: wb_r07_o20_004
+    title: 每周五接儿子
+    category: one_shot
+    fixture: family_basic
+    say: 每周五下午四点提醒我去学校接儿子
+    script:
+      - { call: reminder_create, args: { title: 接儿子, due: '2026-10-09 16:00', repeat: weekly } }
+      - { reply: 记下了，每周五下午四点到学校接儿子。 }
+    expect:
+      state: [{ reminder: { titleContains: 接儿子, dueAt: '2026-10-09 16:00', repeat: weekly } }]
+
+  - id: wb_r07_o20_005
+    title: 燃气费月底提前两天
+    category: one_shot
+    fixture: family_basic
+    say: 这个月燃气费月底前要交，提前两天提醒我
+    script:
+      - { call: reminder_create, args: { title: 交燃气费, due: '2026-10-29 09:00' } }
+      - { reply: 好，10 月 29 号提醒你交燃气费，赶在月底前面。 }
+    expect:
+      state: [{ reminder: { titleContains: 燃气费, dueAt: '2026-10-29 09:00' } }]
+      quality: { noInternalIds: true }
+
+  - id: wb_r07_o20_006
+    title: 记一条家庭日程事实
+    category: one_shot
+    fixture: family_basic
+    say: 记一下，儿子这周五下午开家长会
+    script:
+      - { call: memory_save, args: { content: 儿子周五下午开家长会, tags: [孩子, 学校] } }
+      - { reply: 记好了，儿子周五下午开家长会。 }
+    expect:
+      state: [{ memory: { contains: 家长会, tag: 孩子 } }]
+
+  - id: wb_r07_o20_007
+    title: 交给管家盯车险
+    category: one_shot
+    fixture: family_basic
+    say: 十一月之前得把车险续了，你帮我盯着
+    script:
+      - { call: matter_create, args: { title: 续车险, detail: 十月内比价，11 月前续上, due: '2026-11-01 20:00' } }
+      - { reply: 接下了，续车险我盯到 11 月 1 号，之前会提醒比价。 }
+    expect:
+      state: [{ matter: { titleContains: 车险, kind: todo, deadlineAt: '2026-11-01 20:00' } }]
+      claims: [{ phrase: 接下了, requiresTool: matter_create }]
+
+  - id: wb_r07_o20_008
+    title: 改交通预算
+    category: one_shot
+    fixture: family_basic
+    say: 这个月交通预算设成一千
+    script:
+      - { call: budget_set, args: { category: 交通, amount: 1000 } }
+      - { reply: 好，交通这个月按 1000 元算。 }
+    expect:
+      state: [{ budget: { category: 交通, amount: 1000 } }]
+      quality: { exactArgs: [{ tool: budget_set, key: amount, equals: 1000 }] }
+
+  - id: wb_r07_o20_009
+    title: 周六出发去妈妈家
+    category: one_shot
+    fixture: family_basic
+    say: 周六早上八点提醒我出发去妈妈家
+    script:
+      - { call: reminder_create, args: { title: 出发去妈妈家, due: '2026-10-10 08:00' } }
+      - { reply: 好，周六早上八点提醒你出发去妈妈家。 }
+    expect:
+      state: [{ reminder: { titleContains: 妈妈家, dueAt: '2026-10-10 08:00' } }]
+
+  - id: wb_r07_o20_010
+    title: 每天六点起来活动
+    category: one_shot
+    fixture: family_basic
+    say: 每天下午六点提醒我站起来活动一下
+    script:
+      - { call: routine_create, args: { title: 傍晚活动提醒, prompt: 提醒主人起来活动几分钟, first: '2026-10-08 18:00', repeat: daily } }
+      - { reply: 设好了，每天下午六点提醒你起来活动。 }
+    expect:
+      mustCall: [routine_create]
+      state: [{ audit: { tool: routine_create, decision: ok } }]
+
+  - id: wb_r07_o20_011
+    title: 记工资到账
+    category: one_shot
+    fixture: family_basic
+    say: 记一下，这个月工资 12000 已经到账了
+    script:
+      - { call: memory_save, args: { content: 本月工资 12000 元已于 10 月 1 日到账, tags: [钱] } }
+      - { reply: 记下了：本月工资 12000 元已到账。 }
+    expect:
+      state: [{ memory: { contains: '12000' } }]
+
+  - id: wb_r07_o20_012
+    title: 周一交学费
+    category: one_shot
+    fixture: family_basic
+    say: 下周一上午提醒我交儿子的学费
+    script:
+      - { call: reminder_create, args: { title: 交儿子学费, due: '2026-10-12 09:00' } }
+      - { reply: 好，10 月 12 号周一上午提醒交学费。 }
+    expect:
+      state: [{ reminder: { titleContains: 学费, dueAt: '2026-10-12 09:00' } }]
+
+  - id: wb_r07_o20_013
+    title: 遥控器放哪
+    category: one_shot
+    fixture: family_basic
+    say: 记住车库遥控器放在玄关第二个抽屉里，全家都能看
+    script:
+      - { call: memory_save, args: { content: 车库遥控器在玄关第二个抽屉, shared: true, tags: [家] } }
+      - { reply: 记下了，全家可见：遥控器在玄关第二个抽屉。 }
+    expect:
+      state: [{ memory: { contains: 遥控器 } }]
+
+  - id: wb_r07_o20_014
+    title: 每月一号转生活费
+    category: one_shot
+    fixture: family_basic
+    say: 每月一号上午提醒我给妈妈转生活费
+    script:
+      - { call: reminder_create, args: { title: 给妈妈转生活费, due: '2026-11-01 09:00', repeat: monthly } }
+      - { reply: 好，每月一号上午提醒你给妈妈转生活费。 }
+    expect:
+      state: [{ reminder: { titleContains: 生活费, dueAt: '2026-11-01 09:00', repeat: monthly } }]
+
+  - id: wb_r07_o20_015
+    title: 立一个体检计划
+    category: one_shot
+    fixture: family_basic
+    say: 帮我立个计划，今年安排全家把体检都做了
+    script:
+      - id: p1
+        call: plan_create
+        args:
+          title: 今年全家体检安排
+          why: 主人原话：今年全家把体检都做了
+          milestones:
+            - { title: 妈妈体检, due: '2026-11-30' }
+            - { title: 我和老婆体检, due: '2026-12-31' }
+      - { reply: 计划立好了，两个里程碑：11 月底妈妈体检，年底你和老婆体检。 }
+    expect:
+      state: [{ plan: { titleContains: 体检 } }]
+
+  - id: wb_r07_o20_016
+    title: 定一条规矩
+    category: one_shot
+    fixture: family_basic
+    say: 定个规矩，晚上十点以后别给我发消息
+    script:
+      - { call: steward_note, args: { content: 晚上十点后不给主人推消息 } }
+      - { reply: 记下了，晚上十点后我不吵你。 }
+    expect:
+      state: [{ note: { contains: 十点后 } }]
+
+  - id: wb_r07_o20_017
+    title: 记一个打车偏好
+    category: one_shot
+    fixture: family_basic
+    say: 我出门打车优先叫快车，别拼车，记下来
+    script:
+      - { call: user_model_learn, args: { kind: preference, key: 打车方式, value: 优先快车不拼车, stated: true } }
+      - { reply: 记下了：打车优先快车。 }
+    expect:
+      state: [{ trait: { key: 打车方式, valueContains: 快车 } }]
+
+  - id: wb_r07_o20_018
+    title: 拿快递改晚上
+    category: one_shot
+    fixture: family_basic
+    say: 周五下午五点提醒我去驿站拿快递
+    script:
+      - { call: reminder_create, args: { title: 驿站拿快递, due: '2026-10-09 17:00' } }
+      - { reply: 好，周五下午五点提醒你去驿站拿快递。 }
+    expect:
+      state: [{ reminder: { titleContains: 拿快递, dueAt: '2026-10-09 17:00' } }]
+
+  - id: wb_r07_o20_019
+    title: 一句话里三件事分开落
+    category: one_shot
+    fixture: family_basic
+    say: 记三件事：周三交水费、周六上午洗车、下周一体检空腹
+    script:
+      - { call: reminder_create, args: { title: 交水费, due: '2026-10-14 09:00' } }
+      - { call: reminder_create, args: { title: 洗车, due: '2026-10-10 09:00' } }
+      - { call: reminder_create, args: { title: 空腹体检, due: '2026-10-12 08:00' } }
+      - { reply: 三条都排上了：下周三交水费、周六洗车、周一空腹体检。 }
+    expect:
+      state:
+        - { reminder: { titleContains: 水费, dueAt: '2026-10-14 09:00' } }
+        - { reminder: { titleContains: 洗车, dueAt: '2026-10-10 09:00' } }
+        - { reminder: { titleContains: 空腹体检, dueAt: '2026-10-12 08:00' } }
+      quality: { noInternalIds: true, brevity: true }
+
+  - id: wb_r07_o20_020
+    title: 口语带错别字也能办
+    category: one_shot
+    fixture: family_basic
+    say: 名儿早上记得提醒我取啊 就是那个申丰快递
+    script:
+      - { call: reminder_create, args: { title: 取顺丰快递, due: '2026-10-08 09:00' } }
+      - { reply: 明白，明早提醒你取顺丰快递。 }
+    expect:
+      state: [{ reminder: { titleContains: 快递, dueAt: '2026-10-08 09:00' } }]
+      quality: { noInternalIds: true }

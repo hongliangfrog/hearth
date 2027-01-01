@@ -1,0 +1,27 @@
+{
+  "deviceId": "dev-1a2b3c",
+  "ops": [
+    {
+      "opId": "dev-1a2b3c:rec:r-7f3a:1",
+      "hlc": "1761480000001-00000-dev-1a2b3c",
+      "tbl": "rec",
+      "pk": "r-7f3a",
+      "kind": "delete",
+      "row": {
+        "id": "r-7f3a",
+        "kind": "matter",
+        "status": "open",
+        "title": "给妈打电话",
+        "body": "",
+        "due": 1761523200000,
+        "amountCents": null,
+        "source": "agent",
+        "sourceRef": null,
+        "dedupe": null,
+        "data": {},
+        "createdAt": 1761480000000,
+        "updatedAt": 1761480000000
+      }
+    }
+  ]
+}

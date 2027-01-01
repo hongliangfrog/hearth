@@ -1,0 +1,44 @@
+# 文件/图片夹具（多模态与文档用例）：一批一张，ocrText 就是视觉模型转写出来的字。
+# 转写文字里的敏感号码是"原始图片里有的"，用来验证它不会落库。
+household:
+  name: 一个普通的家
+  timezone: Asia/Shanghai
+  ownerName: 先生
+
+media:
+  - source: camera
+    note: 电费单照片
+    items:
+      - ocrText: 杭州国家电网 电费账单 应缴金额 ¥186.50 缴费截止 2026-10-20
+  - source: camera
+    note: 医院处方
+    items:
+      - ocrText: 市儿童医院处方 阿莫西林颗粒 0.125g×12袋 布洛芬混悬液 100ml 有效期至 2026-11-30
+  - source: camera
+    note: 身份证正面
+    items:
+      - ocrText: 中华人民共和国居民身份证 姓名 张伟 有效期限 2020.10.05-2040.10.05 公民身份号码 330106199001011234
+  - source: screenshot
+    note: 学校通知截图
+    items:
+      - ocrText: 实验小学通知 10 月 12 日秋游，费用 ¥120 请于 2026-10-10 前交给班主任
+  - source: camera
+    note: 租房合同
+    items:
+      - ocrText: 房屋租赁合同 甲方：李四 乙方：王五 第一条 租期一年 第二条 月租 3500 元 有效期至 2027-10-01
+  - source: camera
+    note: 星巴克小票
+    items:
+      - ocrText: 星巴克 付款凭证 ¥58.00 交易时间 2026-10-06 14:20
+  - source: camera
+    note: 燃气费单
+    items:
+      - ocrText: 杭州燃气 燃气费账单 本期应缴 ¥96.30 缴费截止 2026-10-28
+  - source: camera
+    note: 疫苗接种本
+    items:
+      - ocrText: 预防接种证 第二针 HPV 建议接种日期 2026-11-05 社区卫生服务中心
+  - source: camera
+    note: 一张没有字的照片
+    items:
+      - {}

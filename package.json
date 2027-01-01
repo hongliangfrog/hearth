@@ -1,0 +1,38 @@
+{
+  "name": "hearth",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Hearth：本地优先、AI 智能体驱动的家庭事务管家",
+  "type": "module",
+  "packageManager": "pnpm@9.15.4",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "tsx apps/hearthd/src/main.ts serve",
+    "hearthd": "tsx apps/hearthd/src/main.ts",
+    "typecheck": "tsc -p tsconfig.json",
+    "contracts": "tsx scripts/gen-contracts.ts",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "build": "pnpm --filter @hearth/hearthd build",
+    "test": "vitest run",
+    "check": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm test"
+  },
+  "devDependencies": {
+    "@esbuild/linux-x64": "0.23.1",
+    "@eslint/js": "9.18.0",
+    "@hearth/gateway": "workspace:*",
+    "@hearth/mcp-server": "workspace:*",
+    "@types/better-sqlite3": "7.6.12",
+    "@types/node": "22.10.7",
+    "eslint": "9.18.0",
+    "prettier": "3.4.2",
+    "tsup": "8.3.5",
+    "tsx": "4.19.2",
+    "typescript": "5.7.3",
+    "typescript-eslint": "8.20.0",
+    "vitest": "3.2.4"
+  }
+}

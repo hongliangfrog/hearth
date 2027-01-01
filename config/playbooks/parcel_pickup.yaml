@@ -1,0 +1,22 @@
+id: parcel_pickup
+title: 取快递
+kinds: [parcel]
+keywords: [快递, 取件, 驿站]
+needs: []
+steps:
+  - id: locate
+    title: 确认取件地点和取件码
+    kind: auto
+    hint: 从通知里找取件码和驿站地址。
+    tools: [matter_list, observations_read]
+  - id: remind
+    title: 下班前提醒取件
+    kind: auto
+    hint: 当天傍晚提醒去取，带上取件码。
+    tools: [reminder_create]
+  - id: wait_signed
+    title: 等签收
+    kind: wait
+    waitDays: 3
+    hint: 3 天还没签收就提醒你。
+example: 有个快递到驿站了

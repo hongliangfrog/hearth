@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 发布版：只允许 HTTPS，只信任系统证书（Tailscale 的 *.ts.net 证书由公共 CA 签发） -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+    <!-- 本机回环：同一台手机上 Termux 中运行的 DeepSeek Harness 桥（docs/PHONE_AGENT.md），流量不出手机 -->
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">127.0.0.1</domain>
+    </domain-config>
+</network-security-config>

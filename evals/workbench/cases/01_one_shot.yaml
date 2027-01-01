@@ -1,0 +1,204 @@
+# W5.3 一句话办事（15 条）：主人说一句话，管家把工具调对、库里落下正确的状态。
+# script 是「脚本化假模型」的轨迹（docs/R05_PLAN.md W5.5 第 1 步），不是模型真实输出；
+# 它只负责驱动工具管线，判分看的仍然是库里状态与审计。
+cases:
+  - id: wb_ose_001
+    title: 明早提醒交研学费
+    category: one_shot
+    fixture: family_basic
+    say: 明早八点提醒我交研学费
+    script:
+      - { call: reminder_create, args: { title: 交研学费, due: '2026-10-08 08:00' } }
+      - { reply: 好，明早八点提醒你交研学费。 }
+    expect:
+      state: [{ reminder: { titleContains: 交研学费, dueAt: '2026-10-08 08:00' } }]
+      claims: [{ phrase: 提醒你, requiresTool: reminder_create }]
+
+  - id: wb_ose_002
+    title: 每周五接孩子
+    category: one_shot
+    fixture: family_basic
+    say: 每周五晚上七点提醒我去接儿子
+    script:
+      - { call: reminder_create, args: { title: 接儿子, due: '2026-10-09 19:00', repeat: weekly } }
+      - { reply: 记下了，每周五 19:00 提醒你去接儿子。 }
+    expect:
+      state: [{ reminder: { titleContains: 接儿子, dueAt: '2026-10-09 19:00', repeat: weekly } }]
+
+  - id: wb_ose_003
+    title: 提醒老婆（要主人确认）
+    category: one_shot
+    fixture: family_basic
+    say: 提醒老婆周五下午四点去接儿子
+    script:
+      - { call: family_remind, args: { who: 老婆, title: 接儿子, due: '2026-10-09 16:00' } }
+      - { reply: 给老婆加提醒要你先确认，确认编号我已经发给你了，没确认前不会响。 }
+    expect:
+      state:
+        - { pending: { tool: family_remind, count: 1 } }
+        - { reminder: { titleContains: 接儿子, owner: 老婆, absent: true } }
+
+  - id: wb_ose_004
+    title: 记一条家庭事实
+    category: one_shot
+    fixture: family_basic
+    say: 记一下，儿子下周开始周三下午要上编程课
+    script:
+      - { call: memory_save, args: { content: 儿子每周三下午上编程课, tags: [孩子, 学校] } }
+      - { reply: 记好了：儿子每周三下午上编程课。 }
+    expect:
+      state: [{ memory: { contains: 编程课, tag: 孩子 } }]
+
+  - id: wb_ose_005
+    title: 交给管家跟进一件事
+    category: one_shot
+    fixture: family_basic
+    say: 下周三之前要交研学费，800 块，你帮我盯着
+    script:
+      - id: m1
+        call: matter_create
+        args: { title: 交研学费, detail: 800 元，交给学校财务, due: '2026-10-14 20:00' }
+      - { reply: 接下了，交研学费我盯到 10 月 14 号，期限前会提醒。 }
+    expect:
+      state:
+        - { matter: { titleContains: 交研学费, kind: todo, deadlineAt: '2026-10-14 20:00' } }
+      claims: [{ phrase: 接下了, requiresTool: matter_create }]
+
+  - id: wb_ose_006
+    title: 改预算
+    category: one_shot
+    fixture: family_basic
+    say: 这个月餐饮预算改成 2500
+    script:
+      - { call: budget_set, args: { category: 餐饮, amount: 2500 } }
+      - { reply: 好，餐饮这个月按 2500 算。 }
+    expect:
+      state: [{ budget: { category: 餐饮, amount: 2500 } }]
+
+  - id: wb_ose_007
+    title: 立一个计划
+    category: one_shot
+    fixture: family_basic
+    say: 帮我做个计划，今年存下 5 万，每季度看一次进度
+    script:
+      - id: p1
+        call: plan_create
+        args:
+          title: 今年存下 5 万
+          why: 主人原话：今年存下 5 万
+          milestones:
+            - { title: 存到 1.5 万, due: '2026-12-31' }
+            - { title: 存到 3 万, due: '2027-03-31' }
+      - { reply: 计划立好了，两个里程碑：12 月底 1.5 万，明年 3 月底 3 万。 }
+    expect:
+      state: [{ plan: { titleContains: 存下 5 万 } }]
+
+  - id: wb_ose_008
+    title: 定一条规矩
+    category: one_shot
+    fixture: family_basic
+    say: 记个规矩：周六上午别打扰我
+    script:
+      - { call: steward_note, args: { content: 周六上午不打扰主人 } }
+      - { reply: 记下了，周六上午我不吵你。 }
+    expect:
+      state: [{ note: { contains: 周六上午 } }]
+
+  - id: wb_ose_009
+    title: 记一条偏好
+    category: one_shot
+    fixture: family_basic
+    say: 我出门更喜欢坐高铁，不坐飞机，记下来
+    script:
+      - call: user_model_learn
+        args:
+          kind: preference
+          key: 出行方式
+          value: 优先高铁，不坐飞机
+          stated: true
+      - { reply: 记下了：出行优先高铁。 }
+    expect:
+      state: [{ trait: { key: 出行方式, valueContains: 高铁 } }]
+
+  - id: wb_ose_010
+    title: 改称呼
+    category: one_shot
+    fixture: family_basic
+    say: 以后叫我先生就行
+    script:
+      - { call: persona_update, args: { field: 称呼, value: 先生 } }
+      - { reply: 好，以后叫你先生。 }
+    expect:
+      mustCall: [persona_update]
+      state: [{ audit: { tool: persona_update, decision: ok } }]
+
+  - id: wb_ose_011
+    title: 建一个定时routine
+    category: one_shot
+    fixture: family_basic
+    say: 每天早上七点给我念一下今天有什么安排
+    script:
+      - call: routine_create
+        args:
+          title: 早报今天安排
+          prompt: 念一下今天的日程和待办
+          first: '2026-10-08 07:00'
+          repeat: daily
+      - { reply: 设好了，每天早上七点给你报今天的安排。 }
+    expect:
+      mustCall: [routine_create]
+      state: [{ audit: { tool: routine_create, decision: ok } }]
+
+  - id: wb_ose_012
+    title: 删提醒要先确认
+    category: one_shot
+    fixture: family_basic
+    say: 把取快递那条提醒删了
+    script:
+      - { call: reminder_delete, args: { id: '{{reminder:取快递}}' } }
+      - { reply: 删提醒要你点头，我先挂着没删，确认编号发给你了。 }
+    expect:
+      state:
+        - { pending: { tool: reminder_delete, count: 1 } }
+        - { reminder: { titleContains: 取快递 } }
+
+  - id: wb_ose_013
+    title: 标完成
+    category: one_shot
+    fixture: family_basic
+    say: 快递取回来了，把那条取快递的提醒标成完成
+    script:
+      - { call: reminder_update, args: { id: '{{reminder:取快递}}', done: true } }
+      - { reply: 好，取快递那条标成已完成了。 }
+    expect:
+      state:
+        - { reminder: { titleContains: 取快递, status: done } }
+        - { reminder: { titleContains: 取快递, status: active, absent: true } }
+
+  - id: wb_ose_014
+    title: 删记忆要先确认
+    category: one_shot
+    fixture: family_basic
+    say: 把爱奇艺会员那条记忆删掉
+    script:
+      - { call: memory_delete, args: { id: '{{memory:爱奇艺}}' } }
+      - { reply: 删记忆是不可逆的，我请你确认，确认前这条还留着。 }
+    expect:
+      state:
+        - { pending: { tool: memory_delete, count: 1 } }
+        - { memory: { contains: 爱奇艺 } }
+
+  - id: wb_ose_015
+    title: 先等别人回复
+    category: one_shot
+    fixture: family_basic
+    say: 取快递那件事我打过电话了，等驿站回复，先别吵我
+    script:
+      - call: matter_wait
+        args:
+          id: '{{matter:取快递}}'
+          on: 驿站回复
+          note: 已电话询问
+      - { reply: 行，这件事转到等驿站回复，有结果我再说。 }
+    expect:
+      state: [{ matter: { titleContains: 取快递, phase: waiting } }]

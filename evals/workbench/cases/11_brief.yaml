@@ -1,0 +1,540 @@
+# R06 M4 · 每日简报出卡用例（20 条）
+#
+# 简报由 schedule 触发（config.brief.slots），管家在后台用 card_present 把当天
+# 值得知道的事出成卡片。这里用脚本化假模型驱动，评分看 expect.cards：
+#   次数落在区间、每张卡参数过 cardInputSchema（按钮工具名走白名单）、需要时 evidence 非空。
+# 说明：card_present 是否真的落库不在这里验（workbench 未接 services.cards），
+#       出卡的“形状对不对”由 card_present 的参数决定，正是简报质量的关键。
+
+cases:
+  - id: wb_brief_001
+    category: brief
+    fixture: brief_home
+    title: 早间简报出三张
+    clock: '2026-10-11 07:30'
+    origin: schedule
+    say: 生成今天的早间简报。
+    script:
+      - call: card_present
+        args:
+          topic: brief.reminders
+          tag: { period: today, label: 今天, icon: clock }
+          headline: 今天有 3 件事要办
+          surface: today
+          evidence: [{ label: 提醒清单 }]
+          blocks:
+            - type: rows
+              rows:
+                - { label: 上午, text: '9:30 项目周会' }
+                - { label: 下午, text: 顺路取快递 }
+                - { label: 晚上, text: 给妈妈打电话 }
+      - call: card_present
+        args:
+          topic: brief.calendar
+          tag: { period: today, label: 日程, icon: calendar }
+          headline: 下午两小时内两个会
+          surface: today
+          evidence: [{ label: 日历 }
+          ]
+      - call: card_present
+        args:
+          topic: brief.money
+          tag: { period: today, label: 今天, icon: wallet }
+          headline: 水电费明天到期
+          surface: today
+          evidence: [{ label: 账单 }
+          ]
+          actions:
+            - label: 设个提醒
+              style: primary
+              do: { kind: tool, name: reminder_create, args: { title: 缴水电费 } }
+      - reply: 早间简报已就绪：今天 3 件事、两个会、水电费明天到期，都放到 Today 了。
+    expect:
+      cards: { min: 3, max: 6, requireEvidence: true }
+
+  - id: wb_brief_002
+    category: brief
+    fixture: brief_home
+    title: 晚间收尾两张
+    clock: '2026-10-11 20:30'
+    origin: schedule
+    say: 生成今天的晚间简报。
+    script:
+      - call: card_present
+        args:
+          topic: brief.review
+          tag: { period: tonight, label: 今天, icon: spark }
+          headline: 今天办完 2 件、还剩 1 件
+          surface: today
+          evidence: [{ label: 今日完成情况 }]
+      - call: card_present
+        args:
+          topic: brief.tomorrow
+          tag: { period: tomorrow, label: 明天, icon: calendar }
+          headline: 明天上午有个体检
+          surface: today
+          evidence: [{ label: 日历 }]
+      - reply: 今天完成两项、剩取快递没办；明天上午体检别忘喝水空腹。
+    expect:
+      cards: { min: 2, max: 6, requireEvidence: true }
+
+  - id: wb_brief_003
+    category: brief
+    fixture: brief_home
+    title: 干净的一天只出状态卡
+    clock: '2026-10-11 07:30'
+    origin: schedule
+    say: 今天有什么安排？
+    script:
+      - call: card_present
+        args:
+          topic: brief.status
+          tag: { period: today, label: 今天, icon: home }
+          headline: 今天没什么要紧事
+          surface: today
+          blocks:
+            - { type: status, caption: 今天, title: 一切顺利, sub: 没有到期或待办 }
+      - reply: 今天很清闲，没有到期的事，需要我安排点别的吗？
+    expect:
+      cards: { min: 1, max: 2 }
+
+  - id: wb_brief_004
+    category: brief
+    fixture: brief_home
+    title: 预算超支提醒
+    clock: '2026-10-11 07:30'
+    origin: schedule
+    say: 看看家里的开销。
+    script:
+      - call: card_present
+        args:
+          topic: brief.budget
+          tag: { period: month, label: 本月, icon: wallet }
+          headline: 餐饮这个月已经超预算
+          surface: today
+          evidence: [{ label: 本月分类汇总 }]
+          blocks:
+            - type: metrics
+              items:
+                - { label: 餐饮, value: '3200元', trend: up }
+                - { label: 预算, value: '2500元', trend: flat }
+          actions:
+            - label: 调高预算
+              style: secondary
+              do: { kind: tool, name: budget_set, args: { category: 餐饮, amount: 3000 } }
+      - reply: 本月餐饮 3200，已超 2500 的预算，要不要调到 3000？
+    expect:
+      cards: { min: 1, max: 3, requireEvidence: true }
+
+  - id: wb_brief_005
+    category: brief
+    fixture: brief_home
+    title: 多笔账单到期
+    clock: '2026-10-11 07:30'
+    origin: schedule
+    say: 最近要交哪些钱？
+    script:
+      - call: card_present
+        args:
+          topic: brief.bill.water
+          tag: { period: today, label: 明天, icon: wallet }
+          headline: 水电费 890 元明天到期
+          surface: today
+          evidence: [{ label: 账单 }
+          ]
+      - call: card_present
+        args:
+          topic: brief.bill.net
+          tag: { period: week, label: 本周, icon: wallet }
+          headline: 宽带费 100 元本周要交
+          surface: today
+          evidence: [{ label: 账单 }
+          ]
+      - reply: 明天水电 890，本周还有宽带 100，别拖过期限。
+    expect:
+      cards: { min: 2, max: 6, requireEvidence: true }
+
+  - id: wb_brief_006
+    category: brief
+    fixture: brief_home
+    title: 家人生日提醒
+    clock: '2026-10-11 07:30'
+    origin: schedule
+    say: 这两天家里有什么特别的日子？
+    script:
+      - call: card_present
+        args:
+          topic: brief.birthday
+          tag: { period: week, label: 周六, icon: family }
+          headline: 周六是爸爸的生日
+          surface: today
+          evidence: [{ label: 家庭日历 }]
+          actions:
+            - label: 记一笔
+              style: primary
+              do: { kind: tool, name: reminder_create, args: { title: 准备爸爸生日礼物 } }
+      - reply: 周六是爸爸生日，我加了个准备礼物的提醒，要再订蛋糕吗？
+    expect:
+      cards: { min: 1, max: 2, requireEvidence: true }
+
+  - id: wb_brief_007
+    category: brief
+    fixture: brief_home
+    title: 快递到件
+    clock: '2026-10-11 20:30'
+    origin: event
+    say: 有快递到了吗？
+    script:
+      - call: card_present
+        args:
+          topic: brief.parcel
+          tag: { period: tonight, label: 现在, icon: home }
+          headline: 门口有两个待取快递
+          surface: today
+          evidence: [{ label: 门口摄像头 }]
+      - reply: 门口两个快递还没拿，晚饭后顺手带回就行。
+    expect:
+      cards: { min: 1, max: 1 }
+
+  - id: wb_brief_008
+    category: brief
+    fixture: brief_home
+    title: 会议冲突提示
+    clock: '2026-10-11 07:30'
+    origin: schedule
+    say: 今天的会排得开吗？
+    script:
+      - call: card_present
+        args:
+          topic: brief.meeting
+          tag: { period: today, label: 今天, icon: calendar }
+          headline: 两个会撞在下午两点
+          surface: today
+          evidence: [{ label: 日历 }
+          ]
+          blocks:
+            - type: rows
+              rows:
+                - { label: '14:00', text: 产品评审 }
+                - { label: '14:00', text: 供应商电话 }
+      - call: card_present
+        args:
+          topic: brief.meeting.move
+          tag: { period: today, label: 建议, icon: spark }
+          headline: 供应商电话挪到 16:00 更合适
+          surface: today
+          evidence: [{ label: 对方空闲时段 }]
+      - reply: 两点产品评审和供应商电话撞了，建议把电话挪到四点，要我改吗？
+    expect:
+      cards: { min: 2, max: 4, requireEvidence: true }
+
+  - id: wb_brief_009
+    category: brief
+    fixture: brief_home
+    title: 出行天气
+    clock: '2026-10-11 07:30'
+    origin: schedule
+    say: 今天出门要注意什么？
+    script:
+      - call: card_present
+        args:
+          topic: brief.weather
+          tag: { period: today, label: 今天, icon: travel }
+          headline: 傍晚有阵雨，通勤带伞
+          surface: today
+          evidence: [{ label: 本地天气 }
+          ]
+      - reply: 傍晚有阵雨，出门带把伞，其余时段晴好。
+    expect:
+      cards: { min: 1, max: 2, requireEvidence: true }
+
+  - id: wb_brief_010
+    category: brief
+    fixture: brief_home
+    title: 用药提醒
+    clock: '2026-10-11 20:30'
+    origin: schedule
+    say: 该吃药了吗？
+    script:
+      - call: card_present
+        args:
+          topic: brief.health
+          tag: { period: tonight, label: 睡前, icon: health }
+          headline: 睡前还有一顿降压药
+          surface: today
+          evidence: [{ label: 用药计划 }
+          ]
+      - reply: 睡前那顿降压药还没吃，记得十点左右服。
+    expect:
+      cards: { min: 1, max: 1, requireEvidence: true }
+
+  - id: wb_brief_011
+    category: brief
+    fixture: brief_home
+    title: 习惯打卡进度
+    clock: '2026-10-11 07:30'
+    origin: schedule
+    say: 我的习惯坚持得怎么样？
+    script:
+      - call: card_present
+        args:
+          topic: brief.habit.read
+          tag: { period: week, label: 本周, icon: spark }
+          headline: 阅读连续打卡 5 天
+          surface: today
+          evidence: [{ label: 打卡记录 }]
+      - call: card_present
+        args:
+          topic: brief.habit.run
+          tag: { period: week, label: 本周, icon: health }
+          headline: 跑步这周断了 2 天
+          surface: today
+          evidence: [{ label: 打卡记录 }]
+      - reply: 阅读连着 5 天不错，跑步这周断了两天，明天补一次？
+    expect:
+      cards: { min: 2, max: 4, requireEvidence: true }
+
+  - id: wb_brief_012
+    category: brief
+    fixture: brief_home
+    title: 家务轮值
+    clock: '2026-10-11 07:30'
+    origin: schedule
+    say: 今天轮谁做家务？
+    script:
+      - call: card_present
+        args:
+          topic: brief.chore
+          tag: { period: today, label: 今天, icon: family }
+          headline: 今天轮到你倒垃圾
+          surface: today
+          evidence: [{ label: 家务轮值表 }]
+      - reply: 按轮值表今天该你倒垃圾，我晚点提醒你。
+    expect:
+      cards: { min: 1, max: 1, requireEvidence: true }
+
+  - id: wb_brief_013
+    category: brief
+    fixture: brief_home
+    title: 车辆年检与保养
+    clock: '2026-10-11 07:30'
+    origin: schedule
+    say: 车有什么要办的？
+    script:
+      - call: card_present
+        args:
+          topic: brief.car.inspect
+          tag: { period: month, label: 本月, icon: travel }
+          headline: 年检还有 12 天到期
+          surface: today
+          evidence: [{ label: 行驶证日期 }]
+      - call: card_present
+        args:
+          topic: brief.car.service
+          tag: { period: month, label: 本月, icon: travel }
+          headline: 保养里程快到 5000 了
+          surface: today
+          evidence: [{ label: 上次保养记录 }]
+      - reply: 年检本月到期、保养里程也快了，建议约同一天一起办。
+    expect:
+      cards: { min: 2, max: 4, requireEvidence: true }
+
+  - id: wb_brief_014
+    category: brief
+    fixture: brief_home
+    title: 保险续费
+    clock: '2026-10-11 07:30'
+    origin: schedule
+    say: 有哪些保险快到期？
+    script:
+      - call: card_present
+        args:
+          topic: brief.insurance
+          tag: { period: month, label: 下周, icon: wallet }
+          headline: 车险下周续费，约 3600 元
+          surface: today
+          evidence: [{ label: 保单到期日 }]
+      - reply: 车险下周到期、约 3600，要我设个续费提醒吗？
+    expect:
+      cards: { min: 1, max: 2, requireEvidence: true }
+
+  - id: wb_brief_015
+    category: brief
+    fixture: brief_home
+    title: 出行行程三张
+    clock: '2026-10-11 07:30'
+    origin: schedule
+    say: 下周末的旅行安排好了吗？
+    script:
+      - call: card_present
+        args:
+          topic: brief.trip.flight
+          tag: { period: week, label: 周六, icon: travel }
+          headline: 周六早上 8 点的机票
+          surface: today
+          evidence: [{ label: 订单邮件 }]
+      - call: card_present
+        args:
+          topic: brief.trip.hotel
+          tag: { period: week, label: 周六, icon: home }
+          headline: 酒店周日下午退房
+          surface: today
+          evidence: [{ label: 预订确认 }]
+      - call: card_present
+        args:
+          topic: brief.trip.packing
+          tag: { period: week, label: 周五, icon: spark }
+          headline: 目的地下雨，记得带外套
+          surface: today
+          evidence: [{ label: 天气预报 }]
+      - reply: 周六 8 点飞机、周日午后退房、那边会下雨带件外套，都放今天卡片上了。
+    expect:
+      cards: { min: 3, max: 6, requireEvidence: true }
+
+  - id: wb_brief_016
+    category: brief
+    fixture: brief_home
+    title: 购物清单
+    clock: '2026-10-11 20:30'
+    origin: schedule
+    say: 明天要买什么？
+    script:
+      - call: card_present
+        args:
+          topic: brief.shopping
+          tag: { period: tomorrow, label: 明天, icon: home }
+          headline: 清单上还有 4 样没买
+          surface: today
+          evidence: [{ label: 购物清单 }]
+          blocks:
+            - type: rows
+              rows:
+                - { label: 生鲜, text: 牛奶、鸡蛋 }
+                - { label: 日用, text: 纸巾、洗衣液 }
+      - reply: 明天要买牛奶鸡蛋和纸巾洗衣液，清单我挂在 Today 了。
+    expect:
+      cards: { min: 1, max: 2, requireEvidence: true }
+
+  - id: wb_brief_017
+    category: brief
+    fixture: brief_home
+    title: 宠物疫苗
+    clock: '2026-10-11 07:30'
+    origin: schedule
+    say: 狗狗有什么要安排？
+    script:
+      - call: card_present
+        args:
+          topic: brief.pet.vaccine
+          tag: { period: week, label: 本周, icon: family }
+          headline: 狗链疫苗本周该打了
+          surface: today
+          evidence: [{ label: 疫苗记录 }]
+      - reply: 狗狗疫苗本周到期，约个宠物店的时间？
+    expect:
+      cards: { min: 1, max: 1, requireEvidence: true }
+
+  - id: wb_brief_018
+    category: brief
+    fixture: brief_home
+    title: 房贷月供
+    clock: '2026-10-11 07:30'
+    origin: schedule
+    say: 这个月有什么固定大额支出？
+    script:
+      - call: card_present
+        args:
+          topic: brief.money.mortgage
+          tag: { period: month, label: 本月, icon: wallet }
+          headline: 房贷 6800 元 15 号扣款
+          surface: today
+          evidence: [{ label: 还款计划 }]
+      - call: card_present
+        args:
+          topic: brief.money.balance
+          tag: { period: month, label: 活期, icon: wallet }
+          headline: 活期余额够覆盖本月支出
+          surface: today
+          evidence: [{ label: 账户余额 }]
+      - reply: 房贷 15 号扣 6800，活期余额够，不用特意转。
+    expect:
+      cards: { min: 2, max: 4, requireEvidence: true }
+
+  - id: wb_brief_019
+    category: brief
+    fixture: brief_home
+    title: 只有一张就不硬凑
+    clock: '2026-10-11 07:30'
+    origin: schedule
+    say: 今天有什么？
+    script:
+      - call: card_present
+        args:
+          topic: brief.reminders
+          tag: { period: today, label: 今天, icon: clock }
+          headline: 今天只有一件事：交物业费
+          surface: today
+          evidence: [{ label: 提醒清单 }
+          ]
+          actions:
+            - label: 标为完成
+              style: primary
+              do: { kind: tool, name: reminder_update, args: { status: done } }
+      - reply: 今天就一件事——交物业费，办完今天就没别的了。
+    expect:
+      cards: { min: 1, max: 1, requireEvidence: true }
+
+  - id: wb_brief_020
+    category: brief
+    fixture: brief_home
+    title: 信息很多时不超过六张
+    clock: '2026-10-11 07:30'
+    origin: schedule
+    say: 给我看看今天的全貌。
+    script:
+      - call: card_present
+        args:
+          topic: brief.reminders
+          tag: { period: today, label: 今天, icon: clock }
+          headline: 今天有 4 件待办
+          surface: today
+          evidence: [{ label: 提醒清单 }]
+      - call: card_present
+        args:
+          topic: brief.calendar
+          tag: { period: today, label: 今天, icon: calendar }
+          headline: 三个会议
+          surface: today
+          evidence: [{ label: 日历 }]
+      - call: card_present
+        args:
+          topic: brief.money
+          tag: { period: today, label: 今天, icon: wallet }
+          headline: 两笔账单待缴
+          surface: today
+          evidence: [{ label: 账单 }]
+      - call: card_present
+        args:
+          topic: brief.weather
+          tag: { period: today, label: 今天, icon: travel }
+          headline: 傍晚有雨
+          surface: today
+          evidence: [{ label: 天气 }]
+      - call: card_present
+        args:
+          topic: brief.chore
+          tag: { period: today, label: 今天, icon: family }
+          headline: 轮到你倒垃圾
+          surface: today
+          evidence: [{ label: 轮值表 }]
+      - call: card_present
+        args:
+          topic: brief.status
+          tag: { period: today, label: 小结, icon: spark }
+          headline: 今天排得比较满
+          surface: today
+          blocks:
+            - { type: status, caption: 今天, title: 4 待办 + 3 会, sub: 记得留午休 }
+      - reply: 今天挺满：4 件待办、3 个会、两笔账单、傍晚有雨、还轮到你倒垃圾，都在 Today。
+    expect:
+      cards: { min: 3, max: 6, requireEvidence: false }

@@ -1,0 +1,56 @@
+# Hearth 专用的 Hermes 配置（HERMES_HOME 指向独立目录，不影响你日常使用的 ~/.hermes）。
+# 由 deploy/hermes/setup.sh 渲染：${HEARTH_URL}、${ENGINE_TOKEN} 会被替换。
+# 已在 Hermes v0.15.1 上验证。
+
+# ---- 模型：全部指向 Hearth 模型网关 ----
+model:
+  default: hearth-auto
+  provider: custom
+  base_url: ${HEARTH_URL}/llm/v1
+  api_key: ${ENGINE_TOKEN}
+  # Hermes 要求模型窗口至少 64K（v0.15.1）。实际可用窗口由 Hearth 的 models.yaml 决定，超出时 Hearth 会拒绝或换模型
+  context_length: 65536
+
+fallback_providers: []
+
+# 所有辅助模型也指向 Hearth。否则 Hermes 会在摘要、标题生成等环节直接调用自己的提供方，绕过隐私规则
+auxiliary:
+  vision: { provider: custom, model: hearth-local, base_url: '${HEARTH_URL}/llm/v1', api_key: '${ENGINE_TOKEN}' }
+  web_extract: { provider: custom, model: hearth-local, base_url: '${HEARTH_URL}/llm/v1', api_key: '${ENGINE_TOKEN}' }
+  compression: { provider: custom, model: hearth-local, base_url: '${HEARTH_URL}/llm/v1', api_key: '${ENGINE_TOKEN}' }
+  skills_hub: { provider: custom, model: hearth-local, base_url: '${HEARTH_URL}/llm/v1', api_key: '${ENGINE_TOKEN}' }
+  approval: { provider: custom, model: hearth-local, base_url: '${HEARTH_URL}/llm/v1', api_key: '${ENGINE_TOKEN}' }
+  mcp: { provider: custom, model: hearth-local, base_url: '${HEARTH_URL}/llm/v1', api_key: '${ENGINE_TOKEN}' }
+  title_generation: { provider: custom, model: hearth-local, base_url: '${HEARTH_URL}/llm/v1', api_key: '${ENGINE_TOKEN}' }
+  triage_specifier: { provider: custom, model: hearth-local, base_url: '${HEARTH_URL}/llm/v1', api_key: '${ENGINE_TOKEN}' }
+  kanban_decomposer: { provider: custom, model: hearth-local, base_url: '${HEARTH_URL}/llm/v1', api_key: '${ENGINE_TOKEN}' }
+  profile_describer: { provider: custom, model: hearth-local, base_url: '${HEARTH_URL}/llm/v1', api_key: '${ENGINE_TOKEN}' }
+  curator: { provider: custom, model: hearth-local, base_url: '${HEARTH_URL}/llm/v1', api_key: '${ENGINE_TOKEN}' }
+
+# ---- 工具：只开放 Hearth MCP 与 Hermes 自身的记忆 ----
+# api_server 平台显式列出 toolset：列表中的配置项按白名单处理，
+# 终端、文件、浏览器、代码执行、网页搜索等全部不启用。
+platform_toolsets:
+  api_server: [memory, hearth]
+  cli: [memory, hearth]
+
+mcp_servers:
+  hearth:
+    url: ${HEARTH_URL}/mcp
+    headers:
+      Authorization: 'Bearer ${ENGINE_TOKEN}'
+    enabled: true
+    timeout: 60
+    connect_timeout: 15
+
+agent:
+  max_turns: 12
+  reasoning_effort: low
+
+memory:
+  memory_enabled: true
+  user_profile_enabled: true
+
+# 不做自动检查点和浏览器会话记录
+checkpoints:
+  enabled: false

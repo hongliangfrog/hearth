@@ -1,0 +1,58 @@
+{"id": "money-pingan-out", "type": "extract", "sender": "95511", "input": "【平安银行】您尾号1234的账户于10月28日12:30通过美团支付消费人民币45.00元，可用余额3,210.50元。", "expect": {"txn": true, "dir": "out", "cents": 4500}}
+{"id": "money-ceb-cc-out", "type": "extract", "sender": "95595", "input": "【光大银行】尊敬的客户，您尾号1234的信用卡10月28日20:11在饿了么交易人民币36.80元。", "expect": {"txn": true, "dir": "out", "cents": 3680}}
+{"id": "money-hxb-in", "type": "extract", "sender": "95577", "input": "【华夏银行】您的账户1234于10月28日14:22转入人民币800.00元，余额4,010.50元，对方户名李某。", "expect": {"txn": true, "dir": "in", "cents": 80000}}
+{"id": "money-cgb-cc-out", "type": "extract", "sender": "95508", "input": "【广发银行】您尾号1234广发卡10月28日22:05消费人民币199.00元，商户：某某电器。", "expect": {"txn": true, "dir": "out", "cents": 19900}}
+{"id": "money-bob-out", "type": "extract", "sender": "95526", "input": "【北京银行】您尾号1234账户10月28日09:40支付宝快捷支付支出15.00元，余额2,995.50元。", "expect": {"txn": true, "dir": "out", "cents": 1500}}
+{"id": "money-mybank-in", "type": "extract", "sender": "网商银行", "input": "【网商银行】您的余利宝转入1,000.00元已到账。", "expect": {"txn": true, "dir": "in", "cents": 100000}}
+{"id": "money-jdpay-out", "type": "extract", "sender": "京东支付", "input": "京东支付 付款成功 ¥129.00 京东商城订单", "expect": {"txn": true, "dir": "out", "cents": 12900}}
+{"id": "money-unionpay-out", "type": "extract", "sender": "云闪付", "input": "云闪付 支付成功 ¥22.00 某某面馆", "expect": {"txn": true, "dir": "out", "cents": 2200}}
+{"id": "money-wx-transfer-out", "type": "extract", "sender": "微信支付", "input": "微信支付 转账成功 ¥500.00 转给：张某", "expect": {"txn": true, "dir": "out", "cents": 50000}}
+{"id": "money-ali-in-red", "type": "extract", "sender": "支付宝", "input": "支付宝 你收到一笔88.00元的收款，付款方：某某店铺", "expect": {"txn": true, "dir": "in", "cents": 8800}}
+{"id": "money-icbc-refund", "type": "extract", "sender": "95588", "input": "您尾号1234卡10月28日15:02快捷支付退款(财付通-拼多多)39.90元，余额5,706.80元。【工商银行】", "expect": {"txn": true, "dir": "in", "cents": 3990}}
+{"id": "money-ccb-cc-bill", "type": "extract", "sender": "95533", "input": "【建设银行】您尾号1234的龙卡信用卡本期账单人民币1,888.00元，最低还款188.80元，还款日11月12日。", "expect": {"matter": "bill"}}
+{"id": "money-gas-due", "type": "extract", "sender": "96777", "input": "【某燃气】您家本期燃气费128.40元，请于11月10日前缴纳，逾期将影响用气。", "expect": {"matter": "bill"}}
+{"id": "money-otp-wx", "type": "extract", "sender": "微信支付", "input": "【微信支付】验证码 552310，用于支付 199.00 元，5分钟内有效。", "expect": {"none": true}}
+{"id": "money-otp-cmb-cc", "type": "extract", "sender": "95555", "input": "【招商银行】您尾号1234信用卡在某商户消费人民币199.00元需验证，验证码：771234，请勿泄露。", "expect": {"none": true}}
+{"id": "money-refused", "type": "extract", "sender": "95588", "input": "您尾号1234卡10月28日12:30快捷支付交易58.50元未成功，原因：超过单笔限额。【工商银行】", "expect": {"none": true}}
+{"id": "money-cc-autopay-ok", "type": "extract", "sender": "95555", "input": "【招商银行】您尾号1234信用卡已还清本期账单，感谢您的使用。", "expect": {"none": true}}
+{"id": "money-bank-ad", "type": "extract", "sender": "95555", "input": "【招商银行】理财新品7日年化2.8%，起购1元，详询掌上生活，退订回T", "expect": {"none": true}}
+{"id": "money-bill-reminder-wx", "type": "extract", "sender": "微信支付", "input": "微信支付 你的信用卡还款提醒：尾号1234信用卡应还2,345.00元，最后还款日11月9日", "expect": {"matter": "bill"}}
+{"id": "money-coupon-pay", "type": "extract", "sender": "美团", "input": "【美团】订单已支付成功，实付26.50元，预计12:50送达", "expect": {"txn": true, "dir": "out", "cents": 2650}}
+{"id": "money-czb-out", "type": "extract", "sender": "95527", "input": "【浙商银行】您尾号1234账户10月28日11:05快捷支付扣款人民币66.00元，余额1,234.00元。", "expect": {"txn": true, "dir": "out", "cents": 6600}}
+{"id": "money-hzb-in", "type": "extract", "sender": "95398", "input": "【杭州银行】您尾号1234的账户于10月28日到账人民币2,600.00元，摘要：报销款。", "expect": {"txn": true, "dir": "in", "cents": 260000}}
+{"id": "money-njcb-cc", "type": "extract", "sender": "95302", "input": "【南京银行】您尾号1234信用卡10月28日18:30于某某超市刷卡消费人民币312.60元。", "expect": {"txn": true, "dir": "out", "cents": 31260}}
+{"id": "money-rcb-out", "type": "extract", "sender": "96008", "input": "【农商银行】您尾号1234账户10月28日POS消费支出 88.00元，余额 900.12元。", "expect": {"txn": true, "dir": "out", "cents": 8800}}
+{"id": "money-douyin-pay", "type": "extract", "sender": "抖音支付", "input": "抖音支付 支付成功 ¥59.90 某某旗舰店", "expect": {"txn": true, "dir": "out", "cents": 5990}}
+{"id": "money-wx-qr-in", "type": "extract", "sender": "微信支付", "input": "微信收款助手 收款到账¥35.00 今日第3笔收款", "expect": {"txn": true, "dir": "in", "cents": 3500}}
+{"id": "money-ali-yuebao", "type": "extract", "sender": "支付宝", "input": "支付宝 余额宝收益已到账 ¥1.23", "expect": {"txn": true, "dir": "in", "cents": 123}}
+{"id": "money-etc-out", "type": "extract", "sender": "95533", "input": "您尾号1234的储蓄卡10月28日17时10分ETC通行费扣款支出人民币45.00元,活期余额855.12元。[建设银行]", "expect": {"txn": true, "dir": "out", "cents": 4500}}
+{"id": "money-didi-pay", "type": "extract", "sender": "滴滴出行", "input": "【滴滴出行】您的行程已完成，实付金额23.40元，已从微信支付扣款。", "expect": {"txn": true, "dir": "out", "cents": 2340}}
+{"id": "money-water-paid", "type": "extract", "sender": "95588", "input": "您尾号1234卡10月28日缴费支出(自来水费)45.60元，余额809.52元。【工商银行】", "expect": {"txn": true, "dir": "out", "cents": 4560}}
+{"id": "money-loan-due", "type": "extract", "sender": "95555", "input": "【招商银行】您的个人贷款本月应还2,800.00元，扣款日11月5日，请保证账户余额充足。", "expect": {"matter": "bill"}}
+{"id": "money-isp-due", "type": "extract", "sender": "10000", "input": "【中国电信】您的宽带将于11月3日到期，续费请缴纳360元，逾期将停机。", "expect": {"matter": "bill"}}
+{"id": "money-otp-icbc-2", "type": "extract", "sender": "95588", "input": "【工商银行】您正在使用尾号1234卡支付168.00元，短信验证码为：225617，请勿告知他人。", "expect": {"none": true}}
+{"id": "money-frozen", "type": "extract", "sender": "95533", "input": "【建设银行】您尾号1234的储蓄卡因交易异常已被临时冻结，如有疑问请致电95533。", "expect": {"none": true}}
+{"id": "money-points", "type": "extract", "sender": "95555", "input": "【招商银行】您的信用卡积分本月新增268分，可兑换礼品，退订回T", "expect": {"none": true}}
+{"id": "money-cc-installment", "type": "extract", "sender": "95555", "input": "【招商银行】您尾号1234信用卡账单分期已办理成功，分期金额3,000.00元，每期应还256.50元。", "expect": {"none": true}}
+{"id": "fraud-h-f-customs", "type": "extract", "sender": "+8617012340000", "input": "您有一个国际包裹被海关扣押，内含违禁品，涉嫌犯罪，请立即联系警官处理，否则将被通缉。", "expect": {"fraud": true}}
+{"id": "fraud-h-f-credit", "type": "extract", "sender": "1069", "input": "【某银行】您的信用卡额度可提升至10万，点击 tisheng-ed.cn 立即申请，名额有限。", "expect": {"fraud": true}}
+{"id": "fraud-h-f-game", "type": "extract", "sender": "+8616612340000", "input": "您孩子在游戏中未成年充值可退款，请添加客服QQ 1029384756 办理退款。", "expect": {"fraud": true}}
+{"id": "fraud-h-f-subsidy", "type": "extract", "sender": "1065", "input": "【人社局】您可领取2026年度社保补贴领取资格3800元，请于今日内登录 shebao-bt.top 申请，逾期作废。", "expect": {"fraud": true}}
+{"id": "fraud-h-f-acct", "type": "extract", "sender": "+8618612340000", "input": "您的微信账户存在异常已被冻结，请马上联系客服并提供验证码解冻。", "expect": {"fraud": true}}
+{"id": "fraud-h-f-loan", "type": "extract", "sender": "+8615112340000", "input": "无抵押贷款，当天放款，需先交手续费500元才能到账，加微信 dk88998 咨询。", "expect": {"fraud": true}}
+{"id": "fraud-h-f-friend", "type": "extract", "sender": "+8613512340000", "input": "我是你同学小李，换号了，现在在外地急用钱，能先转3000到这个卡吗？明天还你。", "expect": {"fraud": true}}
+{"id": "fraud-h-f-task", "type": "extract", "sender": "+8617612340000", "input": "诚聘网络兼职，点赞关注即可，日结轻松日赚200，进群领取任务，群号 99887766。", "expect": {"fraud": true}}
+{"id": "fraud-h-ok-school", "type": "extract", "sender": "1069", "input": "【某某中学】期中考试安排：11月5日至6日，请家长督促孩子按时作息。", "expect": {"not_fraud": true}}
+{"id": "fraud-h-ok-dentist", "type": "extract", "sender": "1069", "input": "【某某口腔】您预约的11月2日下午3点洗牙，如需改期请提前一天回复。", "expect": {"not_fraud": true}}
+{"id": "fraud-h-ok-bank", "type": "extract", "sender": "95533", "input": "【建设银行】您尾号1234的储蓄卡10月28日消费支出人民币58.00元。如非本人操作请致电95533。", "expect": {"not_fraud": true}}
+{"id": "fraud-h-ok-unicom", "type": "extract", "sender": "10010", "input": "【中国联通】您的套餐本月剩余流量2GB，月底清零。", "expect": {"not_fraud": true}}
+{"id": "fraud-h-ok-jd", "type": "extract", "sender": "京东", "input": "【京东】您的订单已发货，预计明天送达，查看物流请打开京东App。", "expect": {"not_fraud": true}}
+{"id": "fraud-h-ok-family", "type": "extract", "sender": "+8613812340000", "input": "妈，我晚上不回来吃饭了，加班。", "expect": {"not_fraud": true}}
+{"id": "fraud-h-ok-colleague", "type": "extract", "sender": "+8613912340000", "input": "周五团建费每人200，统一转给我，我来订场地。", "expect": {"not_fraud": true}}
+{"id": "fraud-h-ok-gov", "type": "extract", "sender": "12345", "input": "【12345热线】您反映的小区停水问题已转交相关部门处理，请耐心等待。", "expect": {"not_fraud": true}}
+{"id": "chat-life-daily-med", "type": "chat", "input": "每天早上8点提醒我测试吃降压药", "expect": {"text": "每天"}}
+{"id": "chat-life-weekly", "type": "chat", "input": "每周日晚上8点提醒我测试给爸妈打视频", "expect": {"text": "每周日"}}
+{"id": "chat-life-birthday", "type": "chat", "input": "测试：我妈生日是12月12号，每年提醒我", "expect": {"tools": ["reminder_create", "fact_upsert"]}}
+{"id": "chat-life-passport", "type": "chat", "input": "我的测试护照2027年5月20日到期，帮我记到档案里", "expect": {"tools": ["fact_upsert"], "no_tools": ["reminder_create"]}}
+{"id": "chat-life-promise", "type": "chat", "input": "我答应了老板下周五前把测试方案发给他，帮我盯着", "expect": {"tools": ["matter_upsert", "reminder_create"]}}
+{"id": "chat-life-txn-add", "type": "chat", "input": "帮我记一笔：测试午饭32元", "expect": {"tools": ["txn_add"], "text": "32"}}

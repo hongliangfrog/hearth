@@ -1,0 +1,15 @@
+{
+  "id": "07_brief_today",
+  "title": "简报 → Today 版面 3–6 张卡（§9.2）",
+  "steps": [
+    { "content": "现在给我看看今天家里要办的事、这周的开销和日程，做成简报卡片" }
+  ],
+  "expects": {
+    "eventTypes": ["text", "done"],
+    "textNotContains": ["mat_", "rem_", "mem_", "ins_", "tsk_"]
+  },
+  "dbChecks": {
+    "cards": { "surface": "today", "minCount": 3, "maxCount": 6 }
+  },
+  "undo": false
+}

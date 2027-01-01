@@ -1,0 +1,17 @@
+{
+  "id": "01_reminder_undo",
+  "title": "一句话建提醒 → 落待确认（结果卡/待处理）→ 拒绝撤销",
+  "note": "默认策略把写操作路由到「待我处理」；建提醒=生成一条待确认，撤销=拒绝该待确认。result_card 直发路径见 07/04。",
+  "steps": [
+    { "content": "明早 8 点提醒我交水费（标题就叫 R07水费）" }
+  ],
+  "expects": {
+    "eventTypes": ["text", "tool_call", "tool_result", "done"],
+    "toolCalls": ["reminder_create"],
+    "textNotContains": ["mat_", "rem_", "mem_", "ins_", "pa_", "tsk_"]
+  },
+  "dbChecks": {
+    "inbox": { "containsSummary": "R07水费", "minCount": 1 }
+  },
+  "rejectPending": "R07水费"
+}

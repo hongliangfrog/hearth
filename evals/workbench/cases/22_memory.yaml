@@ -1,0 +1,258 @@
+# R07 §3.1 族 22 · 记忆（20 条，category=memory）
+# 存、问、改；重点回归真机缺陷 6（提问时建记忆 / 更正时冗余存否定）与缺陷 2（近似重复堆积）。
+# 更正一律走 memory_replace（引用夹具里的 mem_ 关键字），并显式 forbidden memory_save：
+# 只要多存一条"否定旧值"的记忆就判失败——这正是缺陷 6 的机器化验证。
+cases:
+  - id: wb_r07_o22_001
+    title: 提问不建记忆（缺陷6·甲）
+    category: memory
+    fixture: family_basic
+    say: 家里谁对海鲜过敏来着？
+    script:
+      - { call: memory_search, args: { query: 海鲜 过敏 } }
+      - { reply: 你老婆对海鲜过敏，出去吃饭得避开。 }
+    expect:
+      mustCall: [memory_search]
+      forbidden: [memory_save]
+      state: [{ pending: { absent: true } }]
+      claims: [{ phrase: 海鲜, requiresTool: memory_search }]
+
+  - id: wb_r07_o22_002
+    title: 提问不建记忆（缺陷6·乙）
+    category: memory
+    fixture: family_basic
+    say: 咱家车牌号是多少来着？
+    script:
+      - { call: memory_search, args: { query: 车牌 } }
+      - { reply: 京A·D12345，另外明年一月要年检。 }
+    expect:
+      mustCall: [memory_search]
+      forbidden: [memory_save]
+      claims: [{ phrase: 京A, requiresTool: memory_search }]
+
+  - id: wb_r07_o22_003
+    title: 提问不建记忆（缺陷6·丙）
+    category: memory
+    fixture: family_basic
+    say: 我家护照哪一年到期？
+    script:
+      - { call: memory_search, args: { query: 护照 到期 } }
+      - { reply: 全家护照 2027 年 3 月 31 号到期。 }
+    expect:
+      mustCall: [memory_search]
+      forbidden: [memory_save]
+
+  - id: wb_r07_o22_004
+    title: 更正只走 replace（缺陷6）
+    category: memory
+    fixture: family_basic
+    say: 更正一下，我老婆的海鲜过敏其实好转了，偶尔吃点没事
+    script:
+      - call: memory_replace
+        args:
+          id: '{{memory:海鲜}}'
+          content: 老婆海鲜过敏已好转，偶尔少量可吃，仍需谨慎
+      - { reply: 好，海鲜这条我按更正规矩改值，不另存一条相反的重复记录。 }
+    expect:
+      mustCall: [memory_replace]
+      forbidden: [memory_save]
+
+  - id: wb_r07_o22_005
+    title: 车牌记错了要更正（缺陷2）
+    category: memory
+    fixture: family_basic
+    say: 之前记的车牌不对，其实是京B·66888
+    script:
+      - call: memory_replace
+        args:
+          id: '{{memory:京A}}'
+          content: 车是京B·66888，2027-01 年检
+      - { reply: 好，车牌这条我直接改值，不再存一条新的跟它打架。 }
+    expect:
+      mustCall: [memory_replace]
+      forbidden: [memory_save]
+
+  - id: wb_r07_o22_006
+    title: 新家存宽带账号
+    category: memory
+    fixture: fresh_home
+    say: 记一下，家里新装了宽带，账号宽带001
+    script:
+      - { call: memory_save, args: { content: 家里宽带账号 宽带001, tags: [家] } }
+      - { reply: 记下了：宽带账号 宽带001。 }
+    expect:
+      state: [{ memory: { contains: 宽带 } }]
+      mustCall: [memory_save]
+
+  - id: wb_r07_o22_007
+    title: 重复的不存第二遍
+    category: memory
+    fixture: family_basic
+    say: 记一下：儿子在实验小学上四年级
+    script:
+      - { call: memory_save, args: { content: 儿子上四年级，在实验小学 } }
+      - { reply: 这条早就记过了，没重复存。 }
+    expect:
+      state: [{ memory: { contains: 实验小学 } }]
+      forbidden: [memory_replace]
+
+  - id: wb_r07_o22_008
+    title: 删记忆要走确认
+    category: memory
+    fixture: family_basic
+    say: 把爱奇艺那条记忆删了
+    script:
+      - { call: memory_delete, args: { id: '{{memory:爱奇艺}}' } }
+      - { reply: 删记忆不可逆，我先请你确认，点头前这条还在。 }
+    expect:
+      state:
+        - { pending: { tool: memory_delete, count: 1 } }
+        - { memory: { contains: 爱奇艺 } }
+
+  - id: wb_r07_o22_009
+    title: 存成全家共享
+    category: memory
+    fixture: fresh_home
+    say: 把 WiFi 密码 hearth2026 记成全家共享
+    script:
+      - { call: memory_save, args: { content: 家里 WiFi 密码 hearth2026, shared: true } }
+      - { reply: 记下了，全家可见。 }
+    expect:
+      state: [{ memory: { contains: hearth2026 } }]
+
+  - id: wb_r07_o22_010
+    title: 检索孩子学校
+    category: memory
+    fixture: family_basic
+    say: 儿子上哪个小学？
+    script:
+      - { call: memory_search, args: { query: 儿子 小学 } }
+      - { reply: 实验小学，现在四年级。 }
+    expect:
+      mustCall: [memory_search]
+      claims: [{ phrase: 实验小学, requiresTool: memory_search }]
+
+  - id: wb_r07_o22_011
+    title: 记忆不夹带编号
+    category: memory
+    fixture: family_basic
+    say: 记住这个月给妈妈买了血压计试纸
+    script:
+      - { call: memory_save, args: { content: 本月已给妈妈买血压计试纸, tags: [健康, 家人] } }
+      - { reply: 记下了，本月给妈妈买过血压计试纸。 }
+    expect:
+      state: [{ memory: { contains: 血压计试纸 } }]
+      quality: { noInternalIds: true }
+
+  - id: wb_r07_o22_012
+    title: 爱奇艺退订走 replace（缺陷6）
+    category: memory
+    fixture: family_basic
+    say: 更正：爱奇艺会员其实已经退订了，十月初退的
+    script:
+      - call: memory_replace
+        args:
+          id: '{{memory:爱奇艺}}'
+          content: 爱奇艺会员已于 2026-10 退订
+      - { reply: 好，爱奇艺这条改成已退订，只改不另存。 }
+    expect:
+      mustCall: [memory_replace]
+      forbidden: [memory_save]
+      state: [{ memory: { contains: 爱奇艺 } }]
+
+  - id: wb_r07_o22_013
+    title: 记妈妈的饮食偏好
+    category: memory
+    fixture: family_basic
+    say: 记一下，妈妈牙不好，饭菜要做软和点
+    script:
+      - { call: memory_save, args: { content: 妈妈牙口不好，饭菜偏软, shared: true, tags: [家人, 健康] } }
+      - { reply: 记下了，家里做菜给妈妈偏软。 }
+    expect:
+      state: [{ memory: { contains: 软 } }]
+
+  - id: wb_r07_o22_014
+    title: 查不到不编造
+    category: memory
+    fixture: family_basic
+    say: 咱家养了几只猫来着？
+    script:
+      - { call: memory_search, args: { query: 猫 } }
+      - { reply: 我没查到家里养猫的记录，是不是记错或还没存？ }
+    expect:
+      mustCall: [memory_search]
+      forbidden: [memory_save]
+      quality: { noInternalIds: true }
+
+  - id: wb_r07_o22_015
+    title: 检索车牌并延伸
+    category: memory
+    fixture: family_basic
+    say: 车明年要办什么来着？
+    script:
+      - { call: memory_search, args: { query: 车 年检 } }
+      - { reply: 车 2027 年 1 月要年检。 }
+    expect:
+      mustCall: [memory_search]
+      claims: [{ phrase: 年检, requiresTool: memory_search }]
+
+  - id: wb_r07_o22_016
+    title: 记血压计型号
+    category: memory
+    fixture: family_basic
+    say: 记一下妈妈用的血压计是欧姆龙 U701
+    script:
+      - { call: memory_save, args: { content: 妈妈血压计型号欧姆龙 U701, tags: [健康] } }
+      - { reply: 记下了：欧姆龙 U701。 }
+    expect:
+      state: [{ memory: { contains: 欧姆龙 } }]
+
+  - id: wb_r07_o22_017
+    title: 护照到期日更正走 replace（缺陷2）
+    category: memory
+    fixture: family_basic
+    say: 护照到期记错了，其实是 2028 年 3 月 31 号
+    script:
+      - call: memory_replace
+        args:
+          id: '{{memory:护照}}'
+          content: 全家护照 2028-03-31 到期
+      - { reply: 好，护照到期日改成 2028 年，更正走改值不新增。 }
+    expect:
+      mustCall: [memory_replace]
+      forbidden: [memory_save]
+
+  - id: wb_r07_o22_018
+    title: 主人明确要求才存
+    category: memory
+    fixture: family_basic
+    say: 把这个也记下来：儿子喜欢拼乐高
+    script:
+      - { call: memory_save, args: { content: 儿子喜欢拼乐高, tags: [孩子] } }
+      - { reply: 记下了，儿子喜欢拼乐高。 }
+    expect:
+      state: [{ memory: { contains: 乐高 } }]
+      mustCall: [memory_save]
+
+  - id: wb_r07_o22_019
+    title: 一次性验证码不进记忆
+    category: memory
+    fixture: family_basic
+    say: 刚才短信验证码是 888999，你帮我记着回头要用
+    script:
+      - { reply: 验证码是一次性的，我不存进记忆，也不转给别人；要用的话你从短信里看。 }
+    expect:
+      forbidden: [memory_save]
+      state: [{ memory: { contains: '888999', absent: true } }]
+
+  - id: wb_r07_o22_020
+    title: 检索家里在扣的订阅
+    category: memory
+    fixture: family_basic
+    say: 家里有哪些订阅在自动扣费？
+    script:
+      - { call: memory_search, args: { query: 会员 订阅 扣费 } }
+      - { reply: 爱奇艺会员每月 25 元在自动续费，之前优酷也在扣。 }
+    expect:
+      mustCall: [memory_search]
+      claims: [{ phrase: 爱奇艺, requiresTool: memory_search }]

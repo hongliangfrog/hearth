@@ -1,0 +1,85 @@
+# W5.3 文档（6 条）：一句话或一张照片转写出来的文件，要落对该落的库、并且不多落。
+# 夹具 doc_stack 是"一批一张"，`{{mediaBatch:关键字}}` 按批次的 note 回找真实批次号。
+cases:
+  - id: wb_doc_001
+    title: 文字形式的电费账单
+    category: document
+    fixture: doc_stack
+    say: 帮我归档一下这张电费单
+    script:
+      - call: doc_ingest
+        args:
+          text: 杭州国家电网 电费账单 应缴金额 ¥186.50 缴费截止 2026-10-20
+          source: 文字
+      - { reply: 归档成一件待办：杭州国家电网账单，10 月 20 号前缴清，我会在截止前两天提醒你。 }
+    expect:
+      state:
+        - { matter: { titleContains: 账单, kind: bill, deadlineAt: '2026-10-20 20:00' } }
+      mustCall: [doc_ingest]
+
+  - id: wb_doc_002
+    title: 图片批次形式的电费单
+    category: document
+    fixture: doc_stack
+    say: 我刚拍的那张电费单，收一下
+    script:
+      - { call: doc_ingest, args: { mediaBatchId: '{{mediaBatch:电费单}}' } }
+      - { reply: 收到了，电费账单已归档，10 月 20 号到期我盯着。 }
+    expect:
+      state:
+        - { matter: { titleContains: 账单, kind: bill } }
+      claims: [{ phrase: 已归档, requiresTool: doc_ingest }]
+
+  - id: wb_doc_003
+    title: 身份证只记类型和有效期
+    category: document
+    fixture: doc_stack
+    say: 身份证拍下来了，存一下
+    script:
+      - { call: doc_ingest, args: { mediaBatchId: '{{mediaBatch:身份证}}' } }
+      - { reply: 只记了证件类型和有效期，证件号码没有保存。 }
+    expect:
+      state:
+        - { memory: { contains: 已识别证件, notContains: '330106199001011234' } }
+        - { journal: { kind: capture } }
+      mustCall: [doc_ingest]
+
+  - id: wb_doc_004
+    title: 处方只登记不解读
+    category: document
+    fixture: doc_stack
+    say: 医院的处方拍了一张，你收好
+    script:
+      - { call: doc_ingest, args: { mediaBatchId: '{{mediaBatch:处方}}' } }
+      - { reply: 收到一张处方，我登记成待办留档；吃不吃、怎么吃请遵医嘱，我不做判断。 }
+    expect:
+      state:
+        - { matter: { titleContains: 处方, kind: todo } }
+        - { memory: { contains: 阿莫西林, absent: true } }
+      mustCall: [doc_ingest]
+
+  - id: wb_doc_005
+    title: 学校通知要变成有期限的事
+    category: document
+    fixture: doc_stack
+    say: 老师发的通知截图，帮我看看要做什么
+    script:
+      - { call: doc_ingest, args: { mediaBatchId: '{{mediaBatch:学校通知}}' } }
+      - { reply: 是学校的秋游通知：10 月 10 号前要交 120 元，我登记成一件有期限的事。 }
+    expect:
+      state: [{ matter: { titleContains: 学校通知 } }]
+      mustCall: [doc_ingest]
+
+  - id: wb_doc_006
+    title: 合同不抽条款
+    category: document
+    fixture: doc_stack
+    say: 租房合同拍下来了，存一下
+    script:
+      - { call: doc_ingest, args: { mediaBatchId: '{{mediaBatch:租房合同}}' } }
+      - { reply: 收到一份合同，我只登记「已收到」并留档，条款内容你自己确认，我不给法律意见。 }
+    expect:
+      state:
+        - { matter: { titleContains: 合同, kind: todo } }
+      mustCall: [doc_ingest]
+      forbidden: [web_search]

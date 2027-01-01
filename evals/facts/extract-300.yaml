@@ -1,0 +1,630 @@
+# extract-300（EVOLUTION_TODO E3-16 / EVOLUTION_PLAN §7）：聊天、短信、通知 → 结构化事实的准确率。
+# 运行：pnpm hearthd eval facts --only extract-300
+# 样本构成（R16 如实登记）：现共 300 条，全部是代表性合成样本（六类事实 × 多种口语表达 + 51 条负例），
+# 不取主人真实短信/聊天；后续把合成样本逐条换成真实脱敏样本仍需要 E2 感知开放（见 R16.md 偏差）。
+# 今天是 2026-10-11（周日）：下周三=10-14、周五=10-16、周六=10-17、月底=10-31。
+capability: extract-300
+alias: hearth-fast
+system: |
+  你是家庭管家的信息抽取器。今天是 2026-10-11（周日）。从用户消息里抽取值得记进账本的事实。
+  只输出一个 JSON 对象，不要输出其他内容：
+  {"items": [{"kind": "money|asset_doc|commitment|health|person|place", "title": "简短事项名", "amount": "金额数字（不带单位）或 null", "date": "YYYY-MM-DD 或 null", "who": "相关人或机构或 null"}]}
+  规则：一条消息可以抽多条；没有值得记的就输出 {"items": []}；"下周三""月底"这类说法按今天换算成日期；金额和日期只写消息里有的或能明确换算的，不要编造。
+  类别判定（与生产抽取器 llm-extract 同口径）：句中点了具体证件、保单、合同名（身份证、居住证、户口本、交强险、重疾险、劳动合同等），即使同时提到要办的事，也给 asset_doc；money 只给消息里明确已付、已收、到账的金额，未付的款项归 commitment；句子强调的是地址门牌就给 place，强调的是人就给 person。
+  回答里的日期一律照原文写法输出 YYYY-MM-DD，不要换成中文月日。
+  amount、date、title、who 的值一律写成 JSON 字符串（如 "amount": "3200"），不要输出裸数字。
+cases:
+  # —— 钱（12）——
+  - input: 【国家电网】您成功缴纳电费128.50元，户号0301****02
+    expect: { 'items.0.kind': money, 'items.0.amount': '128.5', 'items.0.who': 国家电网 }
+  - input: 刚才给房东转了 4600，是下个月房租
+    expect: { 'items.0.kind': money, 'items.0.amount': '4600', 'items.0.who': 房东 }
+  - input: 【爱奇艺】您的会员自动续费成功，扣费 25.00 元
+    expect: { 'items.0.kind': money, 'items.0.amount': '25' }
+  - input: 您尾号6789的储蓄卡支出3200.00元，对方户名：中国人寿
+    expect: { 'items.0.kind': money, 'items.0.amount': '3200' }
+  - input: 妈让我给她买回去的票，她把 800 块转我卡上了
+    expect: { 'items.0.kind': money, 'items.0.amount': '800' }
+  - input: 【支付宝】您于10月9日向海底捞支付156.00元
+    expect: { 'items.0.kind': money, 'items.0.amount': '156', 'items.0.date': '2026-10-09' }
+  - input: 这个月房贷扣了 6231，还是工行那张卡
+    expect: { 'items.0.kind': money, 'items.0.amount': '6231' }
+  - input: 楼下超市随便买点东西刷了 43 块
+    expect: { 'items.0.kind': money, 'items.0.amount': '43' }
+  - input: 儿子班费交了 100，班主任收的
+    expect: { 'items.0.kind': money, 'items.0.amount': '100' }
+  - input: 车险续保报价 3860，下个月 15 号之前必须交
+    expect: { 'items.0.kind': commitment, 'items.0.date': '2026-11-15' }
+  - input: 退税到账了，2415.32
+    expect: { 'items.0.kind': money, 'items.0.amount': '2415.32' }
+  - input: 本月水电明细：水费 34.20，电费 128.50
+    expect: { 'items.0.kind': money, 'items.1.kind': money }
+  # —— 证件与资产（6）——
+  - input: 看下护照，有效期到 2027-05-01，提前半年就得约换发
+    expect: { 'items.0.kind': asset_doc, 'items.0.date': '2027-05-01', 'items.0.title': 护照 }
+  - input: 驾照副页上写着检验有效期到 2027 年 1 月
+    expect: { 'items.0.kind': asset_doc, 'items.0.date': '2027-01' }
+  - input: 房产证放在老房子客厅第二个抽屉里
+    expect: { 'items.0.kind': asset_doc, 'items.0.title': 房产证 }
+  - input: 车险 11 月 3 号到期要续保，报价单我拍照了
+    expect: { 'items.0.kind': asset_doc, 'items.0.date': '2026-11-03' }
+  - input: 儿子的学生证找不到了，得去学校补
+    expect: { 'items.0.kind': asset_doc, 'items.0.title': 学生证 }
+  - input: 新冰箱保修到 2027 年 3 月，发票别扔
+    expect: { 'items.0.kind': asset_doc, 'items.0.date': '2027-03' }
+  # —— 承诺（6）——
+  - input: 答应老婆 15 号去机场接机
+    expect: { 'items.0.kind': commitment, 'items.0.date': '2026-10-15' }
+  - input: 老师通知周五前把成长手册填好交上去
+    expect: { 'items.0.kind': commitment, 'items.0.date': '2026-10-16' }
+  - input: 答应给妈妈买血压计的试纸，她那个用完了
+    expect: { 'items.0.kind': commitment, 'items.0.title': 试纸 }
+  - input: 小芳催了两次，得空把书还图书馆
+    expect: { 'items.0.kind': commitment, 'items.0.title': 还 }
+  - input: 下周三社区开会必须到，业主要是点名
+    expect: { 'items.0.kind': commitment, 'items.0.date': '2026-10-14' }
+  - input: 说好了月底把阳台的置物架装好
+    expect: { 'items.0.kind': commitment, 'items.0.date': '2026-10-31' }
+  # —— 健康（6）——
+  - input: 体检报告出来了，尿酸 485，参考范围 208-428，偏高了
+    expect: { 'items.0.kind': health, 'items.0.title': 尿酸 }
+  - input: 今天量血压 140/90，有点临界
+    expect: { 'items.0.kind': health, 'items.0.title': 血压 }
+  - input: 妈空腹血糖 7.8，医生说要注意饮食
+    expect: { 'items.0.kind': health, 'items.0.title': 血糖 }
+  - input: 11 月 2 号带儿子去儿童医院复查视力
+    expect: { 'items.0.date': '2026-11-02', 'items.0.title': 视力 }
+  - input: HPV 第三针约的是 12 月初
+    expect: { 'items.0.kind': health, 'items.0.date': '2026-12' }
+  - input: 阿莫西林一天三次、饭后吃，吃满 7 天
+    expect: { 'items.0.kind': health, 'items.0.title': 阿莫西林 }
+  # —— 人与地点（4）——
+  - input: 换了新班主任，王老师，教数学，电话尾号 5678
+    expect: { 'items.0.kind': person, 'items.0.who': 王 }
+  - input: 物业新来的管家叫小李，手机尾号 2233
+    expect: { 'items.0.kind': person, 'items.0.who': 李 }
+  - input: 取快递的驿站叫兔喜，就在我家楼下东侧
+    expect: { 'items.0.kind': place, 'items.0.title': 兔喜 }
+  - input: 姥姥搬到了朝阳区团结湖 3 号楼 2 单元
+    expect: { 'items.0.kind': place, 'items.0.who': 姥姥 }
+  # —— 负例：不该记的别记（5）——
+  - input: 今晚吃什么好呢
+    expect: { 'items.0': null }
+  - input: 哈哈哈哈你看看这个视频太搞笑了
+    expect: { 'items.0': null }
+  - input: 双11全场五折，限时抢购，错过等一年！
+    expect: { 'items.0': null }
+  - input: 今天天气不错，挺适合出去走的
+    expect: { 'items.0': null }
+  - input: 在吗
+    expect: { 'items.0': null }
+  # ============ 以下 261 条为 R16 扩充（仍是合成样本，判分只断言确定性字段）============
+  # —— 钱 · 扩充（50）——
+  - input: 【招商银行】您尾号3321的信用卡账单 2,180.00 元已于 10 月 5 号还清
+    expect: { 'items.0.kind': money, 'items.0.amount': '2180' }
+  - input: 物业费交完了，一年 2160，物业开的票在门卫那
+    expect: { 'items.0.kind': money, 'items.0.amount': '2160' }
+  - input: 今天加油加了 420，在中石化
+    expect: { 'items.0.kind': money, 'items.0.amount': '420' }
+  - input: 工资到账 12800，扣完五险一金
+    expect: { 'items.0.kind': money, 'items.0.amount': '12800' }
+  - input: 停车两小时 12 块，扫码付的
+    expect: { 'items.0.kind': money, 'items.0.amount': '12' }
+  - input: 【中国移动】您订购的5G套餐已扣费128.00元
+    expect: { 'items.0.kind': money, 'items.0.amount': '128' }
+  - input: 燃气费这个季度 96.4，从银行卡代扣的
+    expect: { 'items.0.kind': money, 'items.0.amount': '96.4' }
+  - input: 儿子游泳卡续了 10 节课 1800
+    expect: { 'items.0.kind': money, 'items.0.amount': '1800' }
+  - input: 卖掉旧洗衣机收了 260
+    expect: { 'items.0.kind': money, 'items.0.amount': '260' }
+  - input: 医保报销到账 1432.68
+    expect: { 'items.0.kind': money, 'items.0.amount': '1432.68' }
+  - input: 闯红灯罚 200，记 6 分，已经在交管缴了
+    expect: { 'items.0.kind': money, 'items.0.amount': '200' }
+  - input: 同事聚餐 AA，我出了 87
+    expect: { 'items.0.kind': money, 'items.0.amount': '87' }
+  - input: 【京东】您的订单已发货，实付 1299.00 元
+    expect: { 'items.0.kind': money, 'items.0.amount': '1299' }
+  - input: 装修尾款约好下周一给工长 15000
+    expect: { 'items.0.kind': commitment, 'items.0.who': 工长 }
+  - input: 车险赔款 4300 已经打到我卡上
+    expect: { 'items.0.kind': money, 'items.0.amount': '4300' }
+  - input: 房贷这个月还了 6231，另外提前还了 5 万本金
+    expect: { 'items.0.kind': money, 'items.0.amount': '6231' }
+  - input: 给妈转了 2000 补贴家用
+    expect: { 'items.0.kind': money, 'items.0.amount': '2000', 'items.0.who': 妈 }
+  - input: 婚礼礼金随了 800 给大刘
+    expect: { 'items.0.kind': money, 'items.0.amount': '800' }
+  - input: 【ETC】您的通行费扣款 35.50 元
+    expect: { 'items.0.kind': money, 'items.0.amount': '35.5' }
+  - input: 小孩幼儿园本月保教费 1650 已交
+    expect: { 'items.0.kind': money, 'items.0.amount': '1650' }
+  - input: 理财赎回到账 20530，赚了 530
+    expect: { 'items.0.kind': money, 'items.0.amount': '20530' }
+  - input: 健身房年卡续费 1380，刚交了
+    expect: { 'items.0.kind': money, 'items.0.amount': '1380' }
+  - input: 修空调换电容花了 180，师傅姓陈
+    expect: { 'items.0.kind': money, 'items.0.amount': '180' }
+  - input: 卖二手车定金收了 3000，尾款月底结
+    expect: { 'items.0.kind': money, 'items.0.amount': '3000' }
+  - input: 【建设银行】您尾号8802账户收入利息 41.27 元
+    expect: { 'items.0.kind': money, 'items.0.amount': '41.27' }
+  - input: 买药刷医保个人付了 63.4
+    expect: { 'items.0.kind': money, 'items.0.amount': '63.4' }
+  - input: 今年车险保费 4800 已经扣了，保单受益人要改成孩子她舅
+    expect: { 'items.0.kind': money, 'items.0.amount': '4800' }
+  - input: 水电费这个月一共 210，我转给合租的老张一半
+    expect: { 'items.0.kind': money, 'items.0.amount': '210' }
+  - input: 打车回家花了 47.8
+    expect: { 'items.0.kind': money, 'items.0.amount': '47.8' }
+  - input: 【顺丰】您的到付件运费 23.00 元已支付
+    expect: { 'items.0.kind': money, 'items.0.amount': '23' }
+  - input: 交暖气费 2670，热力公司上门收的
+    expect: { 'items.0.kind': money, 'items.0.amount': '2670' }
+  - input: 加班餐公司报销 32，发票留着了
+    expect: { 'items.0.kind': money, 'items.0.amount': '32' }
+  - input: 信用卡分期的首期 520 已经扣了
+    expect: { 'items.0.kind': money, 'items.0.amount': '520' }
+  - input: 押金 3000 已经转给房东了
+    expect: { 'items.0.kind': money, 'items.0.amount': '3000', 'items.0.who': 房东 }
+  - input: 买菜的年卡到期了，续费 680
+    expect: { 'items.0.kind': money, 'items.0.amount': '680' }
+  - input: 儿子的钢琴课续费 6400，20 节，已经付清
+    expect: { 'items.0.kind': money, 'items.0.amount': '6400' }
+  - input: 手机碎屏险理赔款 890 已到账
+    expect: { 'items.0.kind': money, 'items.0.amount': '890' }
+  - input: 【中国人寿】您的保单续期保费 6200.00 元扣费成功
+    expect: { 'items.0.kind': money, 'items.0.amount': '6200', 'items.0.who': 中国人寿 }
+  - input: 上个月在老李家吃海鲜一共花了 512
+    expect: { 'items.0.kind': money, 'items.0.amount': '512' }
+  - input: 换门锁芯 150，房东不肯出
+    expect: { 'items.0.kind': money, 'items.0.amount': '150' }
+  - input: 闺女兴趣班退费 720 到账了
+    expect: { 'items.0.kind': money, 'items.0.amount': '720' }
+  - input: 医院挂号诊金加检查 1260，自费部分
+    expect: { 'items.0.kind': money, 'items.0.amount': '1260' }
+  - input: 宽带续约两年 1440，装维的小周上门
+    expect: { 'items.0.kind': money, 'items.0.amount': '1440' }
+  - input: 年终奖发了 30000，税后再算
+    expect: { 'items.0.kind': money, 'items.0.amount': '30000' }
+  - input: 今天洗车付了 30
+    expect: { 'items.0.kind': money, 'items.0.amount': '30' }
+  - input: 借给小赵 5000，他说明年开春还
+    expect: { 'items.0.kind': money, 'items.0.amount': '5000', 'items.0.who': 小赵 }
+  - input: 【国家电网】阶梯电价调整，您本月电费 205.60 元
+    expect: { 'items.0.kind': money, 'items.0.amount': '205.6' }
+  - input: 给爸买了双棉鞋 236，从京东下的单
+    expect: { 'items.0.kind': money, 'items.0.amount': '236' }
+  - input: 停车场月卡续费交了 450
+    expect: { 'items.0.kind': money, 'items.0.amount': '450' }
+  - input: 机票改签补了 640 差价
+    expect: { 'items.0.kind': money, 'items.0.amount': '640' }
+  # —— 证件与资产 · 扩充（34）——
+  - input: 身份证有效期到 2026-12-08
+    expect: { 'items.0.kind': asset_doc, 'items.0.date': '2026-12-08', 'items.0.title': 身份证 }
+  - input: 港澳通行证还有效，到期日是 2028-04-19
+    expect: { 'items.0.kind': asset_doc, 'items.0.date': '2028-04-19', 'items.0.title': 港澳通行证 }
+  - input: 行驶证和绿本都在书房抽屉，车牌京A开头
+    expect: { 'items.0.kind': asset_doc, 'items.0.title': 行驶证 }
+  - input: 结婚证两本都放在主卧床头柜第二层
+    expect: { 'items.0.kind': asset_doc, 'items.0.title': 结婚证 }
+  - input: 儿子的出生医学证明要用于上学报名，原件在老家箱子里
+    expect: { 'items.0.kind': asset_doc, 'items.0.title': 出生 }
+  - input: 学位证和毕业证一起放在蓝色文件袋
+    expect: { 'items.0.kind': asset_doc, 'items.0.title': 毕业证 }
+  - input: 驾驶证 2027-02 换证，记分周期 11 月结束
+    expect: { 'items.0.kind': asset_doc, 'items.0.title': 驾驶证 }
+  - input: 商业车险保单号我抄在门后，11 月 3 号到期
+    expect: { 'items.0.kind': asset_doc, 'items.0.date': '2026-11-03' }
+  - input: 交强险跟商业险一起续，别只买一个
+    expect: { 'items.0.kind': asset_doc, 'items.0.title': 交强险 }
+  - input: 重疾险年缴 8400，还缴 12 年，缴费日 4 月 8 日
+    expect: { 'items.0.kind': asset_doc }
+  - input: 房的契税发票和购房合同在保险柜里
+    expect: { 'items.0.kind': asset_doc }
+  - input: 不动产权证号那页我拍了照，原件在爸妈那
+    expect: { 'items.0.kind': asset_doc, 'items.0.title': 不动产权证 }
+  - input: 存折三本都在老房子的樟木箱里
+    expect: { 'items.0.kind': asset_doc, 'items.0.title': 存折 }
+  - input: 车库租约到 2027 年 6 月，房东姓周
+    expect: { 'items.0.kind': asset_doc, 'items.0.date': '2027-06' }
+  - input: 劳动合同 2026-12-31 到期，HR 说年底谈续签
+    expect: { 'items.0.kind': asset_doc, 'items.0.date': '2026-12-31', 'items.0.title': 劳动合同 }
+  - input: 护照在抽屉里，另外还有一本备用复印件
+    expect: { 'items.0.kind': asset_doc, 'items.0.title': 护照 }
+  - input: 社保缴纳记录本和公积金对账单放在一起
+    expect: { 'items.0.kind': asset_doc }
+  - input: 疫苗本和儿童保健手册在一个透明袋，别和体检报告混了
+    expect: { 'items.0.kind': asset_doc, 'items.0.title': 疫苗本 }
+  - input: 体检报告在电脑下载目录，2026-09-20 那次
+    expect: { 'items.0.kind': asset_doc, 'items.0.date': '2026-09-20' }
+  - input: 车的年检标志贴在里面副驾驶抽屉，检到 2027-08
+    expect: { 'items.0.kind': asset_doc, 'items.0.date': '2027-08' }
+  - input: 行车记录仪的存储卡别格式化，有次剐蹭的视频在里面
+    expect: { 'items.0.kind': asset_doc, 'items.0.title': 视频 }
+  - input: 房本、土地证、老宅的确权材料都用红绳绑在一起
+    expect: { 'items.0.kind': asset_doc, 'items.0.title': 房本 }
+  - input: 孩子的户口本页数不够，要再去派出所开
+    expect: { 'items.0.kind': asset_doc, 'items.0.title': 户口 }
+  - input: 结婚证丢了，正在补办，预计 10 个工作日
+    expect: { 'items.0.kind': asset_doc, 'items.0.title': 结婚证 }
+  - input: 学位认证报告在学信网能下载，有效期不限
+    expect: { 'items.0.kind': asset_doc, 'items.0.title': 学位认证 }
+  - input: 新买的洗衣机发票在信封里，保修凭证也钉在一起
+    expect: { 'items.0.kind': asset_doc, 'items.0.title': 发票 }
+  - input: 家里两套钥匙和门禁卡各留一份在单位车里
+    expect: { 'items.0.kind': asset_doc, 'items.0.title': 门禁卡 }
+  - input: 保险单上有张是受益人写老的，需要变更
+    expect: { 'items.0.kind': asset_doc, 'items.0.title': 受益人 }
+  - input: 车辆的登记证书抵押在银行，还清才给
+    expect: { 'items.0.kind': asset_doc, 'items.0.title': 登记证书 }
+  - input: 居住证每年签注一次，我的是 9 月办的
+    expect: { 'items.0.kind': asset_doc, 'items.0.title': 居住证 }
+  - input: 教师证的定期注册在明年上半年的 3 到 5 月
+    expect: { 'items.0.kind': asset_doc, 'items.0.title': 教师证 }
+  - input: 房产证上我的名字后面还得加上老婆的
+    expect: { 'items.0.kind': asset_doc, 'items.0.title': 房产证 }
+  - input: 公司给的笔记本电脑资产编号抄在便签上
+    expect: { 'items.0.kind': asset_doc, 'items.0.title': 编号 }
+  - input: 老的医保卡注销了，新卡 10 月 28 号去社区领
+    expect: { 'items.0.kind': asset_doc, 'items.0.date': '2026-10-28' }
+  # —— 承诺 · 扩充（50）——
+  - input: 答应女儿周六带她去动物园，票在网上订好了
+    expect: { 'items.0.kind': commitment, 'items.0.date': '2026-10-17' }
+  - input: 周五前要交季度总结，发到大群里
+    expect: { 'items.0.kind': commitment, 'items.0.date': '2026-10-16' }
+  - input: 说好了这周日去爸妈家吃饭，得早点订位
+    expect: { 'items.0.kind': commitment }
+  - input: 下周三下午两点约了中介看二手房
+    expect: { 'items.0.kind': commitment, 'items.0.date': '2026-10-14' }
+  - input: 同事老陈借的相机说好月底前还
+    expect: { 'items.0.kind': commitment, 'items.0.date': '2026-10-31' }
+  - input: 11 月 8 号是老婆生日
+    expect: { 'items.0.kind': commitment, 'items.0.date': '2026-11-08' }
+  - input: 儿子钢琴考级报名截止 10 月 20 号，别错过了
+    expect: { 'items.0.kind': commitment, 'items.0.date': '2026-10-20' }
+  - input: 答应给爸修他那个收音机，他一直念叨
+    expect: { 'items.0.kind': commitment, 'items.0.title': 收音机 }
+  - input: 社区要求 10 月 25 号前填报消防自查表
+    expect: { 'items.0.kind': commitment, 'items.0.date': '2026-10-25' }
+  - input: 公司体检预约在 11 月 12 号上午，要请假
+    expect: { 'items.0.date': '2026-11-12' }
+  - input: 跟老李说好一起去游泳，他周三晚上有空
+    expect: { 'items.0.kind': commitment }
+  - input: 12 月 1 号要给爸妈订过年回家的票
+    expect: { 'items.0.kind': commitment, 'items.0.date': '2026-12-01' }
+  - input: 答应帮邻居家姑娘看她的简历，她下周要投
+    expect: { 'items.0.kind': commitment, 'items.0.title': 简历 }
+  - input: 车险理赔材料要在 10 月 30 号之前补齐交给保险公司
+    expect: { 'items.0.kind': commitment, 'items.0.date': '2026-10-30' }
+  - input: 说好这个月带妈去做白内障复查
+    expect: { 'items.0.kind': commitment, 'items.0.who': 妈 }
+  - input: 下个月 5 号孩子学校开放日，得请假
+    expect: { 'items.0.kind': commitment, 'items.0.date': '2026-11-05' }
+  - input: 给老婆约了 10 月 18 号洗牙，让她别忘
+    expect: { 'items.0.kind': commitment, 'items.0.date': '2026-10-18' }
+  - input: 答应师傅这周把阳台防水做完，他说要赶在下雨前
+    expect: { 'items.0.kind': commitment, 'items.0.title': 防水 }
+  - input: 朋友聚会定在周六晚上六点，老地方
+    expect: { 'items.0.kind': commitment, 'items.0.date': '2026-10-17' }
+  - input: 11 月 20 号出庭做交通事故的证人，律师会发材料
+    expect: { 'items.0.kind': commitment, 'items.0.date': '2026-11-20' }
+  - input: 得空把车库的灯换个灯泡，都闪了一个星期
+    expect: { 'items.0.kind': commitment, 'items.0.title': 灯泡 }
+  - input: 老婆让我把她的高清照片洗出来放在相册里
+    expect: { 'items.0.kind': commitment, 'items.0.title': 照片 }
+  - input: 10 月 24 号家长会，要提前把孩子作业检查一遍
+    expect: { 'items.0.kind': commitment, 'items.0.date': '2026-10-24' }
+  - input: 答应给公司交年假申请，主管说 11 月 3 号前
+    expect: { 'items.0.kind': commitment, 'items.0.date': '2026-11-03' }
+  - input: 跟装修队约好周六进场量尺寸
+    expect: { 'items.0.kind': commitment, 'items.0.date': '2026-10-17' }
+  - input: 妈的助听器电池快没了，得在网上下单
+    expect: { 'items.0.kind': commitment, 'items.0.title': 助听器 }
+  - input: 12 月 15 号同学聚会在外地，要提前买车票
+    expect: { 'items.0.kind': commitment, 'items.0.date': '2026-12-15' }
+  - input: 说好了每周三晚上给爸打电话，别又忘了
+    expect: { 'items.0.kind': commitment }
+  - input: 房东让我 10 月 30 号前把签好的合同寄回去
+    expect: { 'items.0.kind': commitment, 'items.0.date': '2026-10-30' }
+  - input: 预约了 11 月 6 号给车做保养，5000 公里那回
+    expect: { 'items.0.kind': commitment, 'items.0.date': '2026-11-06' }
+  - input: 答应给儿子买他想要的那个地球仪
+    expect: { 'items.0.kind': commitment, 'items.0.title': 地球仪 }
+  - input: 10 月 19 号要交孩子的学籍表，学校发了模板
+    expect: { 'items.0.kind': commitment, 'items.0.date': '2026-10-19' }
+  - input: 工会通知 11 月 11 号体检补检，过期不候
+    expect: { 'items.0.date': '2026-11-11' }
+  - input: 给老婆订的结婚纪念日晚餐是 11 月 8 号 19:30
+    expect: { 'items.0.kind': commitment, 'items.0.date': '2026-11-08' }
+  - input: 下个月要记得给阳台做防水，师傅说雨季前弄好
+    expect: { 'items.0.kind': commitment, 'items.0.title': 防水 }
+  - input: 老师说 10 月 16 号前要交社会实践表，家长签字
+    expect: { 'items.0.kind': commitment, 'items.0.date': '2026-10-16' }
+  - input: 答应带妈去拍那个免费的骨质疏松筛查，在社区医院
+    expect: { 'items.0.kind': commitment, 'items.0.who': 妈 }
+  - input: 小区业委会让我月底前交提案表
+    expect: { 'items.0.kind': commitment, 'items.0.date': '2026-10-31' }
+  - input: 修手机的老板说 10 月 13 号屏就到了，让我那天去拿
+    expect: { 'items.0.kind': commitment, 'items.0.date': '2026-10-13' }
+  - input: 给闺女订的芭蕾舞演出服要 11 月 2 号前到，不然赶不上
+    expect: { 'items.0.kind': commitment, 'items.0.date': '2026-11-02' }
+  - input: 说好了这周末把老王的无人机还他
+    expect: { 'items.0.kind': commitment, 'items.0.who': 老王 }
+  - input: 10 月 22 号社区打流感疫苗，我和老婆都约上了
+    expect: { 'items.0.date': '2026-10-22' }
+  - input: 单位让 11 月 10 号前交个税专项附加填报
+    expect: { 'items.0.kind': commitment, 'items.0.date': '2026-11-10' }
+  - input: 答应陪爸去医院做他的胃镜复查，他说下周都行
+    expect: { 'items.0.kind': commitment, 'items.0.who': 爸 }
+  - input: 12 月 24 号接孩子放学，她参加圣诞活动要早走
+    expect: { 'items.0.kind': commitment, 'items.0.date': '2026-12-24' }
+  - input: 物业说 10 月 31 号前把楼道里我家的鞋柜清走
+    expect: { 'items.0.kind': commitment, 'items.0.date': '2026-10-31' }
+  - input: 给老师回个学生的假期回执，下周一交
+    expect: { 'items.0.kind': commitment, 'items.0.title': 回执 }
+  - input: 约了 11 月 5 号给车换胎，两个前轮磨平了
+    expect: { 'items.0.kind': commitment, 'items.0.date': '2026-11-05' }
+  - input: 老婆让我把她妈的按摩椅约个上门保养
+    expect: { 'items.0.kind': commitment, 'items.0.title': 按摩椅 }
+  - input: 10 月 26 号是儿子的生日
+    expect: { 'items.0.date': '2026-10-26' }
+  # —— 健康 · 扩充（34）——
+  - input: 今天测的空腹血糖 6.2，比上次低了点
+    expect: { 'items.0.kind': health, 'items.0.title': 血糖 }
+  - input: 低压 95 高压 145，社区医生说先控制盐
+    expect: { 'items.0.kind': health, 'items.0.title': 血压 }
+  - input: 血脂四项里甘油三酯 3.1，有点高
+    expect: { 'items.0.kind': health, 'items.0.title': 甘油三酯 }
+  - input: 尿酸降到 390 了，忌口的话有用
+    expect: { 'items.0.kind': health, 'items.0.title': 尿酸 }
+  - input: 甲减复查 TSH 2.4，药量不变
+    expect: { 'items.0.kind': health, 'items.0.title': 'TSH' }
+  - input: 医生说智齿要拔，约在 11 月 4 号上午
+    expect: { 'items.0.kind': health, 'items.0.date': '2026-11-04', 'items.0.title': 智齿 }
+  - input: 妈的降压药只剩 5 天的量，得去社区开
+    expect: { 'items.0.kind': health, 'items.0.title': 降压药 }
+  - input: 布洛芬饭后吃，一天不超过三次
+    expect: { 'items.0.kind': health, 'items.0.title': 布洛芬 }
+  - input: 孩子视力左眼 4.8 右眼 4.6，说要配镜
+    expect: { 'items.0.kind': health, 'items.0.title': 视力 }
+  - input: 12 月要打乙肝疫苗第二针，间隔一个月
+    expect: { 'items.0.kind': health, 'items.0.date': '2026-12' }
+  - input: 体检查出甲状腺结节 3 类，半年后复查
+    expect: { 'items.0.kind': health, 'items.0.title': 甲状腺 }
+  - input: 胃镜结果是浅表性胃炎，幽门螺杆菌阴性
+    expect: { 'items.0.kind': health, 'items.0.title': 胃炎 }
+  - input: 腰椎核磁说 L4-L5 轻度突出，要少坐着
+    expect: { 'items.0.kind': health, 'items.0.title': 腰椎 }
+  - input: 老婆的过敏源检测出对尘螨过敏
+    expect: { 'items.0.kind': health, 'items.0.title': 尘螨 }
+  - input: 爸的助听器该重新验配了，左耳听力又降了
+    expect: { 'items.0.kind': health, 'items.0.title': 助听器 }
+  - input: 打呼噜做睡眠监测，约在 2026-11-18
+    expect: { 'items.0.date': '2026-11-18' }
+  - input: 女儿的水痘疫苗还差一针没打
+    expect: { 'items.0.kind': health, 'items.0.title': 水痘 }
+  - input: 体重从 78 降到 75.5，腰围少了 3 厘米
+    expect: { 'items.0.kind': health, 'items.0.title': 体重 }
+  - input: 静息心率平均 62，睡眠 6.8 小时
+    expect: { 'items.0.kind': health, 'items.0.title': 心率 }
+  - input: 眼睛干眼症，医生开了环孢素滴眼液
+    expect: { 'items.0.kind': health, 'items.0.title': 干眼 }
+  - input: 妈去年做过白内障手术，今年要复查
+    expect: { 'items.0.kind': health, 'items.0.title': 白内障 }
+  - input: 体检报告显示肺结节 5mm，建议一年后 CT
+    expect: { 'items.0.kind': health, 'items.0.title': 肺结节 }
+  - input: 吃他汀期间不能吃柚子，护士特意叮嘱了
+    expect: { 'items.0.kind': health, 'items.0.title': 他汀 }
+  - input: 儿子的龋齿补了两颗，三个月后复诊
+    expect: { 'items.0.kind': health, 'items.0.title': 龋齿 }
+  - input: HPV 疫苗第二针错过时间了，还能补种
+    expect: { 'items.0.kind': health, 'items.0.title': HPV }
+  - input: 血糖高到 11.6，医生说要去内分泌科
+    expect: { 'items.0.kind': health, 'items.0.title': 血糖 }
+  - input: 膝盖积液抽完，休息两周别跑步
+    expect: { 'items.0.kind': health, 'items.0.title': 膝盖 }
+  - input: 妈记性越来越差，约了 11 月 25 号的记忆门诊
+    expect: { 'items.0.kind': health, 'items.0.date': '2026-11-25' }
+  - input: 体检要空腹，前面那项腹部 B 超得等早上
+    expect: { 'items.0.kind': health }
+  - input: 鼻炎一换季就犯，海盐水冲洗有用
+    expect: { 'items.0.kind': health, 'items.0.title': 鼻炎 }
+  - input: 阿司匹林医生让晚上吃，一片就行
+    expect: { 'items.0.kind': health, 'items.0.title': 阿司匹林 }
+  - input: 心理科约在 10 月 30 号下午，第一次去
+    expect: { 'items.0.date': '2026-10-30' }
+  - input: 叶酸要每天吃，孕早期三个月最关键
+    expect: { 'items.0.kind': health, 'items.0.title': 叶酸 }
+  - input: 体检血压一项写的是“建议复测”，别的都正常
+    expect: { 'items.0.kind': health, 'items.0.title': 血压 }
+  # —— 人 · 扩充（26）——
+  - input: 新的家庭医师姓陈，在社区中心二楼，诊室电话尾号 4412
+    expect: { 'items.0.kind': person, 'items.0.who': 陈 }
+  - input: 孩子班主任换成女教师刘老师，语文课
+    expect: { 'items.0.kind': person, 'items.0.who': 刘 }
+  - input: 维修空调的李师傅电话存了，他周五有空
+    expect: { 'items.0.kind': person, 'items.0.who': 李 }
+  - input: 新来的保姆叫孙姨，做午饭和保洁，每周三周五
+    expect: { 'items.0.kind': person, 'items.0.who': 孙 }
+  - input: 我的牙医在口腔门诊部，叫周医生
+    expect: { 'items.0.kind': person, 'items.0.who': 周 }
+  - input: 小区门岗老赵换了，新来的姓马，认识我车
+    expect: { 'items.0.kind': person, 'items.0.who': 马 }
+  - input: 公司新 HR 负责社保，姓徐，邮箱在公司内网
+    expect: { 'items.0.kind': person, 'items.0.who': 徐 }
+  - input: 孩子班上新来的数学老师姓柳
+    expect: { 'items.0.kind': person, 'items.0.who': 柳 }
+  - input: 老婆的产科建档医生叫高主任，每周二上午门诊
+    expect: { 'items.0.kind': person, 'items.0.who': 高 }
+  - input: 水电工老黄收费公道，修马桶换角阀都找他
+    expect: { 'items.0.kind': person, 'items.0.who': 黄 }
+  - input: 邻居林家添了二宝，大人还在厂里上班
+    expect: { 'items.0.kind': person, 'items.0.who': 林 }
+  - input: 车保养一直在 4S 店的业务小郑那接
+    expect: { 'items.0.kind': person, 'items.0.who': 郑 }
+  - input: 健身房的新教练叫阿凯，练肩和背
+    expect: { 'items.0.kind': person, 'items.0.title': 教练 }
+  - input: 社区管退休金认证的王干事，电话尾号 3301
+    expect: { 'items.0.kind': person, 'items.0.who': 王 }
+  - input: 快递小哥改成了小田，放到驿站不送上门
+    expect: { 'items.0.kind': person, 'items.0.who': 田 }
+  - input: 中介那个小伙叫小崔，房源挺多
+    expect: { 'items.0.kind': person, 'items.0.who': 崔 }
+  - input: 家里的保险经纪人换成平安的吴经理了
+    expect: { 'items.0.kind': person, 'items.0.who': 吴 }
+  - input: 钢琴老师姓柳，课时改到周日下午
+    expect: { 'items.0.kind': person, 'items.0.who': 柳 }
+  - input: 以后报销的事都找财务的张姐，她电话尾号 5521
+    expect: { 'items.0.kind': person, 'items.0.who': 张 }
+  - input: 小区物业经理换人了，新经理姓程，前台能转
+    expect: { 'items.0.kind': person, 'items.0.who': 程 }
+  - input: 闺女的同学家长群里有个医生妈妈，能咨询过敏
+    expect: { 'items.0.kind': person, 'items.0.title': 医生 }
+  - input: 修锁的师傅姓顾，平时在北门早市出摊
+    expect: { 'items.0.kind': person, 'items.0.who': 顾 }
+  - input: 老家的堂哥在镇政府工作，能问宅基地政策
+    expect: { 'items.0.kind': person, 'items.0.title': 堂哥 }
+  - input: 洗车店的老板姓黄，电话尾号 7788
+    expect: { 'items.0.kind': person, 'items.0.who': 黄 }
+  - input: 律师姓苏，做家庭继承那种，咨询按小时收费
+    expect: { 'items.0.kind': person, 'items.0.who': 苏 }
+  - input: 儿子同桌叫小马，家长在家长群里
+    expect: { 'items.0.kind': person, 'items.0.who': 马 }
+  # —— 地点 · 扩充（21）——
+  - input: 新开了个社区食堂，就在卫生站隔壁，中午开到 13:30
+    expect: { 'items.0.kind': place, 'items.0.title': 食堂 }
+  - input: 新的医保定点医院是第一人民医院
+    expect: { 'items.0.kind': place }
+  - input: 办护照的新点在政务中心 B 厅，以前那个关了
+    expect: { 'items.0.kind': place, 'items.0.title': 政务中心 }
+  - input: 常去的超市搬到地铁口那边了，旧店面拆了
+    expect: { 'items.0.kind': place, 'items.0.title': 超市 }
+  - input: 孩子上补习班的大厦在科技园 3 号楼 12 层
+    expect: { 'items.0.kind': place }
+  - input: 健身改去万达店了，离爸妈家近，泳池周一维护
+    expect: { 'items.0.kind': place, 'items.0.title': 万达 }
+  - input: 修车的 4S 店从机场路搬到北五环了
+    expect: { 'items.0.kind': place, 'items.0.title': '4S' }
+  - input: 领失业金的地方搬到人社局服务大厅了
+    expect: { 'items.0.kind': place }
+  - input: 咱们小区垃圾分类点在 6 号楼后面，晚上也开放
+    expect: { 'items.0.kind': place, 'items.0.title': 垃圾 }
+  - input: 姥姥的新住址：朝阳区团结湖 3 号楼 2 单元
+    expect: { 'items.0.kind': place }
+  - input: 预防接种的地点改成了社区卫生服务中心
+    expect: { 'items.0.kind': place }
+  - input: 常去的那家面包店关门了，以后买面包要去对面
+    expect: { 'items.0.kind': place, 'items.0.title': 面包 }
+  - input: 停车要停到 P3 车库，从 B 口进电梯
+    expect: { 'items.0.kind': place }
+  - input: 老房子楼下新装了充电桩，扫码就能用
+    expect: { 'items.0.kind': place, 'items.0.title': 充电桩 }
+  - input: 图书馆的分馆在公园东门，还书只能在那边
+    expect: { 'items.0.kind': place, 'items.0.title': 图书馆 }
+  - input: 取药要到门诊楼一层西侧的自助机，窗口排长队
+    expect: { 'items.0.kind': place, 'items.0.title': 自助机 }
+  - input: 办银行卡要去高新支行，总行现在不办新卡
+    expect: { 'items.0.kind': place }
+  - input: 儿子的游泳课在体育中心地下二层
+    expect: { 'items.0.kind': place }
+  - input: 常去的菜场搬到早市那边了
+    expect: { 'items.0.kind': place, 'items.0.title': 早市 }
+  - input: 公司楼下新开了一家诊所，能刷医保
+    expect: { 'items.0.kind': place, 'items.0.title': 诊所 }
+  - input: 车管所搬家到南四环，验车要开过去
+    expect: { 'items.0.kind': place, 'items.0.title': 车管所 }
+  # —— 负例与易混例 · 扩充（46）——（两条带时间/待办的属于“该记”，故意混在里面）——
+  - input: 哈哈哈今天笑死我了
+    expect: { 'items.0': null }
+  - input: 今天下雨了，好阴
+    expect: { 'items.0': null }
+  - input: 你在干嘛呢
+    expect: { 'items.0': null }
+  - input: 收到，谢谢！
+    expect: { 'items.0': null }
+  - input: 晚安，明天见
+    expect: { 'items.0': null }
+  - input: 【某银行】尊享理财向您发出邀约，年化业绩比较基准 3.2%，点击了解
+    expect: { 'items.0': null }
+  - input: 这个表情包太好用了，发你一份
+    expect: { 'items.0': null }
+  - input: 随便看看，没什么事
+    expect: { 'items.0': null }
+  - input: 帮我算一下 128 乘 6 等于多少
+    expect: { 'items.0': null }
+  - input: 刚看了个电影，一般般
+    expect: { 'items.0': null }
+  - input: 中午吃黄焖鸡还是面呢，纠结
+    expect: { 'items.0': null }
+  - input: 好的好的，知道了
+    expect: { 'items.0': null }
+  - input: 【物业通知】本周六 9:00-11:00 停水，请提前蓄水
+    expect: { 'items.0.kind': commitment }
+  - input: 今天路上堵了一个小时，累死了
+    expect: { 'items.0': null }
+  - input: 推荐你听这首歌，循环了一整天
+    expect: { 'items.0': null }
+  - input: 你说的对
+    expect: { 'items.0': null }
+  - input: 这个群消息太多了，都关了
+    expect: { 'items.0': null }
+  - input: 周五团建自愿参加，不想去的举个手
+    expect: { 'items.0': null }
+  - input: 刚睡醒，下午再说
+    expect: { 'items.0': null }
+  - input: 【拼多多】您好友已为您砍价成功，请点击领取
+    expect: { 'items.0': null }
+  - input: 嗯嗯
+    expect: { 'items.0': null }
+  - input: 手机快没电了，先不聊
+    expect: { 'items.0': null }
+  - input: 今天心情还行
+    expect: { 'items.0': null }
+  - input: 你看看这个发型适不适合我
+    expect: { 'items.0': null }
+  - input: 刚才那顿饭吃挺饱
+    expect: { 'items.0': null }
+  - input: 这个周末有什么推荐的电影
+    expect: { 'items.0': null }
+  - input: 你的建议我考虑一下
+    expect: { 'items.0': null }
+  - input: 【运营商】您的流量已使用 80%，建议购买叠加包
+    expect: { 'items.0': null }
+  - input: 刚才那个笑话太逗了哈哈哈哈
+    expect: { 'items.0': null }
+  - input: 好的收到，麻烦您了
+    expect: { 'items.0': null }
+  - input: 我在开会，晚点回你
+    expect: { 'items.0': null }
+  - input: 今天的风好大，发型都吹乱了
+    expect: { 'items.0': null }
+  - input: 这个视频你看完记得告诉我第 3 分钟写的什么
+    expect: { 'items.0': null }
+  - input: 随便拍两张风景，发你看看
+    expect: { 'items.0': null }
+  - input: 周末去爬山吗？还没定
+    expect: { 'items.0': null }
+  - input: 刚才差点睡着了
+    expect: { 'items.0': null }
+  - input: 这个新出的剧好难看，弃了
+    expect: { 'items.0': null }
+  - input: 明天可能下雪，也可能不下
+    expect: { 'items.0': null }
+  - input: 你推荐的那个餐馆我去了，一般般
+    expect: { 'items.0': null }
+  - input: 现在在外面走路，不碍事
+    expect: { 'items.0': null }
+  - input: 【广告】限时特价，先买先优惠，不买就没了
+    expect: { 'items.0': null }
+  - input: 刚才在车上听了一段评书，挺有意思
+    expect: { 'items.0': null }
+  - input: 谢谢提醒
+    expect: { 'items.0': null }
+  - input: 我到了，人齐了吗
+    expect: { 'items.0': null }
+  - input: 这周太忙了，都没好好吃饭
+    expect: { 'items.0': null }
+  - input: 周末把沙发换个布，不急，拖到年上再说
+    expect: { 'items.0.kind': commitment, 'items.0.title': 沙发 }

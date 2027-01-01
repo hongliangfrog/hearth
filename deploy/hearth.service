@@ -1,0 +1,38 @@
+# systemd 服务（裸机部署）。安装：
+#   sudo useradd --system --home /opt/hearth --shell /usr/sbin/nologin hearth
+#   sudo cp deploy/hearth.service /etc/systemd/system/
+#   sudo install -m 600 -o hearth /dev/null /etc/hearth/hearth.env   # 写入 .env.example 中的变量
+#   sudo systemctl daemon-reload && sudo systemctl enable --now hearth
+
+[Unit]
+Description=Hearth 家庭事务管家
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=hearth
+Group=hearth
+WorkingDirectory=/opt/hearth
+EnvironmentFile=/etc/hearth/hearth.env
+Environment=NODE_ENV=production
+Environment=HEARTH_CONFIG_DIR=/opt/hearth/config
+ExecStart=/usr/bin/node /opt/hearth/apps/hearthd/dist/main.js serve
+Restart=on-failure
+RestartSec=5
+
+# 加固
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/hearth/data
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

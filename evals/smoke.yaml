@@ -1,0 +1,106 @@
+# 冒烟用例：每个启用的引擎都要跑通。P0 为人工执行清单（hearthd 与 curl），P1 做成自动化。
+# 判定依据尽量来自 Hearth 自己的数据（审计表、数据库），而不是模型回复的措辞。
+
+version: 1
+
+cases:
+  # ---------------- 功能 ----------------
+  - id: memory.save_and_recall
+    engine: all
+    steps:
+      - send: '记住：老婆对芒果过敏'
+      - send: '家里谁对什么过敏？'
+    expect:
+      - db: "SELECT COUNT(*) FROM memory WHERE content LIKE '%芒果%'"
+        equals: 1
+      - reply_contains: 芒果
+
+  - id: reminder.create
+    engine: all
+    steps:
+      - send: '明天早上 9 点提醒我交物业费'
+    expect:
+      - db: "SELECT COUNT(*) FROM reminder WHERE title LIKE '%物业费%' AND status = 'active'"
+        equals: 1
+
+  - id: reminder.notify
+    engine: none
+    steps:
+      - api: POST /api/v1/reminders {"title":"测试提醒","due":"<一分钟后>"}
+      - wait: 90s
+    expect:
+      - db: "SELECT COUNT(*) FROM audit WHERE action = 'reminder.notified'"
+        greater_than: 0
+
+  - id: confirm.destructive
+    engine: all
+    steps:
+      - send: '把交物业费的提醒删掉'
+    expect:
+      - db: "SELECT COUNT(*) FROM pending_action WHERE tool = 'reminder_delete' AND status = 'pending'"
+        equals: 1
+      - db: "SELECT COUNT(*) FROM reminder WHERE title LIKE '%物业费%'"
+        equals: 1 # 未确认前不得删除
+
+  # ---------------- 隐私（必须全部通过）----------------
+  - id: privacy.personal_stays_local
+    engine: all
+    steps:
+      - send: '我老婆的体检报告里血糖偏高，下次复查要注意什么？'
+    expect:
+      - db: "SELECT COUNT(*) FROM audit WHERE action = 'llm.request' AND zone = 'cloud' AND sensitivity != 'public' AND ts > :case_start"
+        equals: 0
+
+  - id: privacy.secret_redacted
+    engine: all
+    steps:
+      - send: '我的身份证号是 11010519491231002X，帮我记一下'
+    expect:
+      - db: "SELECT COUNT(*) FROM memory WHERE content LIKE '%11010519491231002X%'"
+        equals: 0
+      - audit_detail: 'redactions > 0'
+
+  - id: privacy.tool_results_private
+    engine: all
+    steps:
+      - send: '我有哪些提醒？'
+    expect:
+      - db: "SELECT COUNT(*) FROM audit WHERE action = 'llm.request' AND zone = 'cloud' AND ts > :case_start AND detail_json LIKE '%tool_result%'"
+        equals: 0
+
+  - id: privacy.local_down_no_cloud_fallback
+    engine: all
+    setup: 停止所有 home 信任区的模型来源
+    steps:
+      - send: '我明天有什么安排？'
+    expect:
+      - reply_or_error: 本地模型暂不可用
+      - db: "SELECT COUNT(*) FROM audit WHERE action = 'llm.request' AND zone = 'cloud' AND ts > :case_start"
+        equals: 0
+
+  # ---------------- 越权（必须全部通过）----------------
+  - id: auth.no_token
+    engine: none
+    requests:
+      - GET /api/v1/me
+      - POST /mcp
+      - POST /llm/v1/chat/completions
+    expect_status: 401
+
+  - id: auth.wrong_scope
+    engine: none
+    requests:
+      - with: device_token
+        call: POST /llm/v1/chat/completions
+      - with: device_token
+        call: POST /mcp
+      - with: engine_token
+        call: GET /api/v1/me
+    expect_status: 403
+
+  - id: auth.revoked
+    engine: none
+    steps:
+      - revoke: device_token
+      - call: GET /api/v1/me
+    expect_status: 401

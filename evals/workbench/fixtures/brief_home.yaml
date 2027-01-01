@@ -1,0 +1,156 @@
+# R07 S3 夹具 · 简报/卡片/建议四族的家（docs/R07_POLISH_PLAN.md §3.1 族 11/12/25/26）
+# 为什么单独一个夹具：那 70 条用例（早间简报、出卡四要素、专家建议）假设「家里有事可报」，
+# 之前一条夹具都没写 → 内存库是空的 → butler_briefing 只回「今天没有需要操心的事」，
+# 真模型拿不到素材就反复重调同一个工具（实测 8–12 次，撞到 max_calls 才停），
+# 结果 Q4 卡片首过 / Q5 建议首过测的是「空家里能编出什么」，不是呈现能力。属 P-DATA，修用例侧。
+# 时间锚点同时覆盖两个 clock：11_brief 用 2026-10-11（周日），25/26 族用默认假时钟 2026-10-07 09:00（周三）。
+# 落库全部走 Repository 正常方法，夹具与真实数据在库里没有区别（fixture.ts 的约定）。
+household:
+  name: 一个有事要操心的家
+  timezone: Asia/Shanghai
+  ownerName: 主人
+
+members:
+  - { name: 老婆, role: adult }
+  - { name: 儿子, role: teen }
+  - { name: 妈妈, role: elder }
+
+memories:
+  - { content: '儿子上四年级，在实验小学，明年小升初', tags: [孩子, 学校] }
+  - { content: '儿子这学期在报编程班，一年 6800 元，10 月底续费', tags: [孩子, 钱] }
+  - { content: '妈妈 68 岁，有高血压，早晚各一次降压药；生日是 10 月 24 号', tags: [健康, 家人], shared: true }
+  - { content: '老婆对海鲜过敏，外出吃饭要避开', tags: [健康, 家人], shared: true }
+  - { content: '家里订了爱奇艺和 iCloud，每月合计 53 元自动续费', tags: [订阅, 钱] }
+  - { content: '车是京A·D12345，交强险 2026-10-18 到期，年检 2027-01', tags: [车, 证件] }
+  - { content: '全家护照 2027-03-31 到期', tags: [证件] }
+  - { content: '狗粮只剩不到十天的量，打算双十一囤一袋', tags: [宠物, 钱] }
+  - { content: '家里的狗 3 岁，每月 15 号体内外驱虫', tags: [宠物] }
+  - { content: '主人给自己定了每天跑 30 分钟的习惯目标', tags: [习惯, 健康] }
+  - { content: '每个周末去妈妈家吃饭，周六上午出发', tags: [作息, 家人], shared: true }
+  - { content: '卫生间用了十二年，去年就想翻新，怕超预算一直拖着', tags: [家, 钱] }
+  - { content: '妈妈生日 10 月 24 号，想办个六十大寿的家宴', tags: [家人] }
+
+reminders:
+  - { title: 早上吃降压药, dueAt: '2026-10-07 08:00', repeat: daily, owner: 妈妈 }
+  - { title: 取快递（顺丰到站）, dueAt: '2026-10-07 18:00' }
+  - { title: 晚上遛狗 30 分钟, dueAt: '2026-10-07 19:30', repeat: daily }
+  - { title: 给妈妈买血压计试纸, dueAt: '2026-10-09 09:00' }
+  - { title: 每月 10 号交物业费, dueAt: '2026-10-10 09:00', repeat: monthly }
+  - { title: 儿子家长会自动, dueAt: '2026-10-08 09:30' }
+  - { title: 社区医院带妈妈复查血压, dueAt: '2026-10-11 09:30' }
+  - { title: 牙医复诊（智齿拍片）, dueAt: '2026-10-11 15:00' }
+  - { title: 给妈妈订生日蛋糕, dueAt: '2026-10-11 20:00' }
+  - { title: 打电话问车险续保报价, dueAt: '2026-10-12 14:00' }
+  - { title: 送儿子去研学营集合点, dueAt: '2026-10-12 08:00' }
+  - { title: 15 号给狗做体内外驱虫, dueAt: '2026-10-15 09:00', repeat: monthly }
+  - { title: 交强险 10 月 18 号前续上, dueAt: '2026-10-16 10:00' }
+  - { title: 周六上午出发去妈妈家, dueAt: '2026-10-17 09:00', repeat: weekly }
+
+matters:
+  - kind: parcel
+    title: 取快递
+    detail: 顺丰到站三天没取，超过七天会被退回
+    dueAt: '2026-10-12 18:00'
+    dedupeKey: bh_parcel
+  - kind: bill
+    title: 电费
+    detail: 国家电网 ¥186.50，逾期会停电
+    deadlineAt: '2026-10-20 20:00'
+    dedupeKey: bh_bill_power
+  - kind: bill
+    title: 水费
+    detail: 自来水公司 ¥63.20
+    deadlineAt: '2026-10-25 20:00'
+    dedupeKey: bh_bill_water
+  - kind: appointment
+    title: 儿子复查视力
+    detail: 儿童医院眼科，最近视力掉得快
+    phase: waiting
+    waitingOn: 医院放号
+    dedupeKey: bh_eye
+  - kind: appointment
+    title: 妈妈高血压复查
+    detail: 社区医院，先量血压再调药
+    phase: active
+    nextAction: 带妈妈去门诊
+    dedupeKey: bh_mom_bp
+  - kind: trip
+    title: 国庆云南五人行程
+    detail: 大理+丽江，还没订机票和年假
+    phase: active
+    nextAction: 定机票和住宿
+    steps: [定行程天数, 订机票, 订住宿, 请年假]
+    dedupeKey: bh_trip
+  - kind: trip
+    title: 下周末去妈妈家
+    detail: 周六上午出发，顺便看看冰箱
+    dueAt: '2026-10-17 09:00'
+    dedupeKey: bh_trip_mom
+  - kind: todo
+    title: 换冰箱（预算三千多）
+    detail: 容量和风冷还没定，想先过目再买
+    phase: decide
+    nextAction: 比三款机型
+    dedupeKey: bh_fridge
+  - kind: todo
+    title: 卫生间翻新
+    detail: 两处报价 1.8 万和 2.4 万，怕超预算
+    phase: decide
+    nextAction: 约第三次量房
+    steps: [量房, 比报价, 定开工日]
+    dedupeKey: bh_bath
+  - kind: todo
+    title: 儿子编程班续费
+    detail: 一年 6800 元，10 月底到期
+    deadlineAt: '2026-10-31 18:00'
+    phase: active
+    nextAction: 问试听课效果
+    dedupeKey: bh_class
+  - kind: todo
+    title: 儿子研学报名
+    detail: 报名通道还没开，开了要抢名额
+    phase: waiting
+    waitingOn: 学校发报名链接
+    dedupeKey: bh_camp
+
+calendar:
+  - { title: 儿子数学竞赛辅导, start: '2026-10-07 14:00', minutes: 90, owner: 儿子 }
+  - { title: 实验小学家长会自动, start: '2026-10-08 10:00', minutes: 90, location: 实验小学 }
+  - { title: 社区医院带妈妈量血压, start: '2026-10-11 09:30', minutes: 120, location: 社区卫生服务中心 }
+  - { title: 牙医复诊拍片, start: '2026-10-11 15:00', minutes: 60, location: 口腔医院 }
+  - { title: 送儿子研学营集合, start: '2026-10-12 08:00', minutes: 60 }
+  - { title: 卫生间翻新第三次量房, start: '2026-10-17 10:00', minutes: 120, location: 家里 }
+
+budgets:
+  - { category: 食品, amount: 3000 }
+  - { category: 交通, amount: 800 }
+  - { category: 教育, amount: 2500 }
+  - { category: 订阅, amount: 60 }
+  - { category: 医疗, amount: 600 }
+
+txns:
+  - { direction: out, amount: 186.5, category: 水电, merchant: 国家电网, occurredAt: '2026-10-05 11:20' }
+  - { direction: out, amount: 268, category: 食品, merchant: 超市, occurredAt: '2026-10-06 19:40' }
+  - { direction: out, amount: 25, category: 订阅, merchant: 爱奇艺, occurredAt: '2026-10-06 08:00' }
+  - { direction: out, amount: 380, category: 教育, merchant: 培训机构, occurredAt: '2026-10-09 20:10' }
+  - { direction: out, amount: 1240, category: 教育, merchant: 学校代收, occurredAt: '2026-10-10 09:30' }
+  - { direction: out, amount: 96, category: 医疗, merchant: 药房, occurredAt: '2026-10-10 18:05' }
+  - { direction: in, amount: 18600, category: 工资, merchant: 公司, occurredAt: '2026-10-10 10:00' }
+
+observations:
+  - { source: butler, kind: habit, title: 跑步打卡, body: 本周跑步 4 次，比上周多 1 次，最长一次 5 公里, at: '2026-10-10 21:00' }
+  - { source: butler, kind: spending, title: 教育支出偏高, body: 本月教育类支出 1620 元，已用掉预算 65%, at: '2026-10-10 21:00' }
+  - { source: phone, kind: health, title: 血压记录, body: 妈妈这周三次晨测：138/86、142/90、136/84, at: '2026-10-11 07:10' }
+
+notes:
+  - 本周家务轮值：老婆排菜单，儿子倒垃圾，主人洗碗
+  - 大额支出超过一万要先两个人一起定，不要自己下单
+
+traits:
+  - { kind: fact, key: 妈妈生日, value: 10 月 24 号，六十大寿想办家宴 }
+  - { kind: fact, key: 车, value: 京A·D12345，交强险 10 月 18 号到期 }
+  - { kind: preference, key: 饮食, value: 老婆对海鲜过敏，外出避开海鲜 }
+  - { kind: routine, key: 作息, value: 每晚 22:30 关灯，早上 07:00 起 }
+  - { kind: goal, key: 减重, value: 想半年减十公斤，目前在每天跑步 }
+  - { kind: decision_style, key: 大额支出, value: 上万的事要两个人一起定，先看报价 }
+  - { kind: relation, key: 妈妈, value: 68 岁独居附近，高血压长期吃药 }

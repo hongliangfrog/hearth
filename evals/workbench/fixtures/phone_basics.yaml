@@ -1,0 +1,21 @@
+# 手机侧夹具：主人已经把管家需要的手机能力都打开了（假手机一定"在线"）。
+# 能力 id 与 Android 端 W9 的声明一致，服务端据此生成 device_* 工具。
+household:
+  name: 随身之家
+  timezone: Asia/Shanghai
+  ownerName: 主人
+
+members:
+  - { name: 女儿, role: child }
+
+memories:
+  - { content: '学校 07:40 前到校，出门要带水彩笔', tags: [孩子, 学校] }
+
+grants:
+  - alarm
+  - calendar
+  - notify
+  - open
+  - draft
+  - contacts
+  - location

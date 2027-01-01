@@ -1,0 +1,32 @@
+id: property_fee
+title: 交物业费
+kinds: [bill]
+keywords: [物业费, 物业]
+needs:
+  - key: amount
+    ask: 这次物业费是多少钱？
+    memoryHint: 物业费
+    type: amount
+steps:
+  - id: confirm_amount
+    title: 确认金额和期限
+    kind: auto
+    hint: 查账单短信或记忆里的物业费金额，核对期限；金额 {{amount}}。
+    tools: [memory_search, matter_update]
+  - id: remind_before
+    title: 到期前提醒你
+    kind: auto
+    hint: 在截止前 2 天建一条提醒，内容里带上金额 {{amount}}。
+    tools: [reminder_create]
+    dueOffsetDays: 2
+  - id: pay
+    title: 你来缴费
+    kind: handoff
+    hint: 缴费只能你本人完成。我已经把金额 {{amount}} 和缴费入口准备好，你缴完告诉我一声。
+    tools: [device_open]
+  - id: record
+    title: 记一笔并归档
+    kind: auto
+    hint: 缴完后记账并把事务标记完成。
+    tools: [matter_update]
+example: 下周三之前要交物业费

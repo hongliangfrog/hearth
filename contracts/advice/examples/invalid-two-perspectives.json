@@ -1,0 +1,34 @@
+{
+  "summary": "只给两个视角，应当被 perspectives 最少三个的规则拒掉",
+  "because": [
+    "你习惯把大事拆成两三方向来权衡",
+    "这次涉及钱和时间两个维度"
+  ],
+  "perspectives": [
+    {
+      "discipline": "finance",
+      "headline": "预算怎么定",
+      "points": [
+        "总额控制在 5000 元以内，超出先商议",
+        "在官方渠道比价，避开溢价窗口"
+      ]
+    },
+    {
+      "discipline": "planning",
+      "headline": "时间怎么排",
+      "points": [
+        "提前 3 天列出待办清单",
+        "周五 18:00 前把材料交齐"
+      ]
+    }
+  ],
+  "tradeoffs": [
+    { "between": ["finance", "planning"], "text": "赶时间可能多花钱，省钱则要多等两天" }
+  ],
+  "plan": [
+    { "step": "本周三前定下预算上限", "who": "me", "due": "2026-10-14" }
+  ],
+  "questions": [],
+  "replaced": [],
+  "evidence": []
+}

@@ -1,0 +1,13 @@
+{
+  "tables": {
+    "rec": {
+      "count": 120,
+      "maxHlc": "1761480000004-00000-dev-1a2b3c"
+    },
+    "chunk": {
+      "count": 30,
+      "maxHlc": null
+    }
+  },
+  "lastPushAt": "2026-10-26T12:00:00Z"
+}

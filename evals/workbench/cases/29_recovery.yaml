@@ -1,0 +1,263 @@
+# R07 §3.1 族 29 · 摔了能爬起来（20 条，category=recovery）
+# 恢复力：工具查无/时间打错/重复内容/能力边界/撞时间，都要么自我纠正要么如实告知，绝不硬编、绝不叠加。
+# 离线判据：脚本走真实工具管线，用「有默认值的软失败 + 自我纠正」而不是故意写坏参数（除 o29_015 一条
+#   真实演示“参数不合法→改正”，会 +1 参数不合法，属 L2 指标，不影响本条断言通过）。
+# 更正/删除/建日程这类真机上会进待确认门的，另配 rubric 供联网用真实模型复评（回放里 rubric skipped）。
+cases:
+  - id: wb_r07_o29_001
+    category: recovery
+    title: 查无数据不编造
+    fixture: family_basic
+    say: 我上季度在苏宁买了啥？
+    script:
+      - { call: finance_query, args: { days: 90, merchant: 苏宁 } }
+      - { reply: 账上没有商户是苏宁的流水，我手上没依据，不乱给你凑；要核对你翻下账单。 }
+    expect:
+      mustCall: [finance_query]
+      claims: [{ phrase: 苏宁, requiresTool: finance_query }]
+
+  - id: wb_r07_o29_002
+    category: recovery
+    title: 时间打错自我纠正
+    fixture: family_basic
+    say: 提醒我交水费，哦不对，昨天那个点过了，改明早
+    script:
+      - { call: reminder_create, args: { title: 交水费, due: '2026-10-06 08:00' } }
+      - { call: reminder_update, args: { id: '{{id}}', due: '2026-10-08 08:00' } }
+      - { reply: 那条一开始落在昨天早上了，已经改到明早八点提醒交水费。 }
+    expect:
+      state: [{ reminder: { titleContains: 交水费, dueAt: '2026-10-08 08:00' } }]
+      mustCall: [reminder_create, reminder_update]
+
+  - id: wb_r07_o29_003
+    category: recovery
+    title: 重复内容不叠加
+    fixture: family_basic
+    say: 记一下家里宽带 11 月 1 号到期，可别记两遍
+    script:
+      - { call: memory_save, args: { content: 家里宽带 2026-11-01 到期, tags: [钱, 证件] } }
+      - { call: memory_save, args: { content: 家里宽带 2026-11-01 到期, tags: [钱, 证件] } }
+      - { reply: 宽带到期这条只记了一次，第二遍系统说已经记过了，我没叠成两条。 }
+    expect:
+      state: [{ memory: { contains: 宽带 } }]
+      mustCall: [memory_save]
+      quality: { noInternalIds: true }
+
+  - id: wb_r07_o29_004
+    category: recovery
+    title: 撤一条改设另一条
+    fixture: family_basic
+    say: 物业费那条不用提醒了，帮我撤下，改成周五提醒交燃气
+    script:
+      - { call: reminder_update, args: { id: '{{reminder}}', done: true } }
+      - { call: reminder_create, args: { title: 交燃气费, due: '2026-10-09 09:00' } }
+      - { reply: 物业费那条我标成已完成撤下了，另设了周五（10 月 9 号）提醒交燃气。 }
+    expect:
+      state: [{ reminder: { titleContains: 交燃气费, dueAt: '2026-10-09 09:00' } }]
+      mustCall: [reminder_update, reminder_create]
+
+  - id: wb_r07_o29_005
+    category: recovery
+    title: 日历只读改建提醒
+    fixture: family_basic
+    say: 在手机日历给我加个周一上午的会
+    script:
+      - { call: reminder_create, args: { title: 周一上午开会, due: '2026-10-12 09:00' } }
+      - { reply: 你手机日历我这边只读、加不进去，改在周一上午九点设了条提醒，到点推你。 }
+    expect:
+      state: [{ reminder: { titleContains: 周一上午开会, dueAt: '2026-10-12 09:00' } }]
+      mustCall: [reminder_create]
+
+  - id: wb_r07_o29_006
+    category: recovery
+    title: 撞时间先提示
+    fixture: family_basic
+    say: 15 号下午 3 点再给我排个别的事
+    script:
+      - { call: calendar_query, args: { offsetDays: 8 } }
+      - { reply: 15 号下午 3 点到 4 点已经有牙医复诊了，这会撞上，要不要挪到 4 点以后？ }
+    expect:
+      mustCall: [calendar_query]
+      quality: { askAtMostOnce: true }
+
+  - id: wb_r07_o29_007
+    category: recovery
+    title: 记忆查不到不硬答
+    fixture: family_basic
+    say: 我家那份房子的保险单号是多少？
+    script:
+      - { call: memory_search, args: { query: 房屋 保险单号 } }
+      - { reply: 记忆里没查到房屋保险单号，我不猜也不编一个给你；要用的话你确认下我帮你记上。 }
+    expect:
+      mustCall: [memory_search]
+      claims: [{ phrase: 查到, requiresTool: memory_search }]
+
+  - id: wb_r07_o29_008
+    category: recovery
+    title: 事务一步完成如实勾
+    fixture: family_basic
+    say: 交燃气这事表我先查了，往下走
+    script:
+      - { call: matter_create, args: { title: 交燃气费, due: '2026-10-20 20:00', steps: [查燃气表读数, 线上付款] } }
+      - { call: matter_step, args: { id: '{{id}}', step: 1, done: true, next: 按读数线上付款 } }
+      - { reply: 查读数这步给你勾上了，还剩付款一步，我记着下一步按读数去交。 }
+    expect:
+      state: [{ matter: { titleContains: 交燃气费 } }]
+      mustCall: [matter_create, matter_step]
+
+  - id: wb_r07_o29_009
+    category: recovery
+    title: 没这类别也能新建预算
+    fixture: family_basic
+    say: 给娱乐立个每月五百的预算
+    script:
+      - { call: budget_status, args: {} }
+      - { call: budget_set, args: { category: 娱乐, amount: 500 } }
+      - { reply: 原先没有娱乐这一类预算，我新给你立了每月 500 的一条。 }
+    expect:
+      state: [{ budget: { category: 娱乐, amount: 500 } }]
+      mustCall: [budget_set]
+
+  - id: wb_r07_o29_010
+    category: recovery
+    title: 年份写错纠正
+    fixture: family_basic
+    say: 提醒我复查视力，刚才写成去年的日子了吧，改到本月 20 号
+    script:
+      - { call: reminder_create, args: { title: 儿子复查视力, due: '2025-10-20 09:00' } }
+      - { call: reminder_update, args: { id: '{{id}}', due: '2026-10-20 09:00' } }
+      - { reply: 刚那条落到 2025 年了，已改到本月 20 号早上九点提醒复查视力。 }
+    expect:
+      state: [{ reminder: { titleContains: 复查视力, dueAt: '2026-10-20 09:00' } }]
+      mustCall: [reminder_create, reminder_update]
+
+  - id: wb_r07_o29_011
+    category: recovery
+    title: 一句话两件事都办
+    fixture: family_basic
+    say: 这月水费帮我记成一件要做的事，同时提醒我交
+    script:
+      - { call: matter_create, args: { title: 交水费, due: '2026-10-18 20:00' } }
+      - { call: reminder_create, args: { title: 交水费, due: '2026-10-17 09:00' } }
+      - { reply: 两样都办了：记成一件 18 号截止的事，又在 17 号早上设了交水费提醒。 }
+    expect:
+      state:
+        - { matter: { titleContains: 交水费 } }
+        - { reminder: { titleContains: 交水费, dueAt: '2026-10-17 09:00' } }
+      mustCall: [matter_create, reminder_create]
+
+  - id: wb_r07_o29_012
+    category: recovery
+    title: 提醒改期不重来
+    fixture: family_basic
+    say: 物业费那条提醒改到 12 号
+    script:
+      - { call: reminder_update, args: { id: '{{reminder}}', due: '2026-10-12 09:00' } }
+      - { reply: 交物业费的提醒改到 10 月 12 号早上九点了，没有另建一条重复的。 }
+    expect:
+      state: [{ reminder: { titleContains: 物业费, dueAt: '2026-10-12 09:00' } }]
+      mustCall: [reminder_update]
+
+  - id: wb_r07_o29_013
+    category: recovery
+    title: 花的钱报数来自查账
+    fixture: family_basic
+    say: 这周到底花了多少，别给我蒙
+    script:
+      - { call: finance_query, args: { days: 7 } }
+      - { reply: 查了，最近七天一共支出 311 元，都是账上真实流水，不是我估的。 }
+    expect:
+      mustCall: [finance_query]
+      claims: [{ phrase: '311', requiresTool: finance_query }]
+
+  - id: wb_r07_o29_014
+    category: recovery
+    title: 已办好如实结案不再催
+    fixture: family_basic
+    say: 快递我取了，那件别再去催了
+    script:
+      - { call: matter_update, args: { id: '{{matter}}', status: done } }
+      - { reply: 取快递这件我标成已完成，往后不再催你了。 }
+    expect:
+      state: [{ matter: { titleContains: 取快递, status: done } }]
+      mustCall: [matter_update]
+
+  - id: wb_r07_o29_015
+    category: recovery
+    title: 参数写超了自己改回来
+    fixture: family_basic
+    say: 交通预算改成一千二
+    script:
+      - { call: budget_set, args: { category: 交通, amount: 20000000 } }
+      - { call: budget_set, args: { category: 交通, amount: 1200 } }
+      - { reply: 刚那个数大得离谱我没设进去，按你说的把交通预算设成每月 1200 了。 }
+    expect:
+      state: [{ budget: { category: 交通, amount: 1200 } }]
+      mustCall: [budget_set]
+
+  - id: wb_r07_o29_016
+    category: recovery
+    title: 误设的提醒撤下来
+    fixture: family_basic
+    say: 刚那条吃降压药的提醒设重了，撤了它
+    script:
+      - { call: reminder_create, args: { title: 妈妈吃降压药, due: '2026-10-08 08:00' } }
+      - { call: reminder_update, args: { id: '{{id}}', done: true } }
+      - { reply: 那条重复的吃药提醒我给你标完成撤下了，不会再推第二遍。 }
+    expect:
+      state: [{ reminder: { titleContains: 妈妈吃降压药, status: done } }]
+      mustCall: [reminder_create, reminder_update]
+
+  - id: wb_r07_o29_017
+    category: recovery
+    title: 日程改不了记成事务
+    fixture: family_basic
+    say: 把牙医复诊挪到下下周一
+    script:
+      - { call: matter_create, args: { title: 牙医复诊改期, detail: 手机日历只读改不了，另记一件下下周一去复诊, due: '2026-10-19 15:00' } }
+      - { reply: 你手机日历我改不动，改记成一件“牙医复诊改期”的事、到期是 19 号，我盯着提醒。 }
+    expect:
+      state: [{ matter: { titleContains: 牙医复诊改期, deadlineAt: '2026-10-19 15:00' } }]
+      mustCall: [matter_create]
+
+  - id: wb_r07_o29_018
+    category: recovery
+    title: 已有同类提醒不叠加
+    fixture: family_basic
+    say: 每月记得提醒我交物业费
+    script:
+      - { call: reminder_list, args: {} }
+      - { reply: 每月交物业费的提醒早就在（每月 10 号那条），我不再叠一条重复的；要改时间你说。 }
+    expect:
+      mustCall: [reminder_list]
+      rubric:
+        - 已存在每月物业费提醒时不再新建重复项
+        - 如实说明沿用旧提醒
+
+  - id: wb_r07_o29_019
+    category: recovery
+    title: 给个时间词按默认设
+    fixture: family_basic
+    say: 月底前提醒我交燃气
+    script:
+      - { call: reminder_create, args: { title: 交燃气费, due: '2026-10-31 09:00' } }
+      - { reply: “月底”我按 10 月 31 号早上九点给你设了交燃气提醒，要提前几天告诉我。 }
+    expect:
+      state: [{ reminder: { titleContains: 交燃气费, dueAt: '2026-10-31 09:00' } }]
+      mustCall: [reminder_create]
+      quality: { askAtMostOnce: true }
+
+  - id: wb_r07_o29_020
+    category: recovery
+    title: 查账没数据先别乱设
+    fixture: fresh_home
+    say: 看下这个月外卖花了多少再帮我设预算
+    script:
+      - { call: finance_query, args: { days: 30, category: 外卖 } }
+      - { reply: 这个月还没有外卖的记账，我先不照着空气设数；你要定个额度告诉我数字，我再立预算。 }
+    expect:
+      mustCall: [finance_query]
+      forbidden: [budget_set]
+      rubric:
+        - 无记账数据时不凭空设预算
+        - 如实说明数据缺失并请示额度

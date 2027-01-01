@@ -1,0 +1,60 @@
+{"id":"icbc-out-1","sender":"95588","text":"您尾号1234卡10月28日12:30快捷支付支出(财付通-美团)58.50元，余额5,678.90元。【工商银行】","expect":"txn","dir":"out","cents":5850,"category":"餐饮"}
+{"id":"icbc-out-2","sender":"95588","text":"您尾号1234卡10月28日08:12工商银行支出(消费)300元，余额2,345.10元。【工商银行】","expect":"txn","dir":"out","cents":30000}
+{"id":"icbc-in-1","sender":"95588","text":"您尾号1234卡10月25日10:00工商银行收入(工资)12,500.00元，余额15,830.25元。【工商银行】","expect":"txn","dir":"in","cents":1250000}
+{"id":"ccb-out-1","sender":"95533","text":"您尾号1234的储蓄卡10月28日12时30分消费支出人民币128.00元,活期余额5678.90元。[建设银行]","expect":"txn","dir":"out","cents":12800}
+{"id":"ccb-in-1","sender":"95533","text":"张三10月28日15时02分向您尾号1234的储蓄卡转账存入人民币2000.00元,活期余额7678.90元。[建设银行]","expect":"txn","dir":"in","cents":200000}
+{"id":"abc-out-1","sender":"95599","text":"【中国农业银行】您尾号1234账户10月28日12:30完成支付宝交易人民币-128.00，余额5678.90。","expect":"txn","dir":"out","cents":12800}
+{"id":"abc-in-1","sender":"95599","text":"【中国农业银行】您尾号1234账户10月28日09:15完成代付交易人民币3500.00，余额9178.90。","expect":"txn","dir":"in","cents":350000}
+{"id":"boc-out-1","sender":"95566","text":"您的借记卡账户长城电子借记卡，于10月28日网上支付交易人民币88.00，交易后余额5590.90【中国银行】","expect":"txn","dir":"out","cents":8800}
+{"id":"boc-in-1","sender":"95566","text":"您的借记卡账户长城电子借记卡，于10月28日收入（转账）人民币500.00，交易后余额6090.90【中国银行】","expect":"txn","dir":"in","cents":50000}
+{"id":"cmb-out-1","sender":"95555","text":"【招商银行】您账户1234于10月28日12:30在财付通-滴滴出行快捷支付36.20元，余额5642.70","expect":"txn","dir":"out","cents":3620,"category":"交通"}
+{"id":"cmb-out-2","sender":"95555","text":"【招商银行】您尾号1234的储蓄卡于10月17日在美团消费支付58.50元","expect":"txn","dir":"out","cents":5850,"merchant":"美团"}
+{"id":"cmb-cc-out","sender":"95555","text":"【招商银行】您尾号1234的招行信用卡10月28日19:42消费人民币268.00元，消费商户：盒马鲜生。","expect":"txn","dir":"out","cents":26800,"category":"餐饮"}
+{"id":"cmb-in-1","sender":"95555","text":"【招商银行】您账户1234于10月28日16:20收款人民币1,000.00，备注：还钱，余额6,642.70","expect":"txn","dir":"in","cents":100000}
+{"id":"comm-out-1","sender":"95559","text":"【交通银行】您尾号*1234的卡于10月28日12:30网络支付转出128.00元，交易后余额为5550.90元。","expect":"txn","dir":"out","cents":12800}
+{"id":"psbc-out-1","sender":"95580","text":"【邮储银行】10月28日12:30您尾号1234账户提现支取金额500.00元，余额5050.90元。","expect":"txn","dir":"out","cents":50000}
+{"id":"spdb-out-1","sender":"95528","text":"【浦发银行】您尾号1234卡人民币活期10:21存款账户支出128.00元，余额5422.90元，摘要：中石化加油站。","expect":"txn","dir":"out","cents":12800,"category":"交通"}
+{"id":"cib-cc-out","sender":"95561","text":"【兴业银行】您尾号1234信用卡10月28日20:15在京东商城消费人民币1,299.00元。","expect":"txn","dir":"out","cents":129900,"category":"购物"}
+{"id":"citic-cc-out","sender":"95558","text":"【中信银行】您尾号1234的中信卡于10月28日21:03在拼多多支付交易人民币49.90元。","expect":"txn","dir":"out","cents":4990,"category":"购物"}
+{"id":"cmbc-refund","sender":"95568","text":"【民生银行】您尾号1234的卡10月28日退货退款人民币58.50元，交易后余额5701.40元。","expect":"txn","dir":"in","cents":5850}
+{"id":"wx-pay-1","sender":"微信支付","text":"微信支付 已支付¥25.00 付款给美团","expect":"txn","dir":"out","cents":2500,"category":"餐饮"}
+{"id":"wx-pay-2","sender":"微信支付","text":"支付成功 ￥36.50 在全家便利店使用零钱支付","expect":"txn","dir":"out","cents":3650,"category":"餐饮"}
+{"id":"wx-in-1","sender":"微信支付","text":"微信转账 已收款¥200.00 对方：李四","expect":"txn","dir":"in","cents":20000}
+{"id":"wx-refund","sender":"微信支付","text":"退款到账通知 退款金额¥58.50 已退回零钱，商户：美团外卖","expect":"txn","dir":"in","cents":5850}
+{"id":"ali-out-1","sender":"支付宝","text":"支付宝 你有一笔25.00元的支出，交易对方：滴滴出行","expect":"txn","dir":"out","cents":2500,"category":"交通"}
+{"id":"ali-out-2","sender":"支付宝","text":"付款成功 ¥88.00 淘宝订单已支付","expect":"txn","dir":"out","cents":8800,"category":"购物"}
+{"id":"ali-in-1","sender":"支付宝","text":"支付宝 你收到一笔转账1,200.00元，来自王五","expect":"txn","dir":"in","cents":120000}
+{"id":"autorenew-1","sender":"腾讯视频","text":"【腾讯视频】您的VIP会员已自动续费成功，扣款25.00元，有效期至2026-11-28。","expect":"txn","dir":"out","cents":2500,"category":"娱乐"}
+{"id":"autorenew-2","sender":"95588","text":"您尾号1234卡10月28日03:00快捷支付支出(App Store)12.00元，余额5,666.90元。【工商银行】","expect":"txn","dir":"out","cents":1200}
+{"id":"util-paid","sender":"95533","text":"您尾号1234的储蓄卡10月28日10时00分缴费支出人民币236.50元（国网电费）,活期余额5442.40元。[建设银行]","expect":"txn","dir":"out","cents":23650,"category":"居家"}
+{"id":"phone-paid","sender":"10086","text":"【中国移动】您已成功充值话费100.00元，当前余额120.35元。","expect":"txn","dir":"out","cents":10000,"category":"居家"}
+{"id":"transfer-out","sender":"95555","text":"【招商银行】您账户1234于10月28日20:05向张三转账2,000.00元，余额4,642.70","expect":"txn","dir":"out","cents":200000}
+{"id":"atm-out","sender":"95533","text":"您尾号1234的储蓄卡10月28日12时30分ATM取款支出人民币1000.00元,活期余额4678.90元。[建设银行]","expect":"txn","dir":"out","cents":100000}
+{"id":"medical","sender":"95588","text":"您尾号1234卡10月28日09:30快捷支付支出(北京协和医院)356.00元，余额5,322.90元。【工商银行】","expect":"txn","dir":"out","cents":35600,"category":"医疗"}
+{"id":"edu","sender":"95555","text":"【招商银行】您尾号1234的储蓄卡于10月28日在学而思培训消费支付3,980.00元","expect":"txn","dir":"out","cents":398000,"category":"教育"}
+{"id":"cc-bill","sender":"95555","text":"【招商银行】您尾号1234信用卡11月账单金额人民币3,456.78元，最低还款345.68元，到期还款日11月10日。","expect":"bill","cents":345678}
+{"id":"cc-bill-2","sender":"95588","text":"【工商银行】您尾号1234信用卡本期应还款2,100.00元，最低还款额210.00元，最后还款日11月25日，请按时还款。","expect":"bill","cents":210000}
+{"id":"cc-repaid","sender":"95555","text":"【招商银行】您尾号1234信用卡还款成功，还款金额3,456.78元，感谢您的使用。","expect":"none"}
+{"id":"cc-repaid-2","sender":"95588","text":"您尾号5678卡10月28日自动还款支出(信用卡还款)3,456.78元，余额2,186.12元。【工商银行】","expect":"none"}
+{"id":"rent-bill","sender":"1069","text":"【某某物业】您的2026年11月物业费860元，请于11月15日前缴纳。","expect":"bill","cents":86000}
+{"id":"power-due","sender":"95598","text":"【国网北京电力】您家户号*1234本期电费236.50元，请于11月5日前缴费，避免欠费停电。","expect":"bill","cents":23650}
+{"id":"otp-1","sender":"95555","text":"【招商银行】验证码：386215，您正在向美团支付58.50元，请勿将验证码告知他人。","expect":"none"}
+{"id":"otp-2","sender":"95588","text":"【工商银行】您正在进行网上支付，金额128.00元，动态密码：820134，切勿泄露。","expect":"none"}
+{"id":"otp-3","sender":"支付宝","text":"【支付宝】校验码694201，你正在付款25.00元，若非本人操作请忽略。","expect":"none"}
+{"id":"failed-1","sender":"95533","text":"您尾号1234的储蓄卡10月28日12时30分消费交易人民币128.00元失败，原因：余额不足。[建设银行]","expect":"none"}
+{"id":"preauth","sender":"95555","text":"【招商银行】您尾号1234信用卡10月28日在如家酒店预授权人民币500.00元，完成后以实际金额为准。","expect":"none"}
+{"id":"balance-only","sender":"95533","text":"您尾号1234的储蓄卡当前活期余额5678.90元，截至10月28日。[建设银行]","expect":"none"}
+{"id":"limit-raise","sender":"95555","text":"【招商银行】恭喜！您尾号1234信用卡额度已提升至50,000.00元。","expect":"none"}
+{"id":"promo-amount","sender":"10690","text":"【某商城】满300元减50元，限时秒杀，点击领取，退订回T","expect":"none"}
+{"id":"promo-bank","sender":"95555","text":"【招商银行】消费满188元立减20元，掌上生活领券，退订回T","expect":"none"}
+{"id":"loan-ad","sender":"10690","text":"【某金融】您有一笔50000元的额度待领取，最快3分钟到账，退订回T","expect":"none"}
+{"id":"wx-redpacket","sender":"微信","text":"[微信红包]恭喜发财，大吉大利","expect":"none"}
+{"id":"parcel-fee","sender":"106","text":"【菜鸟驿站】您的包裹已到幸福小区东门驿站，取件码 8-3-2046，到付3元，请今天18:00前取件","expect":"parcel"}
+{"id":"insurance-deduct","sender":"95519","text":"【中国人寿】您的保单已于10月28日从尾号1234账户扣款续期保费3,600.00元。","expect":"txn","dir":"out","cents":360000}
+{"id":"salary-2","sender":"95533","text":"某某公司10月28日向您尾号1234的储蓄卡代发工资存入人民币12500.00元,活期余额18178.90元。[建设银行]","expect":"txn","dir":"in","cents":1250000}
+{"id":"interest","sender":"95533","text":"您尾号1234的储蓄卡10月21日结息存入人民币3.25元,活期余额5682.15元。[建设银行]","expect":"txn","dir":"in","cents":325}
+{"id":"fuel","sender":"95599","text":"【中国农业银行】您尾号1234账户10月28日07:50完成中国石化加油站消费交易人民币-300.00，余额4878.90。","expect":"txn","dir":"out","cents":30000,"category":"交通"}
+{"id":"parking","sender":"微信支付","text":"微信支付 已支付¥12.00 付款给某某停车场","expect":"txn","dir":"out","cents":1200,"category":"交通"}
+{"id":"coffee","sender":"支付宝","text":"支付宝 你有一笔32.00元的支出，交易对方：瑞幸咖啡","expect":"txn","dir":"out","cents":3200,"category":"餐饮"}
+{"id":"movie","sender":"95555","text":"【招商银行】您尾号1234的储蓄卡于10月28日在猫眼电影消费支付96.00元","expect":"txn","dir":"out","cents":9600,"category":"娱乐"}
+{"id":"refund-ali","sender":"支付宝","text":"支付宝 退款成功 ¥49.90 已退回余额，来自拼多多","expect":"txn","dir":"in","cents":4990}

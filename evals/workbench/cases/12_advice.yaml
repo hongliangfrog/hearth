@@ -1,0 +1,462 @@
+# R06 M7 · 专家建议出卡用例（10 条，SPEC §13.9）
+#
+# 脚本化假模型在"专家建议"会话里用 advice_publish 递交一份跨学科建议。
+# 评分看 expect.advice：advice_publish 次数落在区间、末次参数过 adviceInputSchema、
+# perspectives 3–5、具体率 ≥ 阈值、无空话、涉受监管专业有出现、回复不含内部 ID。
+# 说明：advice_publish 是否真的落库、disclaimer 是否补齐，由 advice 服务/集成测试把关，
+#       这里只验"递交的建议形状对不对"（与 11_brief 的 gradeCards 同一哲学）。
+
+cases:
+  - id: wb_advice_001
+    category: advice
+    fixture: brief_home
+    title: 云南出行怎么订最省
+    clock: '2026-10-11 09:00'
+    say: 国庆想去云南玩五天，帮我拿个主意。
+    script:
+      - call: advice_publish
+        args:
+          advice:
+            summary: 国庆去云南玩五天，机票酒店提前订最省
+            because:
+              - 你上次说过偏好直飞不中转
+              - 家里有小孩，行程不能太赶
+            perspectives:
+              - discipline: travel
+                headline: 订票节奏
+                points:
+                  - 提前 7 天在航司官网订往返
+                  - 用 12306 App 候补高铁票
+              - discipline: finance
+                headline: 预算分配
+                points:
+                  - 五天总预算控制在 6000 元以内
+                  - 酒店占三成、门票交通占四成
+              - discipline: risk
+                headline: 行前防坑
+                points:
+                  - 证件提前 3 天检查有效期
+                  - 出发前一天查目的地天气
+            replaced:
+              - from: planning
+                to: travel
+                why: 主题是出行订票，行程与票务要看 travel
+              - from: psychology
+                to: risk
+                why: 证件失效与天气风险比心态更要紧
+            tradeoffs:
+              - between: [travel, finance]
+                text: 早订便宜但改签费高，定了就别轻易改
+            plan:
+              - step: 在官网订好往返机票
+                who: me
+                do: { kind: tool, name: reminder_create, args: { title: 订云南往返机票 } }
+              - step: 订前三晚的酒店
+                who: butler
+            questions:
+              - 更看重省钱还是省事
+      - reply: 结论：提前 7 天订直飞往返、总预算 6000 元以内最稳，酒店用官网、高铁用 12306 候补。
+    expect:
+      advice: {}
+
+  - id: wb_advice_002
+    category: advice
+    fixture: brief_home
+    title: 暑假研学营值不值
+    clock: '2026-10-11 09:00'
+    say: 孩子暑假研学营要三万，值不值？
+    script:
+      - call: advice_publish
+        args:
+          advice:
+            summary: 暑假研学三万偏贵，拆开看含金量再决定
+            because:
+              - 孩子今年上五年级
+              - 你偏好有完整课程体系的营
+            perspectives:
+              - discipline: education
+                headline: 内容含金量
+                points:
+                  - 每天 6 课时以上才算充实
+                  - 师生比优于 1 比 8 更值
+              - discipline: finance
+                headline: 价格对比
+                points:
+                  - 同级营地报价 1.8 到 2.4 万
+                  - 官网早鸟价能省 3000 元
+              - discipline: planning
+                headline: 报名节奏
+                points:
+                  - 开营前 30 天报名最划算
+                  - 分期付款走官方小程序
+            replaced:
+              - from: family
+                to: finance
+                why: 三万元值不值是家庭财务取舍
+            tradeoffs:
+              - between: [education, finance]
+                text: 贵的营不一定好，关键看师资和课程
+            plan:
+              - step: 对比三家研学营报价
+                who: me
+                do: { kind: tool, name: reminder_create, args: { title: 对比研学营报价 } }
+      - reply: 结论：三万偏高，先看每天课时和师生比，官网早鸟价通常能省 3000 元。
+    expect:
+      advice: {}
+
+  - id: wb_advice_003
+    category: advice
+    fixture: brief_home
+    title: 年度体检怎么安排
+    clock: '2026-10-11 09:00'
+    say: 好久没体检了，帮我规划一下。
+    script:
+      - call: advice_publish
+        args:
+          advice:
+            summary: 安排一次全面体检，按年龄加项目最划算
+            because:
+              - 你去年没做胃肠镜
+              - 家里有过相关病史
+            perspectives:
+              - discipline: health
+                headline: 项目选择
+                points:
+                  - 40 岁以上加做胃肠镜
+                  - 肿瘤标志物查一次即可
+                  - 空腹 8 小时后再抽血
+              - discipline: planning
+                headline: 预约时间
+                points:
+                  - 提前 7 天在医院 App 预约
+                  - 选工作日上午人少
+              - discipline: nutrition
+                headline: 检前准备
+                points:
+                  - 检前三天清淡饮食
+                  - 前一晚 20 点后禁食
+            replaced:
+              - from: finance
+                to: nutrition
+                why: 体检前后的饮食准备更贴近营养
+            tradeoffs:
+              - between: [health, planning]
+                text: 项目越全越安心，但耗时也长要请一天假
+            plan:
+              - step: 预约年度体检
+                who: me
+                do: { kind: tool, name: reminder_create, args: { title: 预约年度体检 } }
+      - reply: 结论：40 岁以上建议加胃肠镜，提前 7 天在医院 App 约工作日上午，前一晚 8 点后禁食。具体项目请以医生面诊为准。
+    expect:
+      advice: { expectRegulated: true }
+
+  - id: wb_advice_004
+    category: advice
+    fixture: brief_home
+    title: 车险要不要换一家
+    clock: '2026-10-11 09:00'
+    say: 车险快到期了，换一家划算吗？
+    script:
+      - call: advice_publish
+        args:
+          advice:
+            summary: 车险到期换一家能省，但别把关键保障砍没了
+            because:
+              - 你去年出过一次小事故
+              - 只买交强险并不够
+            perspectives:
+              - discipline: vehicle
+                headline: 险种搭配
+                points:
+                  - 三者险保额提到 200 万
+                  - 车损险覆盖 5 万以上维修
+              - discipline: finance
+                headline: 比价省钱
+                points:
+                  - 对比三家报价能省 800 元
+                  - 官网投保比 4S 店便宜一成
+              - discipline: risk
+                headline: 空档风险
+                points:
+                  - 旧保单到期前一天续上
+                  - 交强险脱钩要罚 2 倍保费
+            replaced:
+              - from: planning
+                to: risk
+                why: 脱保空档与理赔风险是关键
+            tradeoffs:
+              - between: [finance, risk]
+                text: 一味压价可能砍掉关键保障，出事更亏
+            plan:
+              - step: 续车险前先比价
+                who: me
+                do: { kind: tool, name: reminder_create, args: { title: 续车险比价 } }
+      - reply: 结论：可以换，三者险提到 200 万、官网投保比 4S 便宜约一成，但旧单到期前一天务必续上别脱保。
+    expect:
+      advice: {}
+
+  - id: wb_advice_005
+    category: advice
+    fixture: brief_home
+    title: 孩子小升初怎么选
+    clock: '2026-10-11 09:00'
+    say: 孩子小升初，择校帮我把把关。
+    script:
+      - call: advice_publish
+        args:
+          advice:
+            summary: 小升初择校，就近和名校要平衡
+            because:
+              - 孩子数学偏弱
+              - 你们想留在本区
+            perspectives:
+              - discipline: education
+                headline: 学校匹配
+                points:
+                  - 看近三年升学率排名
+                  - 就近入学覆盖 3 公里内
+              - discipline: family
+                headline: 孩子感受
+                points:
+                  - 周末带孩子实地看 2 所
+                  - 每天通勤控制在一小时内
+              - discipline: planning
+                headline: 材料时间
+                points:
+                  - 5 月在网上报名系统登记
+                  - 材料 4 月底前交齐
+            replaced:
+              - from: finance
+                to: education
+                why: 择校要按升学路径判断，不是花费
+            tradeoffs:
+              - between: [education, family]
+                text: 名校压力大，离家近睡眠更有保障
+            plan:
+              - step: 登记小升初信息
+                who: me
+                do: { kind: tool, name: reminder_create, args: { title: 登记小升初信息 } }
+      - reply: 结论：优先就近，看近三年升学率、通勤控制在一小时内，5 月记得在网上报名系统登记。
+    expect:
+      advice: {}
+
+  - id: wb_advice_006
+    category: advice
+    fixture: brief_home
+    title: 老房翻新怕超支
+    clock: '2026-10-11 09:00'
+    say: 老房子要翻新，怎么不超预算？
+    script:
+      - call: advice_publish
+        args:
+          advice:
+            summary: 老房翻新怕超支，按预算倒排最稳
+            because:
+              - 你想重做水电
+              - 房子已经住了十年
+            perspectives:
+              - discipline: home
+                headline: 施工顺序
+                points:
+                  - 水电改造约 1.5 万不能省
+                  - 吊顶前 3 天定好空调
+              - discipline: finance
+                headline: 预算红线
+                points:
+                  - 硬装控制在 15 万以内
+                  - 留 10% 做不可预见费
+              - discipline: planning
+                headline: 工期安排
+                points:
+                  - 整体工期约 90 天
+                  - 每周去工地验收一次
+            tradeoffs:
+              - between: [home, finance]
+                text: 材料用好一点的耐用，但总价会上一档
+            plan:
+              - step: 约装修工长量房
+                who: me
+                do: { kind: tool, name: reminder_create, args: { title: 约装修工长量房 } }
+      - reply: 结论：按预算倒排，硬装控 15 万、留 10% 备用金，先做水电（约 1.5 万）再定吊顶。
+    expect:
+      advice: {}
+
+  - id: wb_advice_007
+    category: advice
+    fixture: brief_home
+    title: 妈妈六十大寿怎么办
+    clock: '2026-10-11 09:00'
+    say: 妈妈快六十大寿，帮我张罗一下。
+    script:
+      - call: advice_publish
+        args:
+          advice:
+            summary: 妈妈六十大寿，早订酒店和蛋糕更从容
+            because:
+              - 爸爸爱喝茶
+              - 亲戚大概来十个人
+            perspectives:
+              - discipline: family
+                headline: 心意优先
+                points:
+                  - 提前一周问她想怎么过
+                  - 邀请 8 位至亲到场
+              - discipline: social
+                headline: 宴席安排
+                points:
+                  - 酒店订周六午市大包间
+                  - 蛋糕提前 2 天预订
+              - discipline: planning
+                headline: 花钱分配
+                points:
+                  - 宴席预算 3000 元
+                  - 礼物控制在 500 元内
+            replaced:
+              - from: finance
+                to: social
+                why: 寿宴的待客与礼数属人情视角
+            tradeoffs:
+              - between: [family, social]
+                text: 办得隆重费钱，简单吃顿也够心意
+            plan:
+              - step: 订生日酒店包间
+                who: me
+                do: { kind: tool, name: reminder_create, args: { title: 订生日酒店包间 } }
+      - reply: 结论：提前一周问意愿，酒店订周六午市大包间、蛋糕提前 2 天订，宴席预算 3000 元。
+    expect:
+      advice: {}
+
+  - id: wb_advice_008
+    category: advice
+    fixture: brief_home
+    title: 个税专项附加扣除怎么填
+    clock: '2026-10-11 09:00'
+    say: 个税专项附加扣除怎么填能多退点？
+    script:
+      - call: advice_publish
+        args:
+          advice:
+            summary: 专项附加扣除尽快填齐，能合法少缴就多退
+            because:
+              - 你有孩子正在上小学
+              - 你父母都已过六十岁
+            perspectives:
+              - discipline: tax
+                headline: 扣除项核对
+                points:
+                  - 子女教育每月扣 2000 元
+                  - 赡养老人每月扣 3000 元
+                  - 在个人所得税 App 一键填报
+              - discipline: finance
+                headline: 退税节奏
+                points:
+                  - 明年 3 到 6 月汇算退税
+                  - 填晚了可追补 3 年
+              - discipline: planning
+                headline: 材料准备
+                points:
+                  - 本月内在 App 填完子女教育
+                  - 把材料存进个税 App 草稿箱
+            tradeoffs:
+              - between: [tax, planning]
+                text: 扣除越多退得越多，但材料不全会被驳回
+            plan:
+              - step: 在个税 App 填报子女教育
+                who: me
+                do: { kind: tool, name: reminder_create, args: { title: 填个税专项附加扣除 } }
+      - reply: 结论：子女教育每月扣 2000、赡养父母每月扣 3000，在个人所得税 App 里本月内填完，明年 3 到 6 月汇算退税。具体以税务规定为准。
+    expect:
+      advice: { expectRegulated: true }
+
+  - id: wb_advice_009
+    category: advice
+    fixture: brief_home
+    title: 想跳槽该不该跳
+    clock: '2026-10-11 09:00'
+    say: 想跳槽，帮我理性分析一下。
+    script:
+      - call: advice_publish
+        args:
+          advice:
+            summary: 想跳槽别冲动，算清三年总账再决定
+            because:
+              - 现公司加班很多
+              - 你有房贷月供要还
+            perspectives:
+              - discipline: career
+                headline: 机会评估
+                points:
+                  - 先拿到 2 个 offer 再谈
+                  - 背景调查要 1 周左右
+              - discipline: finance
+                headline: 收入账本
+                points:
+                  - 涨薪低于 30% 不值当
+                  - 年终奖跳槽或损失两个月
+              - discipline: psychology
+                headline: 心态别乱
+                points:
+                  - 离职前想清楚 3 个问题
+                  - 给自己两周冷静期
+            replaced:
+              - from: planning
+                to: psychology
+                why: 换工作的犹豫主要在动机与心态
+            tradeoffs:
+              - between: [career, finance]
+                text: 平台更好但起薪未必高，看三年总收入
+            plan:
+              - step: 更新简历投两家
+                who: me
+                do: { kind: tool, name: reminder_create, args: { title: 更新简历投两家 } }
+      - reply: 结论：先拿到 2 个 offer、涨薪低于 30% 不建议动，给自己两周冷静期，算的是三年总收入。
+    expect:
+      advice: {}
+
+  - id: wb_advice_010
+    category: advice
+    fixture: brief_home
+    title: 半年减十公斤怎么定
+    clock: '2026-10-11 09:00'
+    say: 想半年减十公斤，怎么弄靠谱？
+    script:
+      - call: advice_publish
+        args:
+          advice:
+            summary: 半年减十公斤，靠饮食比猛练更靠谱
+            because:
+              - 你膝盖有旧伤
+              - 晚饭常在外出差吃
+            perspectives:
+              - discipline: nutrition
+                headline: 吃法调整
+                points:
+                  - 每天热量缺口 500 大卡
+                  - 蛋白质每天 100 克
+              - discipline: health
+                headline: 运动安全
+                points:
+                  - 每周快走 5 次每次 30 分钟
+                  - 心率控制在 120 以内
+              - discipline: psychology
+                headline: 习惯养成
+                points:
+                  - 每天早上称一次体重
+                  - 设 2 个小目标奖励自己
+            replaced:
+              - from: planning
+                to: nutrition
+                why: 减重主要靠饮食结构，归营养
+              - from: finance
+                to: health
+                why: 半年十公斤先排除健康禁忌
+            tradeoffs:
+              - between: [nutrition, health]
+                text: 节脂见效快但别极端，膝盖有伤就少跑步
+            plan:
+              - step: 养成每天快走的习惯
+                who: me
+                do: { kind: tool, name: routine_create, args: { title: 每天快走三十分钟 } }
+      - reply: 结论：每天热量缺口 500 大卡、蛋白质 100 克，用快走代替跑步护膝，每周 5 次每次 30 分钟。减重方案建议咨询医生。
+    expect:
+      advice: { expectRegulated: true }

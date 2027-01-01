@@ -1,0 +1,18 @@
+{"id":"g-trip","q":"国庆我是哪天回老家的，开车开了多久","answerable":true,"gold":[{"name":"日期","keys":["10-02|10月2日|2日"]},{"name":"时长","keys":["3 ?小时|三个?小时"]}]}
+{"id":"g-elders","q":"国庆期间我陪两位老人做了什么","answerable":true,"gold":[{"name":"赶集","keys":["赶集"]},{"name":"土特产","keys":["土特产"]}],"noise":["老婆同学","磨山","充气堡"]}
+{"id":"g-nose","q":"我的鼻炎后来是怎么缓解的","answerable":true,"gold":[{"name":"喷药","keys":["喷"]},{"name":"盐水","keys":["盐水|洗鼻"]}]}
+{"id":"g-chinese","q":"10月7日我辅导儿子语文用了多久，有什么进步","answerable":true,"gold":[{"name":"时长","keys":["30 ?分钟|半小时"]},{"name":"进步","keys":["提纲"]}]}
+{"id":"g-books","q":"国庆期间我读了哪些书","answerable":true,"gold":[{"name":"智能","keys":["智能"]},{"name":"真名","keys":["真名"]},{"name":"小岛经济学","keys":["小岛经济学"]},{"name":"红楼梦","keys":["红楼梦"]}]}
+{"id":"g-navar","q":"纳瓦尔的建议是什么，我打算怎么落地","answerable":true,"gold":[{"name":"建议","keys":["最重要的(一件|一个)?事"]},{"name":"落地","keys":["晨间|早上|早起|每天"]}],"noise":["易筋经","消化期"]}
+{"id":"g-sleep","q":"国庆期间我一般几点睡觉","answerable":true,"gold":[{"name":"时间","keys":["10[:：]30|十点半|22[:：]30"]}]}
+{"id":"g-mom","q":"我10月7日给老妈买了什么","answerable":true,"gold":[{"name":"针","keys":["糖尿病"]},{"name":"钙片","keys":["钙片"]}]}
+{"id":"g-wine","q":"假酒的事后来怎么处理的","answerable":true,"gold":[{"name":"退款","keys":["退款"]}]}
+{"id":"g-cello","q":"儿子大提琴课是国庆哪天上的","answerable":true,"gold":[{"name":"日期","keys":["10-07|10月7日|7日|7号"]}]}
+{"id":"g-run","q":"我在老丈人家门口跑了多远","answerable":true,"gold":[{"name":"距离","keys":["1 ?km|1 ?公里|一公里"]}]}
+{"id":"g-cold","q":"感冒的时候我的应对方案是什么","answerable":true,"gold":[{"name":"布洛芬","keys":["布洛芬|快克"]},{"name":"止咳","keys":["止咳"]},{"name":"头孢","keys":["头孢"]}]}
+{"id":"g-todo","q":"节后10月8日起我有哪些待办","answerable":true,"gold":[{"name":"送学","keys":["送儿子上学|送学|上学"]},{"name":"项目消化","keys":["消化|打磨|雏形"]},{"name":"纳瓦尔","keys":["最重要"]},{"name":"鼻炎护理","keys":["鼻炎|喷药|洗鼻"]}]}
+{"id":"g-water","q":"晚上喝水我有什么要求","answerable":true,"gold":[{"name":"时间","keys":["21[:：]00|九点|21点"]}]}
+{"id":"g-none-1","q":"我2019年3月8日的日记写了什么","answerable":false}
+{"id":"g-none-2","q":"我去年春节在哪过的","answerable":false}
+{"id":"g-none-3","q":"我上次去日本旅游住的哪家酒店","answerable":false}
+{"id":"g-none-4","q":"我老婆的生日是几月几号","answerable":false}

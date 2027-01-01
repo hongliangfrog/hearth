@@ -1,0 +1,32 @@
+id: vaccine_booking
+title: 约疫苗
+kinds: [appointment, todo]
+keywords: [疫苗, 接种]
+needs:
+  - key: who
+    ask: 给谁约？
+    memoryHint: 疫苗
+    type: text
+steps:
+  - id: check_record
+    title: 查接种记录
+    kind: auto
+    hint: 查记忆里 {{who}} 的接种记录和下一针时间。
+    tools: [memory_search]
+  - id: book
+    title: 预约接种
+    kind: handoff
+    hint: 预约入口需要你本人登录。我把门诊和可约时间整理好，你约完告诉我。
+    tools: [device_open]
+  - id: prepare
+    title: 准备疫苗本
+    kind: auto
+    hint: 接种前一天提醒带疫苗本和证件。
+    tools: [reminder_create]
+    dueOffsetDays: 1
+  - id: wait_after
+    title: 接种后观察
+    kind: wait
+    waitDays: 1
+    hint: 接种后第二天问一下有没有不适。
+example: 疫苗已经约好了

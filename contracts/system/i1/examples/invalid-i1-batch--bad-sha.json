@@ -1,0 +1,15 @@
+{
+  "schema": "hearth.i1-batch/1",
+  "file": "hearth-20261026.jsonl",
+  "count": 4,
+  "sha256": "ABC",
+  "since": 0,
+  "until": 1761480000003,
+  "exported_at": "2026-10-26T18:30:00+00:00",
+  "excluded": {
+    "secret": 1,
+    "unmapped_author": 0,
+    "empty": 0,
+    "too_long": 0
+  }
+}

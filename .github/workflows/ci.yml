@@ -1,0 +1,53 @@
+# 持续集成（docs/ITERATIONS.md V10）：服务端类型检查、lint、测试；安卓编译与单元测试。
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  server:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check
+      # W5 任务评测台（docs/R05_PLAN.md W5.4）：离线回放，不联网、不碰真库；
+      # 成功率 / 参数合法率 / 虚假声称 / 越权 四项任一不达标 → 退出码 1。
+      # HEARTH_SECRET 只是本次 CI 的临时令牌密钥（评测用自己造的内存库），不是任何真实密钥。
+      - name: eval workbench (replay)
+        run: pnpm --filter @hearth/hearthd exec tsx src/main.ts eval workbench --replay evals/workbench/recordings/all.jsonl
+        env:
+          HEARTH_SECRET: ci-ephemeral-not-a-real-secret-0123456789
+
+  android:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/android
+    env:
+      HEARTH_VERSION_CODE: ${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - run: ./gradlew --no-daemon :app:assembleDebug testDebugUnitTest
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hearth-debug-apk
+          path: apps/android/app/build/outputs/apk/debug/*.apk

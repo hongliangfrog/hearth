@@ -1,0 +1,10 @@
+# 每小时触发一次日志轮转；Persistent=true 让错过的时段（如睡眠后）补跑。
+[Unit]
+Description=每小时轮转 Hearth 日志
+
+[Timer]
+OnCalendar=hourly
+Persistent=true
+
+[Install]
+WantedBy=timers.target

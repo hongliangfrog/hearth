@@ -1,0 +1,14 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://hearth.local/contracts/i4-snapshot-input.schema.json",
+  "title": "snapshot 输入",
+  "type": "object",
+  "properties": {
+    "camera": {
+      "type": "string",
+      "maxLength": 40
+    }
+  },
+  "required": [],
+  "additionalProperties": false
+}

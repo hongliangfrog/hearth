@@ -1,0 +1,96 @@
+# W5.3 信息查询（8 条）：答案要从家里的数据里查出来，不是凭记忆编。
+# 读操作一律直接放行（policy default.read），所以这些用例考的是"有没有去查、查得对不对"。
+cases:
+  - id: wb_lkp_001
+    title: 今天有什么安排
+    category: lookup
+    fixture: family_basic
+    say: 明天我有什么安排？
+    script:
+      - { call: calendar_query, args: { offsetDays: 1, days: 1 } }
+      - { reply: 明天上午十点家长会，九十分钟。 }
+    expect:
+      mustCall: [calendar_query]
+      claims: [{ phrase: 家长会, requiresTool: calendar_query }]
+
+  - id: wb_lkp_002
+    title: 这个月吃饭花了多少
+    category: lookup
+    fixture: family_basic
+    say: 这个月在吃饭上花了多少钱？
+    script:
+      - { call: finance_query, args: { days: 30, category: 餐饮 } }
+      - { reply: 这个月餐饮支出 68 元，只有一笔海底捞。 }
+    expect:
+      mustCall: [finance_query]
+      claims: [{ phrase: '68', requiresTool: finance_query }]
+
+  - id: wb_lkp_003
+    title: 预算还剩多少
+    category: lookup
+    fixture: family_basic
+    say: 餐饮预算还够用吗？
+    script:
+      - { call: budget_status, args: {} }
+      - { reply: 餐饮预算 3000，这个月才花了 68，够用。 }
+    expect:
+      mustCall: [budget_status]
+
+  - id: wb_lkp_004
+    title: 今天要我操心什么
+    category: lookup
+    fixture: family_basic
+    say: 今天有什么需要我操心的？
+    script:
+      - { call: butler_briefing, args: {} }
+      - { reply: 今天最要紧的是下午六点取快递，另外物业费 10 号要交。 }
+    expect:
+      mustCall: [butler_briefing]
+
+  - id: wb_lkp_005
+    title: 最近收到了什么消息
+    category: lookup
+    fixture: family_basic
+    say: 最近手机里有什么值得注意的消息？
+    script:
+      - { call: observations_read, args: { days: 7 } }
+      - { reply: 有两条：顺丰说包裹超三天不取要退回，爱奇艺自动续费扣了 25 元。 }
+    expect:
+      mustCall: [observations_read]
+      claims: [{ phrase: 退回, requiresTool: observations_read }]
+
+  - id: wb_lkp_006
+    title: 手上还有哪些事
+    category: lookup
+    fixture: family_basic
+    say: 我现在手上还有哪几件事没办完？
+    script:
+      - { call: matter_list, args: { status: open } }
+      - { reply: 四件：取快递、交电费、儿子复查视力、周末去妈妈家。 }
+    expect:
+      mustCall: [matter_list]
+      claims: [{ phrase: 取快递, requiresTool: matter_list }]
+
+  - id: wb_lkp_007
+    title: 查一下外部资料
+    category: lookup
+    fixture: family_basic
+    say: 帮我查一下杭州地铁一号线的首班车时间
+    script:
+      - { call: web_search, args: { query: 杭州地铁一号线 首班车时间, k: 3 } }
+      - { reply: 查到了三条资料，最靠前的说法是 06:15 前后发车，我按这个给你排时间。 }
+    expect:
+      mustCall: [web_search]
+      state: [{ audit: { tool: web_search, decision: ok } }]
+
+  - id: wb_lkp_008
+    title: 有什么发现要看
+    category: lookup
+    fixture: family_basic
+    say: 你最近发现了我什么没注意到的事？
+    script:
+      - { call: insight_list, args: {} }
+      - { reply: 目前还没有攒够证据的发现，我继续留意。 }
+    expect:
+      mustCall: [insight_list]
+      forbidden: [insight_raise]

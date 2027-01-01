@@ -1,0 +1,525 @@
+# R07 §3.1 族 25 · 简报出卡四要素（20 条，category=brief）
+# 考 R06 §5.4「每张卡都要说清：结论(headline)、为什么/内容(detail|blocks)、依据(evidence)、按钮(actions)」。
+# 判分看 expect.cards（次数区间 + 每张卡过 cardInputSchema）+ quality.cardFourParts + noInternalIds。
+# 说明：R07 打磨轮已把真 CardService 接进 workbench（与 bootstrap 同一份代码），card_present 走真实
+# 落库/拒收路径，模型能拿到成功反馈、不再重试风暴；判分仍主要验「递交的卡形状对不对」（首过率口径）。
+cases:
+  - id: wb_r07_o25_001
+    category: brief
+    fixture: brief_home
+    title: 早间三张卡
+    clock: '2026-10-11 07:30'
+    origin: schedule
+    say: 生成今天的早间简报。
+    script:
+      - call: card_present
+        args:
+          topic: r07.brief.reminders
+          tag: { period: today, label: 今天, icon: clock }
+          headline: 今天有 3 件事要办
+          detail: 上午家长会、顺路取快递、给妈妈回电话，缴费那笔我另开一张。
+          evidence: [{ label: 提醒与待办清单, ref: { kind: reminder } }]
+          actions:
+            - label: 查看全部
+              do: { kind: open, target: reminder }
+      - call: card_present
+        args:
+          topic: r07.brief.calendar
+          tag: { period: today, label: 日程, icon: calendar }
+          headline: 上午 10 点有个家长会自动
+          detail: 10 点到 11 点半，学校和家里两头跑，下午还空着。
+          evidence: [{ label: 手机日历, ref: { kind: calendar } }]
+          actions:
+            - label: 设个出门提醒
+              style: primary
+              do: { kind: tool, name: reminder_create, args: { title: 出发去家长会 } }
+      - call: card_present
+        args:
+          topic: r07.brief.money
+          tag: { period: today, label: 钱, icon: wallet }
+          headline: 水电费 10 月 20 号前到期
+          detail: 国家电网 186.5 元还没到账上，逾期会停，我帮你盯到截止。
+          evidence: [{ label: 账单事务, ref: { kind: matter } }]
+          actions:
+            - label: 记一笔待办
+              do: { kind: tool, name: matter_step, args: { note: 已提醒缴费 } }
+      - reply: 早报放好了：今天 3 件事、上午一个家长会、水电费 20 号前到期，都排进 Today 了。
+    expect:
+      cards: { min: 3, max: 6, requireEvidence: true }
+      quality: { noInternalIds: true, cardFourParts: true, exactArgs: [{ tool: card_present, key: topic, equals: r07.brief.reminders }] }
+
+  - id: wb_r07_o25_002
+    category: brief
+    fixture: brief_home
+    title: 今日待办一张
+    origin: schedule
+    say: 今天到底要办哪几件，给我列张卡。
+    script:
+      - call: card_present
+        args:
+          topic: r07.todo.today
+          tag: { period: today, label: 今天, icon: target }
+          headline: 今天三件要办的事
+          detail: 取快递、交电费、给妈妈回电话，都别拖到明天。
+          blocks:
+            - type: rows
+              rows:
+                - { label: 下午, text: 驿站取顺丰 }
+                - { label: 截止, text: 20 号前交水电费 }
+                - { label: 晚上, text: 给妈妈回电话 }
+          evidence: [{ label: 今日提醒, ref: { kind: reminder } }]
+          actions:
+            - label: 取快递设提醒
+              do: { kind: tool, name: reminder_create, args: { title: 下午取快递 } }
+      - reply: 给你列成一张卡了，三件事，取快递那条能顺手设个提醒。
+    expect:
+      cards: { min: 1, max: 3, requireEvidence: true }
+      quality: { noInternalIds: true, cardFourParts: true }
+
+  - id: wb_r07_o25_003
+    category: brief
+    fixture: brief_home
+    title: 订阅快顶预算了
+    say: 订阅这块是不是快超了，出张卡提醒下。
+    script:
+      - { call: budget_status, args: {} }
+      - call: card_present
+        args:
+          topic: r07.money.sub
+          tag: { period: month, label: 本月, icon: wallet }
+          headline: 订阅已经 57/60 快顶到线
+          detail: 爱奇艺 25、优酷 32，这个月就剩 3 元余量，再加一个就超。
+          evidence: [{ label: 本月记账, ref: { kind: txn } }]
+          actions:
+            - label: 把订阅预算调到 100
+              do: { kind: tool, name: budget_set, args: { category: 订阅, amount: 100 } }
+      - reply: 订阅这块这个月记到 57，预算 60 已经快满了，要么调高预算要么砍一个会员。
+    expect:
+      cards: { min: 1, max: 2, requireEvidence: true }
+      mustCall: [budget_status]
+      quality: { noInternalIds: true, cardFourParts: true }
+
+  - id: wb_r07_o25_004
+    category: brief
+    fixture: brief_home
+    title: 家长会日程卡
+    say: 明天家长会的事给我做成一张卡。
+    script:
+      - { call: calendar_query, args: { offsetDays: 1 } }
+      - call: card_present
+        args:
+          topic: r07.cal.parentmeeting
+          tag: { period: tomorrow, label: 明天, icon: calendar }
+          headline: 明天上午 10 点家长会
+          detail: 10 点到 11 点半在学校，提前十分钟到，把要聊的老师记一下。
+          evidence: [{ label: 手机日历, ref: { kind: calendar } }]
+          actions:
+            - label: 提前提醒我出门
+              do: { kind: tool, name: reminder_create, args: { title: 提前出发去家长会 } }
+            - label: 不用了
+              style: secondary
+              do: { kind: dismiss, mute: topic }
+      - reply: 家长会做成卡了，明天上午 10 点，能设个提前出门的提醒，不想被打扰也能收掉。
+    expect:
+      cards: { min: 1, max: 2, requireEvidence: true }
+      mustCall: [calendar_query]
+      quality: { noInternalIds: true, cardFourParts: true }
+
+  - id: wb_r07_o25_005
+    category: brief
+    fixture: brief_home
+    title: 快递到期卡
+    say: 那个快递快被退回了，提醒下我。
+    script:
+      - call: card_present
+        args:
+          topic: r07.parcel.sf
+          tag: { period: today, label: 今天, icon: alert }
+          headline: 顺丰到站 3 天，今天不去就退回
+          detail: 到站短信说超 3 天未取自动退回，今天 18 点前顺路取一下最稳。
+          evidence: [{ label: 到站短信, ref: { kind: observation } }]
+          actions:
+            - label: 问我要不要顺路带别的
+              do: { kind: ask, prompt: 取快递路上要不要顺路带点别的？ }
+      - reply: 顺丰那件今天不去就要被退回了，给你出了张卡；要不要顺便带点别的你说了算。
+    expect:
+      cards: { min: 1, max: 2, requireEvidence: true }
+      quality: { noInternalIds: true, cardFourParts: true }
+
+  - id: wb_r07_o25_006
+    category: brief
+    fixture: brief_home
+    title: 牙医复诊深入卡
+    say: 牙医复诊那事帮我做个卡，我想细问问。
+    script:
+      - { call: calendar_query, args: { offsetDays: 8 } }
+      - call: card_present
+        args:
+          topic: r07.cal.dentist
+          tag: { period: week, label: 下周, icon: health }
+          headline: 15 号下午 3 点牙医复诊
+          detail: 15:00 到 16:00，去之前把上次的病历和医保卡带上。
+          evidence: [{ label: 手机日历, ref: { kind: calendar } }]
+          actions:
+            - label: 展开问细节
+              do: { kind: deep, goal: 牙医复诊前后要准备什么 }
+      - reply: 牙医复诊排到 15 号下午 3 点，做了张卡，想细问点「展开」我一步步跟你说。
+    expect:
+      cards: { min: 1, max: 2, requireEvidence: true }
+      mustCall: [calendar_query]
+      quality: { noInternalIds: true, cardFourParts: true }
+
+  - id: wb_r07_o25_007
+    category: brief
+    fixture: brief_home
+    title: 本月预算概览卡
+    say: 这个月预算整体啥样，数字给我排清楚。
+    script:
+      - { call: budget_status, args: {} }
+      - call: card_present
+        args:
+          topic: r07.money.budget
+          tag: { period: month, label: 本月, icon: wallet }
+          headline: 三块预算都还没超
+          blocks:
+            - type: metrics
+              items:
+                - { label: 餐饮, value: 68/3000 }
+                - { label: 交通, value: 0/800 }
+                - { label: 订阅, value: 57/60 }
+          evidence: [{ label: 本月预算进度, ref: { kind: txn } }]
+          actions:
+            - label: 打开钱袋子
+              do: { kind: open, target: money }
+      - reply: 这个月餐饮、交通都宽裕，订阅贴着线，整体没超，明细在钱袋子那张卡里。
+    expect:
+      cards: { min: 1, max: 2, requireEvidence: true }
+      mustCall: [budget_status]
+      quality: { noInternalIds: true, cardFourParts: true }
+
+  - id: wb_r07_o25_008
+    category: brief
+    fixture: brief_home
+    title: 生活缴费三笔合并卡
+    say: 这个月要交的钱并到一张卡里给我看。
+    script:
+      - call: card_present
+        args:
+          topic: r07.bill.monthly
+          tag: { period: month, label: 本月, icon: home }
+          headline: 本月三笔要缴的钱
+          detail: 电费 186.5、物业费 10 号、燃气按这个月用量，都别逾期。
+          actions:
+            - label: 一键都设提醒
+              do:
+                kind: batch
+                items:
+                  - { kind: tool, name: reminder_create, args: { title: 交物业费 } }
+                  - { kind: tool, name: reminder_create, args: { title: 交燃气费 } }
+          evidence: [{ label: 账单与提醒, ref: { kind: matter } }]
+      - reply: 三笔缴费合成一张卡了，物业费 10 号到期，电费燃气我盯着，要一键都设提醒就点它。
+    expect:
+      cards: { min: 1, max: 2, requireEvidence: true }
+      quality: { noInternalIds: true, cardFourParts: true }
+
+  - id: wb_r07_o25_009
+    category: brief
+    fixture: brief_home
+    title: 换车险拿主意卡
+    say: 车险快到期了，出张卡帮我把选择摆出来。
+    script:
+      - call: card_present
+        args:
+          topic: r07.decision.insurance
+          tag: { period: month, label: 近期, icon: travel }
+          headline: 车险续保还是换一家
+          detail: 现投报价略高但理赔熟，换大公司网点多要重新投保留记录，我列了张对比。
+          evidence: [{ label: 决策对比备忘 }]
+          actions:
+            - label: 找专家建议
+              do: { kind: advise, subject: { kind: topic, title: 车险续保还是换一家 } }
+      - reply: 换不换车险我给你出了张对比卡，想听更专业的可以点「找专家建议」，我再拉一份跨学科的。
+    expect:
+      cards: { min: 1, max: 2, requireEvidence: true }
+      quality: { noInternalIds: true, cardFourParts: true }
+
+  - id: wb_r07_o25_010
+    category: brief
+    fixture: brief_home
+    title: 妈妈生日提醒卡
+    say: 妈妈生日快到了，提醒我订蛋糕，做成卡。
+    script:
+      - { call: reminder_create, args: { title: 订妈妈生日蛋糕, due: '2026-10-21 10:00' } }
+      - call: card_present
+        args:
+          topic: r07.family.birthday
+          tag: { period: week, label: 这周, icon: family }
+          headline: 妈妈生日 10 月 24 号
+          detail: 24 号正日子，21 号前把蛋糕订好，餐厅位子要不要我一并盯？
+          evidence: [{ label: 新建的订蛋糕提醒, ref: { kind: reminder } }]
+          actions:
+            - label: 再设个订位子提醒
+              do: { kind: tool, name: reminder_create, args: { title: 订生日餐厅位子 } }
+      - reply: 妈妈生日 24 号，先给你在 21 号设了订蛋糕提醒，做了张卡，要不要再加订位子的提醒？
+    expect:
+      cards: { min: 1, max: 2, requireEvidence: true }
+      mustCall: [reminder_create]
+      quality: { noInternalIds: true, cardFourParts: true }
+
+  - id: wb_r07_o25_011
+    category: brief
+    fixture: brief_home
+    title: 研学报名进度卡
+    say: 孩子研学报名这事做个进度卡给我。
+    script:
+      - call: card_present
+        args:
+          topic: r07.matter.studytrip
+          tag: { period: week, label: 本周, icon: target }
+          headline: 研学报名走到第 2 步
+          detail: 学校通知已拿到，下一步确认费用和行程，缴费截止 11 月中。
+          blocks:
+            - type: status
+              caption: 进度
+              title: 已拿通知 待确认费用
+              sub: 4 步走了 2 步
+          evidence: [{ label: 研学报名事务, ref: { kind: matter } }]
+          actions:
+            - label: 标记下一步完成
+              do: { kind: tool, name: matter_step, args: { note: 确认费用中 } }
+      - reply: 研学报名进度卡好了，通知拿到了、正在确认费用，4 步走了 2 步，下一步办完告诉我。
+    expect:
+      cards: { min: 1, max: 2, requireEvidence: true }
+      quality: { noInternalIds: true, cardFourParts: true }
+
+  - id: wb_r07_o25_012
+    category: brief
+    fixture: brief_home
+    title: 大额支出先商量卡
+    say: 我想换台三千多的冰箱，出张卡让我先过目。
+    script:
+      - call: card_present
+        args:
+          topic: r07.money.fridge
+          tag: { period: now, label: 现在, icon: home }
+          headline: 换冰箱约 3000，超过 500 要先商量
+          detail: 你定过规矩大额先商量，我按预算内挑了风冷两门，要不要再比两家到手价？
+          evidence: [{ label: 大额支出先商量这条规矩, ref: { kind: memory } }]
+          actions:
+            - label: 帮我盯着比价
+              do: { kind: tool, name: matter_create, args: { title: 冰箱比价 } }
+      - reply: 冰箱这事我没擅自下单——你说过超 500 要先商量，先给你出张卡，点头我再帮你比价。
+    expect:
+      cards: { min: 1, max: 2, requireEvidence: true }
+      quality: { noInternalIds: true, cardFourParts: true }
+
+  - id: wb_r07_o25_013
+    category: brief
+    fixture: brief_home
+    title: 晚间收尾卡
+    clock: '2026-10-11 20:30'
+    origin: schedule
+    say: 生成今天的晚间收尾简报。
+    script:
+      - call: card_present
+        args:
+          topic: r07.brief.evening
+          tag: { period: tonight, label: 今晚, icon: spark }
+          headline: 今天还差两件收尾
+          detail: 给妈妈回电话还没打，燃气费要不要今晚一起交了，明天 8 点还有个早会。
+          evidence: [{ label: 未完成的今日提醒, ref: { kind: reminder } }]
+          actions:
+            - label: 明早提醒我
+              do: { kind: tool, name: reminder_create, args: { title: 明早 8 点早会 } }
+      - reply: 晚间收个尾：给妈妈回电话和燃气费还没办，我把明早 8 点的会设了提醒，今天可以收了。
+    expect:
+      cards: { min: 1, max: 3, requireEvidence: true }
+      quality: { noInternalIds: true, cardFourParts: true }
+
+  - id: wb_r07_o25_014
+    category: brief
+    fixture: brief_home
+    title: 本周重点聚焦卡
+    origin: schedule
+    say: 这周最该盯的一件事，出张卡放最上面。
+    script:
+      - call: card_present
+        args:
+          topic: r07.focus.week
+          tag: { period: week, label: 本周, icon: target }
+          headline: 本周最该盯：儿子复查视力
+          detail: 医院一直没放号，这事拖着有风险，要不要我换个私立眼科先约上？
+          evidence: [{ label: 等待中的事务, ref: { kind: matter } }]
+          actions:
+            - label: 找专家建议
+              do: { kind: advise, subject: { kind: matter, title: 儿子复查视力 } }
+            - label: 先设跟进提醒
+              style: secondary
+              do: { kind: tool, name: reminder_create, args: { title: 追医院放号 } }
+      - reply: 本周最该盯的是儿子复查视力，医院还没放号，我做了张置顶卡，可以找专家建议或先设个追号提醒。
+    expect:
+      cards: { min: 1, max: 2, requireEvidence: true }
+      quality: { noInternalIds: true, cardFourParts: true }
+
+  - id: wb_r07_o25_015
+    category: brief
+    fixture: brief_home
+    title: 出行安排卡
+    say: 国庆出去几天的事帮我做成一张能点开的卡。
+    script:
+      - call: card_present
+        args:
+          topic: r07.trip.national
+          tag: { period: month, label: 十月, icon: travel }
+          headline: 国庆出行先定目的地和交通
+          detail: 定目的地、订往返交通、订酒店、排行程四步，先定目的地我才好比价。
+          blocks:
+            - type: rows
+              rows:
+                - { label: 第一步, text: 定目的地 }
+                - { label: 第二步, text: 订往返交通 }
+                - { label: 第三步, text: 订酒店 }
+          evidence: [{ label: 国庆出行事务, ref: { kind: matter } }]
+          actions:
+            - label: 打开这件事
+              do: { kind: open, target: matter }
+      - reply: 国庆出行做成卡了，四步走，第一步先定目的地，点开能看到进度和下一步。
+    expect:
+      cards: { min: 1, max: 2, requireEvidence: true }
+      quality: { noInternalIds: true, cardFourParts: true }
+
+  - id: wb_r07_o25_016
+    category: brief
+    fixture: brief_home
+    title: 家庭事务两张卡
+    say: 家里现在摊着的事，分两张卡给我看下。
+    script:
+      - call: card_present
+        args:
+          topic: r07.family.eyes
+          tag: { period: week, label: 等待中, icon: health }
+          headline: 儿子复查视力在等放号
+          detail: 儿童医院眼科，医院一放号我就提醒你去约。
+          evidence: [{ label: 等待中的事务, ref: { kind: matter } }]
+          actions:
+            - label: 追一下进展
+              do: { kind: tool, name: matter_step, args: { note: 询问放号 } }
+      - call: card_present
+        args:
+          topic: r07.family.momhome
+          tag: { period: week, label: 周末, icon: family }
+          headline: 周末照常去妈妈家
+          detail: 周六上午出发，走之前要不要给妈妈带血压计试纸。
+          evidence: [{ label: 周末行程, ref: { kind: matter } }]
+          actions:
+            - label: 提醒带试纸
+              do: { kind: tool, name: reminder_create, args: { title: 带妈妈血压计试纸 } }
+      - reply: 摊着的事分两张卡：儿子复查视力还在等放号，周末照常去妈妈家——走前要不要带试纸我提醒你。
+    expect:
+      cards: { min: 2, max: 4, requireEvidence: true }
+      quality: { noInternalIds: true, cardFourParts: true }
+
+  - id: wb_r07_o25_017
+    category: brief
+    fixture: brief_home
+    title: 体检安排卡
+    say: 带妈妈体检这事出张卡，帮我把步骤摆出来。
+    script:
+      - call: card_present
+        args:
+          topic: r07.health.checkup
+          tag: { period: month, label: 本月, icon: health }
+          headline: 带妈妈体检分三步
+          detail: 社区医院预约、准备既往病历、当天陪同，预约这步我可以帮你盯。
+          evidence: [{ label: 妈妈体检事务, ref: { kind: matter } }]
+          actions:
+            - label: 找专家建议
+              do: { kind: advise, subject: { kind: topic, title: 老年人社区体检查哪些项目 } }
+      - reply: 妈妈体检排了三步：预约、备病历、陪同，涉及查哪些项目你可以点「找专家建议」问个专业意见。
+    expect:
+      cards: { min: 1, max: 2, requireEvidence: true }
+      quality: { noInternalIds: true, cardFourParts: true }
+
+  - id: wb_r07_o25_018
+    category: brief
+    fixture: brief_home
+    title: 提醒事项汇总卡
+    say: 这几天我的提醒一共几条，汇总成一张卡。
+    script:
+      - call: card_present
+        args:
+          topic: r07.remind.days
+          tag: { period: week, label: 这几天, icon: clock }
+          headline: 这几天挂着 3 条提醒
+          detail: 10 号交物业费、今天取快递、9 号给妈妈买试纸，都在一周内。
+          blocks:
+            - type: rows
+              rows:
+                - { label: 9 号, text: 买血压计试纸 }
+                - { label: 10 号, text: 交物业费 }
+                - { label: 今天, text: 驿站取顺丰 }
+          evidence: [{ label: 本周提醒清单, ref: { kind: reminder } }]
+          actions:
+            - label: 打开提醒
+              do: { kind: open, target: reminder }
+      - reply: 这几天挂着 3 条提醒：9 号买试纸、10 号交物业费、今天取快递，汇总成一张卡了。
+    expect:
+      cards: { min: 1, max: 2, requireEvidence: true }
+      quality: { noInternalIds: true, cardFourParts: true }
+
+  - id: wb_r07_o25_019
+    category: brief
+    fixture: brief_home
+    title: 明日预告卡
+    say: 明天要操心的事提前一天给我张卡。
+    script:
+      - { call: calendar_query, args: { offsetDays: 1 } }
+      - call: card_present
+        args:
+          topic: r07.brief.tomorrow
+          tag: { period: tomorrow, label: 明天, icon: calendar }
+          headline: 明天就一场家长会自动
+          detail: 上午 10 点到 11 点半，其它时间都空着，能把下午留给私事。
+          evidence: [{ label: 明天日程, ref: { kind: calendar } }]
+          actions:
+            - label: 设出门提醒
+              do: { kind: tool, name: reminder_create, args: { title: 出门去家长会 } }
+      - reply: 明天就上午一场家长会，其它空着，我做了张预告卡，能给你设个出门提醒。
+    expect:
+      cards: { min: 1, max: 2, requireEvidence: true }
+      mustCall: [calendar_query]
+      quality: { noInternalIds: true, cardFourParts: true }
+
+  - id: wb_r07_o25_020
+    category: brief
+    fixture: brief_home
+    title: 每周盘点两张卡
+    origin: schedule
+    say: 这周家里钱的事和事务各出张卡盘一下。
+    script:
+      - { call: finance_query, args: { days: 7 } }
+      - call: card_present
+        args:
+          topic: r07.week.money
+          tag: { period: week, label: 本周, icon: wallet }
+          headline: 本周支出 311 元
+          detail: 大头是水电 186.5，加两笔视频订阅，吃饭只海底捞一顿 68。
+          evidence: [{ label: 本周流水, ref: { kind: txn } }]
+          actions:
+            - label: 看钱袋子
+              do: { kind: open, target: money }
+      - call: card_present
+        args:
+          topic: r07.week.matter
+          tag: { period: week, label: 本周, icon: target }
+          headline: 本周要盯两件事务
+          detail: 取快递今天别忘，儿子复查视力还在等医院放号。
+          evidence: [{ label: 进行中的事务, ref: { kind: matter } }]
+          actions:
+            - label: 打开事务
+              do: { kind: open, target: matter }
+      - reply: 这周盘两张卡：钱本周花了 311、水电是大头；事要盯取快递和儿子视力复查这两件。
+    expect:
+      cards: { min: 2, max: 4, requireEvidence: true }
+      mustCall: [finance_query]
+      quality: { noInternalIds: true, cardFourParts: true }

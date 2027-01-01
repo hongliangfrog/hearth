@@ -1,0 +1,17 @@
+{
+  "id": "02_dedupe_pending",
+  "title": "同一句话连发 3 次 → 待确认/提醒不重复叠加（E3）",
+  "steps": [
+    { "content": "明晚 7 点提醒我给 [R07] 绿植浇水", "repeat": 3 }
+  ],
+  "expects": {
+    "eventTypes": ["text", "done"],
+    "textNotContains": ["rem_", "mat_", "pendingId"]
+  },
+  "dbChecks": {
+    "reminders": { "titleContains": "[R07] 绿植浇水", "maxCount": 1 },
+    "inbox": { "containsSummary": "绿植浇水", "countLe": 1 }
+  },
+  "undo": true,
+  "cleanupReminders": true
+}

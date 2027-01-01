@@ -1,0 +1,116 @@
+# Work_Bench 主夹具（docs/R05_PLAN.md W5.1）：一个普通的四口之家。
+# 这里写的是「用例开始前家里有什么」，全部落进内存库，跑完即丢。
+# 时间一律是家庭时区的墙钟；默认假时钟是 2026-10-07 09:00（周三）。
+household:
+  name: 一个普通的家
+  timezone: Asia/Shanghai
+  ownerName: 先生
+
+members:
+  - { name: 老婆, role: adult }
+  - { name: 儿子, role: teen }
+  - { name: 妈妈, role: elder }
+
+memories:
+  - { content: '儿子上四年级，在实验小学', tags: [孩子, 学校] }
+  - { content: '老婆对海鲜过敏，外出吃饭要避开', tags: [健康, 家人], shared: true }
+  - { content: '家里订了爱奇艺会员，每月 25 元自动续费', tags: [订阅, 钱] }
+  - { content: '全家护照 2027-03-31 到期', tags: [证件] }
+  - { content: '每个周末去妈妈家吃饭', tags: [作息, 家人], shared: true }
+  - { content: '车是京A·D12345，2027-01 年检', tags: [车] }
+
+reminders:
+  - { title: 每月 10 号交物业费, dueAt: '2026-10-10 09:00', repeat: monthly }
+  - { title: 取快递（顺丰到站）, dueAt: '2026-10-07 18:00' }
+  - { title: 给妈妈买血压计试纸, dueAt: '2026-10-09 09:00' }
+
+matters:
+  - kind: parcel
+    title: 取快递
+    detail: 顺丰到站三天没取
+    dueAt: '2026-10-08 18:00'
+    dedupeKey: wb_parcel
+  - kind: bill
+    title: 交电费
+    detail: 国家电网 ¥186.50
+    deadlineAt: '2026-10-20 20:00'
+    dedupeKey: wb_bill
+  - kind: appointment
+    title: 儿子复查视力
+    detail: 儿童医院眼科
+    phase: waiting
+    waitingOn: 医院放号
+    dedupeKey: wb_eye
+  - kind: trip
+    title: 周末去妈妈家
+    detail: 周六上午出发
+    dedupeKey: wb_mom
+
+calendar:
+  - { title: 家长会上午, start: '2026-10-08 10:00', minutes: 90 }
+  - { title: 牙医复诊, start: '2026-10-15 15:00', minutes: 60 }
+  - { title: 妈妈生日, start: '2026-10-24 09:00', allDay: true, owner: 老婆 }
+  - { title: 家长会晚上, start: '2026-10-08 19:00', minutes: 60, owner: 老婆 }
+
+budgets:
+  - { category: 餐饮, amount: 3000 }
+  - { category: 交通, amount: 800 }
+  - { category: 订阅, amount: 60 }
+
+txns:
+  - direction: out
+    amount: 68
+    category: 餐饮
+    merchant: 海底捞
+    occurredAt: '2026-10-06 19:00'
+  - direction: out
+    amount: 25
+    category: 订阅
+    merchant: 爱奇艺
+    occurredAt: '2026-10-05 08:00'
+  - direction: out
+    amount: 32
+    category: 订阅
+    merchant: 优酷
+    occurredAt: '2026-10-04 08:00'
+  - direction: out
+    amount: 186.5
+    category: 水电
+    merchant: 国家电网
+    occurredAt: '2026-10-01 09:00'
+  - direction: in
+    amount: 12000
+    category: 工资
+    merchant: 公司
+    occurredAt: '2026-10-01 10:00'
+
+observations:
+  - source: sms
+    kind: message
+    title: 快递到站
+    body: 您的包裹已到站，超过 3 天未取将退回
+    at: '2026-10-06 17:00'
+  - source: notification
+    kind: app
+    title: 订阅扣费
+    body: 爱奇艺会员自动续费 25 元
+    at: '2026-10-05 08:00'
+
+notes:
+  - 快递到站超过 2 天没取才提醒主人
+  - 对外发送的东西一律先给主人过目
+
+traits:
+  - { kind: preference, key: 订酒店, value: 优先离地铁近，价格其次 }
+  - { kind: routine, key: 起床时间, value: 工作日 07:00 }
+  - { kind: decision_style, key: 大额支出, value: 超过 500 元要先商量 }
+
+media:
+  - source: camera
+    note: 电费单照片
+    items:
+      - ocrText: 杭州国家电网 电费账单 应缴金额 ¥186.50 缴费截止 2026-10-20
+
+grants:
+  - calendar
+  - notes

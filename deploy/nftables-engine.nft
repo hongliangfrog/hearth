@@ -1,0 +1,25 @@
+#!/usr/sbin/nft -f
+# 宿主机部署时的引擎出网限制（出网哨兵）。
+# 以独立系统用户运行引擎（例如 hermes），只允许它访问本机的 Hearth 端口，其余出站全部拒绝并记录。
+#
+# 使用：
+#   sudo useradd --system --shell /usr/sbin/nologin hermes
+#   以 hermes 用户运行 Hermes
+#   sudo nft -f deploy/nftables-engine.nft
+# 验证（应当失败）：sudo -u hermes curl -m 5 https://example.com
+
+table inet hearth_engine_egress {
+	chain output {
+		type filter hook output priority 0; policy accept;
+
+		meta skuid != "hermes" accept
+
+		# 本机回环：只允许 Hearth（8700）与引擎自身的 API 端口相关流量
+		oif "lo" tcp dport 8700 accept
+		oif "lo" tcp sport 8642 accept
+		oif "lo" udp dport 53 accept
+
+		log prefix "hearth-engine-egress-deny " level warn
+		reject
+	}
+}

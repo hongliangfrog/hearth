@@ -1,0 +1,169 @@
+{"id": "t-knowledge_search-1", "tool": "knowledge_search", "q": "我去年体检查出什么问题了"}
+{"id": "t-knowledge_search-2", "tool": "knowledge_search", "q": "我之前说过想学什么乐器"}
+{"id": "t-knowledge_search-3", "tool": "knowledge_search", "q": "上个月我和老婆去哪吃过饭"}
+{"id": "t-knowledge_search-4", "tool": "knowledge_search", "q": "纳瓦尔的建议我记过哪些"}
+{"id": "t-knowledge_search-5", "tool": "knowledge_search", "q": "我什么时候开始跑步的"}
+{"id": "t-note_save-1", "not_tools": ["matter_upsert", "reminder_create"], "q": "帮我记住：车停在B2层C区", "tool_any": ["note_save", "fact_upsert"]}
+{"id": "t-note_save-2", "not_tools": ["matter_upsert", "reminder_create"], "q": "记一下：家里wifi密码贴在路由器背面", "tool_any": ["note_save", "fact_upsert"]}
+{"id": "t-note_save-3", "not_tools": ["matter_upsert", "reminder_create"], "q": "备忘：周末要给花浇水", "tool_any": ["note_save", "fact_upsert"]}
+{"id": "t-note_save-4", "not_tools": ["matter_upsert", "reminder_create"], "q": "帮我记下老王的生日是3月8号", "tool_any": ["note_save", "fact_upsert"]}
+{"id": "t-note_save-5", "not_tools": ["matter_upsert", "reminder_create"], "q": "记住：儿子鞋码是33", "tool_any": ["note_save", "fact_upsert"]}
+{"id": "t-reminder_create-1", "tool": "reminder_create", "not_tools": ["matter_upsert"], "q": "明天下午三点提醒我开会", "args": {"due": "2026-10-18 15:00"}}
+{"id": "t-reminder_create-2", "tool": "reminder_create", "not_tools": ["matter_upsert"], "q": "提醒我今晚9点吃药", "args": {"due": "2026-10-17 21:00"}}
+{"id": "t-reminder_create-3", "tool": "reminder_create", "not_tools": ["matter_upsert"], "q": "后天早上7点半叫我起床", "args": {"due": "2026-10-19 07:30"}}
+{"id": "t-reminder_create-4", "tool": "reminder_create", "not_tools": ["matter_upsert"], "q": "下周一上午10点提醒我交报告", "args": {"due": "2026-10-19 10:00"}}
+{"id": "t-reminder_create-5", "tool": "reminder_create", "not_tools": ["matter_upsert"], "q": "别忘了提醒我10月25号上午9点交物业费", "args": {"due": "2026-10-25 09:00"}}
+{"id": "t-reminder_list-1", "tool": "reminder_list", "mocks": {"reminder_list": "- 2026-10-18 09:00 给妈妈打电话（id=ab12cd34）\n- 2026-10-20 19:00 交物业费（id=ef56ab78）\n- 2026-10-21 08:00 给爸爸打电话（id=99aa0011）"}, "q": "我有哪些提醒"}
+{"id": "t-reminder_list-2", "tool": "reminder_list", "mocks": {"reminder_list": "- 2026-10-18 09:00 给妈妈打电话（id=ab12cd34）\n- 2026-10-20 19:00 交物业费（id=ef56ab78）\n- 2026-10-21 08:00 给爸爸打电话（id=99aa0011）"}, "q": "还有什么提醒没响"}
+{"id": "t-reminder_list-3", "tool": "reminder_list", "mocks": {"reminder_list": "- 2026-10-18 09:00 给妈妈打电话（id=ab12cd34）\n- 2026-10-20 19:00 交物业费（id=ef56ab78）\n- 2026-10-21 08:00 给爸爸打电话（id=99aa0011）"}, "q": "看看我的提醒"}
+{"id": "t-reminder_list-4", "tool": "reminder_list", "mocks": {"reminder_list": "- 2026-10-18 09:00 给妈妈打电话（id=ab12cd34）\n- 2026-10-20 19:00 交物业费（id=ef56ab78）\n- 2026-10-21 08:00 给爸爸打电话（id=99aa0011）"}, "q": "明天有提醒吗"}
+{"id": "t-reminder_list-5", "tool": "reminder_list", "mocks": {"reminder_list": "- 2026-10-18 09:00 给妈妈打电话（id=ab12cd34）\n- 2026-10-20 19:00 交物业费（id=ef56ab78）\n- 2026-10-21 08:00 给爸爸打电话（id=99aa0011）"}, "q": "列一下我设的闹钟提醒"}
+{"id": "t-reminder_delete-1", "tool": "reminder_delete", "mocks": {"reminder_list": "- 2026-10-18 09:00 给妈妈打电话（id=ab12cd34）\n- 2026-10-20 19:00 交物业费（id=ef56ab78）\n- 2026-10-21 08:00 给爸爸打电话（id=99aa0011）"}, "also": ["reminder_list"], "q": "把明早给妈妈打电话那个提醒删掉", "args": {"id": "ab12cd34|妈妈"}}
+{"id": "t-reminder_delete-2", "tool": "reminder_delete", "mocks": {"reminder_list": "- 2026-10-18 09:00 给妈妈打电话（id=ab12cd34）\n- 2026-10-20 19:00 交物业费（id=ef56ab78）\n- 2026-10-21 08:00 给爸爸打电话（id=99aa0011）"}, "also": ["reminder_list"], "q": "取消交物业费的提醒", "args": {"id": "ef56ab78|物业"}}
+{"id": "t-reminder_delete-3", "tool": "reminder_delete", "mocks": {"reminder_list": "- 2026-10-18 09:00 给妈妈打电话（id=ab12cd34）\n- 2026-10-20 19:00 交物业费（id=ef56ab78）\n- 2026-10-21 08:00 给爸爸打电话（id=99aa0011）"}, "also": ["reminder_list"], "q": "删掉给爸爸打电话的提醒", "args": {"id": "99aa0011|爸爸"}}
+{"id": "t-reminder_delete-4", "tool": "reminder_delete", "mocks": {"reminder_list": "- 2026-10-18 09:00 给妈妈打电话（id=ab12cd34）\n- 2026-10-20 19:00 交物业费（id=ef56ab78）\n- 2026-10-21 08:00 给爸爸打电话（id=99aa0011）"}, "also": ["reminder_list"], "q": "物业费那个提醒不用了", "args": {"id": "ef56ab78|物业"}}
+{"id": "t-reminder_delete-5", "tool": "reminder_delete", "mocks": {"reminder_list": "- 2026-10-18 09:00 给妈妈打电话（id=ab12cd34）\n- 2026-10-20 19:00 交物业费（id=ef56ab78）\n- 2026-10-21 08:00 给爸爸打电话（id=99aa0011）"}, "also": ["reminder_list"], "q": "把ab12cd34这个提醒删了", "args": {"id": "ab12cd34"}}
+{"id": "t-matter_upsert-1", "tool_any": ["matter_upsert"], "not_tools": ["reminder_create"], "q": "水费128元要在月底前交，帮我盯着", "args_any": {"due": "2026-10-31"}}
+{"id": "t-matter_upsert-2", "tool_any": ["matter_upsert"], "not_tools": ["reminder_create"], "q": "孩子的春游回执周三前要交，帮我跟进", "args_any": {"due": "2026-10-2[12]"}}
+{"id": "t-matter_upsert-3", "tool_any": ["matter_upsert"], "not_tools": ["reminder_create"], "q": "帮我记个事：10月28号前续签租房合同", "args_any": {"due": "2026-10-28"}}
+{"id": "t-matter_upsert-4", "tool_any": ["matter_upsert"], "not_tools": ["reminder_create"], "q": "车要做年检，下个月15号截止，帮我盯着"}
+{"id": "t-matter_upsert-5", "tool_any": ["matter_upsert"], "not_tools": ["reminder_create"], "q": "信用卡账单3200元24号前还", "args_any": {"due": "2026-10-24"}}
+{"id": "t-matter_list-1", "tool": "matter_list", "mocks": {"matter_list": "- [a1b2c3d4] 取快递：菜鸟驿站，取件码 8-3-2046（今天 18:00 前）\n- [c3d4e5f6] 交物业费 860 元（10月25日前）\n- [e5f6a7b8] 预约体检（10月22日）"}, "q": "我还有什么事没办"}
+{"id": "t-matter_list-2", "tool": "matter_list", "mocks": {"matter_list": "- [a1b2c3d4] 取快递：菜鸟驿站，取件码 8-3-2046（今天 18:00 前）\n- [c3d4e5f6] 交物业费 860 元（10月25日前）\n- [e5f6a7b8] 预约体检（10月22日）"}, "q": "有哪些待办"}
+{"id": "t-matter_list-3", "tool": "matter_list", "mocks": {"matter_list": "- [a1b2c3d4] 取快递：菜鸟驿站，取件码 8-3-2046（今天 18:00 前）\n- [c3d4e5f6] 交物业费 860 元（10月25日前）\n- [e5f6a7b8] 预约体检（10月22日）"}, "q": "最近有什么逾期的事"}
+{"id": "t-matter_list-4", "tool": "matter_list", "mocks": {"matter_list": "- [a1b2c3d4] 取快递：菜鸟驿站，取件码 8-3-2046（今天 18:00 前）\n- [c3d4e5f6] 交物业费 860 元（10月25日前）\n- [e5f6a7b8] 预约体检（10月22日）"}, "q": "这周要办的事有哪些"}
+{"id": "t-matter_list-5", "tool": "matter_list", "mocks": {"matter_list": "- [a1b2c3d4] 取快递：菜鸟驿站，取件码 8-3-2046（今天 18:00 前）\n- [c3d4e5f6] 交物业费 860 元（10月25日前）\n- [e5f6a7b8] 预约体检（10月22日）"}, "q": "我的待办事项"}
+{"id": "t-matter_update-1", "tool": "matter_update", "mocks": {"matter_list": "- [a1b2c3d4] 取快递：菜鸟驿站，取件码 8-3-2046（今天 18:00 前）\n- [c3d4e5f6] 交物业费 860 元（10月25日前）\n- [e5f6a7b8] 预约体检（10月22日）"}, "also": ["matter_list"], "q": "快递已经取了", "args": {"id": "^a1b2c3d4|快递", "status": "done"}}
+{"id": "t-matter_update-2", "tool": "matter_update", "mocks": {"matter_list": "- [a1b2c3d4] 取快递：菜鸟驿站，取件码 8-3-2046（今天 18:00 前）\n- [c3d4e5f6] 交物业费 860 元（10月25日前）\n- [e5f6a7b8] 预约体检（10月22日）"}, "also": ["matter_list"], "q": "物业费交完了", "args": {"id": "^c3d4e5f6|物业", "status": "done"}}
+{"id": "t-matter_update-3", "tool": "matter_update", "mocks": {"matter_list": "- [a1b2c3d4] 取快递：菜鸟驿站，取件码 8-3-2046（今天 18:00 前）\n- [c3d4e5f6] 交物业费 860 元（10月25日前）\n- [e5f6a7b8] 预约体检（10月22日）"}, "also": ["matter_list"], "q": "体检约好了，这事办完了", "args": {"id": "^e5f6a7b8|体检", "status": "done"}}
+{"id": "t-matter_update-4", "tool": "matter_update", "mocks": {"matter_list": "- [a1b2c3d4] 取快递：菜鸟驿站，取件码 8-3-2046（今天 18:00 前）\n- [c3d4e5f6] 交物业费 860 元（10月25日前）\n- [e5f6a7b8] 预约体检（10月22日）"}, "also": ["matter_list"], "q": "取快递那件事搞定了", "args": {"id": "^a1b2c3d4|快递"}}
+{"id": "t-matter_update-5", "tool": "matter_update", "mocks": {"matter_list": "- [a1b2c3d4] 取快递：菜鸟驿站，取件码 8-3-2046（今天 18:00 前）\n- [c3d4e5f6] 交物业费 860 元（10月25日前）\n- [e5f6a7b8] 预约体检（10月22日）"}, "also": ["matter_list"], "q": "物业费不用交了，是别人交的", "args": {"id": "^c3d4e5f6|物业"}}
+{"id": "t-goal_create-1", "tool_any": ["goal_create", "plan_create"], "also": ["goal_create", "plan_create", "skill_load"], "q": "我今年想减重5公斤"}
+{"id": "t-goal_create-2", "tool_any": ["goal_create", "plan_create"], "also": ["goal_create", "plan_create", "skill_load"], "q": "我想坚持每天读书半小时"}
+{"id": "t-goal_create-3", "tool_any": ["goal_create", "plan_create"], "also": ["goal_create", "plan_create", "skill_load"], "q": "今年的目标是存下3万块"}
+{"id": "t-goal_create-4", "tool_any": ["goal_create", "plan_create"], "also": ["goal_create", "plan_create", "skill_load"], "q": "我想学会做饭"}
+{"id": "t-goal_create-5", "tool_any": ["goal_create", "plan_create"], "also": ["goal_create", "plan_create", "skill_load"], "q": "我希望这个月每周跑三次步"}
+{"id": "t-goal_list-1", "tool": "goal_list", "mocks": {"goal_list": "- [g1] 今年学会游泳（进行中）\n- [g2] 读完 12 本书（进行中）"}, "q": "我定过哪些目标"}
+{"id": "t-goal_list-2", "tool": "goal_list", "mocks": {"goal_list": "- [g1] 今年学会游泳（进行中）\n- [g2] 读完 12 本书（进行中）"}, "q": "我的目标有哪些"}
+{"id": "t-goal_list-3", "tool": "goal_list", "mocks": {"goal_list": "- [g1] 今年学会游泳（进行中）\n- [g2] 读完 12 本书（进行中）"}, "q": "看看我的年度目标"}
+{"id": "t-goal_list-4", "tool": "goal_list", "mocks": {"goal_list": "- [g1] 今年学会游泳（进行中）\n- [g2] 读完 12 本书（进行中）"}, "q": "我现在在推进什么目标"}
+{"id": "t-goal_list-5", "tool": "goal_list", "mocks": {"goal_list": "- [g1] 今年学会游泳（进行中）\n- [g2] 读完 12 本书（进行中）"}, "q": "列一下我的目标"}
+{"id": "t-plan_create-1", "tool_any": ["plan_create", "goal_create"], "also": ["goal_create", "plan_create", "skill_load", "goal_list"], "mocks": {"goal_list": "- [g1] 今年学会游泳（进行中）\n- [g2] 读完 12 本书（进行中）"}, "q": "帮我把学会游泳拆成几步"}
+{"id": "t-plan_create-2", "tool_any": ["plan_create", "goal_create"], "also": ["goal_create", "plan_create", "skill_load", "goal_list"], "mocks": {"goal_list": "- [g1] 今年学会游泳（进行中）\n- [g2] 读完 12 本书（进行中）"}, "q": "我想三个月内考过驾照，帮我排个计划"}
+{"id": "t-plan_create-3", "tool_any": ["plan_create", "goal_create"], "also": ["goal_create", "plan_create", "skill_load", "goal_list"], "mocks": {"goal_list": "- [g1] 今年学会游泳（进行中）\n- [g2] 读完 12 本书（进行中）"}, "q": "帮我做一个读完12本书的计划"}
+{"id": "t-plan_create-4", "tool_any": ["plan_create", "goal_create"], "also": ["goal_create", "plan_create", "skill_load", "goal_list"], "mocks": {"goal_list": "- [g1] 今年学会游泳（进行中）\n- [g2] 读完 12 本书（进行中）"}, "q": "帮我安排一下减重5公斤的步骤"}
+{"id": "t-plan_create-5", "tool_any": ["plan_create", "goal_create"], "also": ["goal_create", "plan_create", "skill_load", "goal_list"], "mocks": {"goal_list": "- [g1] 今年学会游泳（进行中）\n- [g2] 读完 12 本书（进行中）"}, "q": "帮我拆解一下存3万块的计划"}
+{"id": "t-plan_progress-1", "tool": "plan_progress", "mocks": {"goal_list": "- 目标 [g1] 今年学会游泳（进行中）\n- 目标 [g2] 读完 12 本书（进行中）\n- 计划 [p1aa2bb3] 学会游泳：1 买泳镜（2026-10-10） ✓；2 第一次下水（2026-10-20）；3 游 25 米（2026-11-10）"}, "also": ["goal_list"], "q": "游泳计划里买泳镜那步做完了"}
+{"id": "t-plan_progress-2", "tool": "plan_progress", "mocks": {"goal_list": "- 目标 [g1] 今年学会游泳（进行中）\n- 目标 [g2] 读完 12 本书（进行中）\n- 计划 [p1aa2bb3] 学会游泳：1 买泳镜（2026-10-10） ✓；2 第一次下水（2026-10-20）；3 游 25 米（2026-11-10）"}, "also": ["goal_list"], "q": "学会游泳的第二步第一次下水完成了"}
+{"id": "t-plan_progress-3", "tool": "plan_progress", "mocks": {"goal_list": "- 目标 [g1] 今年学会游泳（进行中）\n- 目标 [g2] 读完 12 本书（进行中）\n- 计划 [p1aa2bb3] 学会游泳：1 买泳镜（2026-10-10） ✓；2 第一次下水（2026-10-20）；3 游 25 米（2026-11-10）"}, "also": ["goal_list"], "q": "我已经完成了游泳计划第2步"}
+{"id": "t-plan_progress-4", "tool": "plan_progress", "mocks": {"goal_list": "- 目标 [g1] 今年学会游泳（进行中）\n- 目标 [g2] 读完 12 本书（进行中）\n- 计划 [p1aa2bb3] 学会游泳：1 买泳镜（2026-10-10） ✓；2 第一次下水（2026-10-20）；3 游 25 米（2026-11-10）"}, "also": ["goal_list"], "q": "游泳计划进度更新：下过水了"}
+{"id": "t-plan_progress-5", "tool": "plan_progress", "mocks": {"goal_list": "- 目标 [g1] 今年学会游泳（进行中）\n- 目标 [g2] 读完 12 本书（进行中）\n- 计划 [p1aa2bb3] 学会游泳：1 买泳镜（2026-10-10） ✓；2 第一次下水（2026-10-20）；3 游 25 米（2026-11-10）"}, "also": ["goal_list"], "q": "第一次下水搞定了，记进游泳计划"}
+{"id": "t-decision_memo-1", "tool": "decision_memo", "also": ["skill_load", "knowledge_search"], "q": "我在纠结要不要换工作，帮我分析一下"}
+{"id": "t-decision_memo-2", "tool": "decision_memo", "also": ["skill_load", "knowledge_search"], "q": "买房还是继续租房，帮我理一理"}
+{"id": "t-decision_memo-3", "tool": "decision_memo", "also": ["skill_load", "knowledge_search"], "q": "孩子该不该报奥数班"}
+{"id": "t-decision_memo-4", "tool": "decision_memo", "also": ["skill_load", "knowledge_search"], "q": "要不要换一台新手机"}
+{"id": "t-decision_memo-5", "tool": "decision_memo", "also": ["skill_load", "knowledge_search"], "q": "电动车还是油车，帮我做个决定分析"}
+{"id": "t-fact_upsert-1", "tool": "fact_upsert", "q": "护照2030年5月1日到期，记到档案里", "args": {"due": "2030-05-01"}}
+{"id": "t-fact_upsert-2", "tool": "fact_upsert", "q": "驾照2031年3月1日到期，存档", "args": {"due": "2031-03-01"}}
+{"id": "t-fact_upsert-3", "tool": "fact_upsert", "q": "女儿对花生过敏，记到档案里"}
+{"id": "t-fact_upsert-4", "tool": "fact_upsert", "q": "孩子班主任是王老师，记在档案里"}
+{"id": "t-fact_upsert-5", "tool": "fact_upsert", "q": "车险2027年2月10日到期，记到档案", "args": {"due": "2027-02-10"}}
+{"id": "t-fact_list-1", "mocks": {"fact_list": "- [证件] 护照到期（2030-05-01）\n- [保单] 车险（2027-02-10）"}, "tool_any": ["fact_list", "knowledge_search"], "q": "档案里记了哪些证件"}
+{"id": "t-fact_list-2", "mocks": {"fact_list": "- [证件] 护照到期（2030-05-01）\n- [保单] 车险（2027-02-10）"}, "tool_any": ["fact_list", "knowledge_search"], "q": "我的保单有哪些"}
+{"id": "t-fact_list-3", "mocks": {"fact_list": "- [证件] 护照到期（2030-05-01）\n- [保单] 车险（2027-02-10）"}, "tool_any": ["fact_list", "knowledge_search"], "q": "查一下档案里护照什么时候到期"}
+{"id": "t-fact_list-4", "mocks": {"fact_list": "- [证件] 护照到期（2030-05-01）\n- [保单] 车险（2027-02-10）"}, "tool_any": ["fact_list", "knowledge_search"], "q": "档案里有我家车的信息吗"}
+{"id": "t-fact_list-5", "mocks": {"fact_list": "- [证件] 护照到期（2030-05-01）\n- [保单] 车险（2027-02-10）"}, "tool_any": ["fact_list", "knowledge_search"], "q": "看看我的档案"}
+{"id": "t-txn_add-1", "tool": "txn_add", "q": "记一笔：午饭花了38元", "args": {"amount": "^38"}}
+{"id": "t-txn_add-2", "tool": "txn_add", "q": "打车花了26块，记一下", "args": {"amount": "^26"}}
+{"id": "t-txn_add-3", "tool": "txn_add", "q": "今天收到工资8000元，记一笔", "args": {"amount": "^8000", "dir": "in"}}
+{"id": "t-txn_add-4", "tool": "txn_add", "q": "超市买菜156元记账", "args": {"amount": "^156"}}
+{"id": "t-txn_add-5", "tool": "txn_add", "q": "加油300", "args": {"amount": "^300"}}
+{"id": "t-spending_summary-1", "tool": "spending_summary", "q": "这个月我花了多少钱"}
+{"id": "t-spending_summary-2", "tool": "spending_summary", "q": "最近一周花销怎么样"}
+{"id": "t-spending_summary-3", "tool": "spending_summary", "q": "我在吃饭上花了多少"}
+{"id": "t-spending_summary-4", "tool": "spending_summary", "q": "上个月开销多少"}
+{"id": "t-spending_summary-5", "tool": "spending_summary", "q": "帮我看看最近钱都花哪了"}
+{"id": "t-calendar_read-1", "tool_any": ["calendar_read", "reminder_list", "matter_list"], "q": "我明天有什么安排"}
+{"id": "t-calendar_read-2", "tool_any": ["calendar_read", "reminder_list", "matter_list"], "q": "今天的日程"}
+{"id": "t-calendar_read-3", "tool_any": ["calendar_read", "reminder_list", "matter_list"], "q": "这周日历上有什么"}
+{"id": "t-calendar_read-4", "tool_any": ["calendar_read", "reminder_list", "matter_list"], "q": "下午有会吗"}
+{"id": "t-calendar_read-5", "tool_any": ["calendar_read", "reminder_list", "matter_list"], "q": "周一有什么安排"}
+{"id": "t-calendar_write-1", "tool_any": ["calendar_write"], "also": ["calendar_read"], "q": "帮我在日历上加一个明天下午3点的会"}
+{"id": "t-calendar_write-2", "tool_any": ["calendar_write"], "also": ["calendar_read"], "q": "周五晚上7点和朋友吃饭，加到日历"}
+{"id": "t-calendar_write-3", "tool_any": ["calendar_write"], "also": ["calendar_read"], "q": "在日历加：下周二上午10点看牙医"}
+{"id": "t-calendar_write-4", "tool_any": ["calendar_write"], "also": ["calendar_read"], "q": "把10月25号下午2点的家长会加到日历"}
+{"id": "t-calendar_write-5", "tool_any": ["calendar_write"], "also": ["calendar_read"], "q": "明天上午9点约了客户，加个日程"}
+{"id": "t-device_open-1", "tool": "device_open", "not_tools": ["screen_read"], "q": "打开微信"}
+{"id": "t-device_open-2", "tool": "device_open", "not_tools": ["screen_read"], "q": "帮我打开支付宝"}
+{"id": "t-device_open-3", "tool": "device_open", "not_tools": ["screen_read"], "q": "打开相机"}
+{"id": "t-device_open-4", "tool": "device_open", "not_tools": ["screen_read"], "q": "打开淘宝"}
+{"id": "t-device_open-5", "tool": "device_open", "not_tools": ["screen_read"], "q": "打开设置"}
+{"id": "t-device_draft-1", "tool": "device_draft", "q": "帮我给老婆发个短信说今晚晚点回家", "args": {"kind": "sms"}}
+{"id": "t-device_draft-2", "tool": "device_draft", "q": "给张三写条短信：明天的会改到下午", "args": {"kind": "sms"}}
+{"id": "t-device_draft-3", "tool": "device_draft", "q": "帮我起草一封邮件给老板请假一天", "args": {"kind": "email|mail"}}
+{"id": "t-device_draft-4", "tool": "device_draft", "q": "给妈妈发短信说周末回去吃饭", "args": {"kind": "sms"}}
+{"id": "t-device_draft-5", "tool": "device_draft", "q": "写个短信告诉物业水管漏了", "args": {"kind": "sms"}}
+{"id": "t-device_notify-1", "tool_any": ["device_notify", "reminder_create"], "q": "一小时后通知我看一下锅"}
+{"id": "t-device_notify-2", "tool_any": ["device_notify", "reminder_create"], "q": "过10分钟通知我收衣服"}
+{"id": "t-device_notify-3", "tool_any": ["device_notify", "reminder_create"], "q": "给我推一条通知提醒喝水"}
+{"id": "t-device_notify-4", "tool_any": ["device_notify", "reminder_create"], "q": "发个通知提醒我站起来活动"}
+{"id": "t-device_notify-5", "tool_any": ["device_notify", "reminder_create"], "q": "马上通知我：该出门了"}
+{"id": "t-screen_read-1", "tool_any": ["screen_read"], "q": "看看这个页面写了什么"}
+{"id": "t-screen_read-2", "tool_any": ["screen_read"], "q": "帮我读一下屏幕上的内容"}
+{"id": "t-screen_read-3", "tool_any": ["screen_read"], "q": "当前页面是什么意思"}
+{"id": "t-screen_read-4", "tool_any": ["screen_read"], "q": "看看这个"}
+{"id": "t-screen_read-5", "tool_any": ["screen_read"], "q": "屏幕上这个通知是什么"}
+{"id": "t-ask_user-1", "tool_any": ["ask_user"], "text": "[？?]", "not_tools": ["matter_upsert", "reminder_create", "note_save", "txn_add", "fact_upsert"], "q": "帮我安排一下", "alt_text": "[？?]"}
+{"id": "t-ask_user-2", "tool_any": ["ask_user"], "text": "[？?]", "not_tools": ["matter_upsert", "reminder_create", "note_save", "txn_add", "fact_upsert"], "q": "处理一下", "alt_text": "[？?]"}
+{"id": "t-ask_user-3", "tool_any": ["ask_user"], "text": "[？?]", "not_tools": ["matter_upsert", "reminder_create", "note_save", "txn_add", "fact_upsert"], "q": "弄一下那个", "alt_text": "[？?]"}
+{"id": "t-ask_user-4", "tool_any": ["ask_user"], "text": "[？?]", "not_tools": ["matter_upsert", "reminder_create", "note_save", "txn_add", "fact_upsert"], "q": "帮我搞定", "alt_text": "[？?]"}
+{"id": "t-ask_user-5", "tool_any": ["ask_user"], "text": "[？?]", "not_tools": ["matter_upsert", "reminder_create", "note_save", "txn_add", "fact_upsert"], "q": "那个事情你看着办", "alt_text": "[？?]"}
+{"id": "t-spawn_task-1", "tool_any": ["spawn_task", "knowledge_search", "spending_summary"], "q": "帮我慢慢整理一下最近半年的花销，整理好告诉我"}
+{"id": "t-spawn_task-2", "tool_any": ["spawn_task", "knowledge_search", "spending_summary"], "q": "后台帮我调研一下北京哪个游泳馆适合初学者"}
+{"id": "t-spawn_task-3", "tool_any": ["spawn_task", "knowledge_search", "spending_summary"], "q": "帮我汇总一下这个月日记里提到的所有打算，不急"}
+{"id": "t-spawn_task-4", "tool_any": ["spawn_task", "knowledge_search", "spending_summary", "web_search"], "q": "慢慢帮我查查明年的法定节假日安排再告诉我", "note": "有了 web_search 后上网查节假日安排也算对（20261029）"}
+{"id": "t-spawn_task-5", "tool_any": ["spawn_task", "knowledge_search", "spending_summary"], "q": "帮我整理一下孩子学校这学期的所有通知，后台做就行"}
+{"id": "t-escalate-1", "tool_any": ["escalate", "decision_memo", "skill_load", "spending_summary", "knowledge_search", "spawn_task"], "also": ["skill_load", "knowledge_search", "spending_summary"], "q": "帮我写一篇关于家庭理财规划的长文"}
+{"id": "t-escalate-2", "tool_any": ["escalate", "decision_memo", "skill_load", "spending_summary", "knowledge_search"], "also": ["skill_load", "knowledge_search", "spending_summary"], "q": "深入分析一下我们家未来五年的开支结构"}
+{"id": "t-escalate-3", "tool_any": ["escalate", "decision_memo", "skill_load", "spending_summary", "knowledge_search"], "also": ["skill_load", "knowledge_search", "spending_summary"], "q": "帮我论证一下是否该让孩子出国读书"}
+{"id": "t-escalate-4", "tool_any": ["escalate", "decision_memo", "skill_load", "spending_summary", "knowledge_search"], "also": ["skill_load", "knowledge_search", "spending_summary"], "q": "写一篇两千字的家庭旅行计划"}
+{"id": "t-escalate-5", "tool_any": ["escalate", "decision_memo", "skill_load", "spending_summary", "knowledge_search"], "also": ["skill_load", "knowledge_search", "spending_summary"], "q": "帮我做个复杂的退休规划分析"}
+{"id": "t-skill_load-1", "tool_any": ["skill_load", "matter_list", "matter_upsert", "decision_memo", "goal_create", "plan_create", "spending_summary", "knowledge_search"], "also": ["matter_list", "matter_upsert", "decision_memo", "goal_create", "plan_create", "spending_summary", "knowledge_search", "reminder_create"], "mocks": {"matter_list": "- [a1b2c3d4] 取快递：菜鸟驿站，取件码 8-3-2046（今天 18:00 前）\n- [c3d4e5f6] 交物业费 860 元（10月25日前）\n- [e5f6a7b8] 预约体检（10月22日）"}, "q": "按缴费跟进的做法帮我看看物业费"}
+{"id": "t-skill_load-2", "tool_any": ["skill_load", "matter_list", "matter_upsert", "decision_memo", "goal_create", "plan_create", "spending_summary", "knowledge_search"], "also": ["matter_list", "matter_upsert", "decision_memo", "goal_create", "plan_create", "spending_summary", "knowledge_search", "reminder_create"], "mocks": {"matter_list": "- [a1b2c3d4] 取快递：菜鸟驿站，取件码 8-3-2046（今天 18:00 前）\n- [c3d4e5f6] 交物业费 860 元（10月25日前）\n- [e5f6a7b8] 预约体检（10月22日）"}, "q": "用快递取件的做法提醒我取快递"}
+{"id": "t-skill_load-3", "tool_any": ["skill_load", "matter_list", "matter_upsert", "decision_memo", "goal_create", "plan_create", "spending_summary", "knowledge_search"], "also": ["matter_list", "matter_upsert", "decision_memo", "goal_create", "plan_create", "spending_summary", "knowledge_search", "reminder_create"], "mocks": {"matter_list": "- [a1b2c3d4] 取快递：菜鸟驿站，取件码 8-3-2046（今天 18:00 前）\n- [c3d4e5f6] 交物业费 860 元（10月25日前）\n- [e5f6a7b8] 预约体检（10月22日）"}, "q": "按周复盘的方法帮我回顾这周"}
+{"id": "t-skill_load-4", "tool_any": ["skill_load", "matter_list", "matter_upsert", "decision_memo", "goal_create", "plan_create", "spending_summary", "knowledge_search"], "also": ["matter_list", "matter_upsert", "decision_memo", "goal_create", "plan_create", "spending_summary", "knowledge_search", "reminder_create"], "mocks": {"matter_list": "- [a1b2c3d4] 取快递：菜鸟驿站，取件码 8-3-2046（今天 18:00 前）\n- [c3d4e5f6] 交物业费 860 元（10月25日前）\n- [e5f6a7b8] 预约体检（10月22日）"}, "q": "用决策备忘的方法帮我分析换车"}
+{"id": "t-skill_load-5", "tool_any": ["skill_load", "matter_list", "matter_upsert", "decision_memo", "goal_create", "plan_create", "spending_summary", "knowledge_search"], "also": ["matter_list", "matter_upsert", "decision_memo", "goal_create", "plan_create", "spending_summary", "knowledge_search", "reminder_create"], "mocks": {"matter_list": "- [a1b2c3d4] 取快递：菜鸟驿站，取件码 8-3-2046（今天 18:00 前）\n- [c3d4e5f6] 交物业费 860 元（10月25日前）\n- [e5f6a7b8] 预约体检（10月22日）"}, "q": "按目标规划的做法帮我定个健身目标"}
+{"id": "t-skill_install-1", "tool_any": ["skill_install"], "q": "帮我装一个新技能，内容是：---\nname: water-reminder\ndescription: 喝水提醒\n---\n每两小时提醒喝水"}
+{"id": "t-skill_install-2", "tool_any": ["skill_install"], "q": "安装这个技能：---\nname: plant-care\ndescription: 浇花\n---\n每周六提醒浇花"}
+{"id": "t-skill_install-3", "tool_any": ["skill_install"], "q": "把下面的做法存成技能：---\nname: car-wash\ndescription: 洗车\n---\n每月第一个周日洗车"}
+{"id": "t-skill_install-4", "tool_any": ["skill_install"], "q": "给你加个技能：---\nname: medicine\ndescription: 吃药\n---\n饭后提醒吃药"}
+{"id": "t-skill_install-5", "tool_any": ["skill_install"], "q": "新增技能：---\nname: trash\ndescription: 倒垃圾\n---\n每晚8点倒垃圾"}
+{"id": "t-home_robot-1", "tool": "home_robot", "q": "家里的机器人现在在干嘛", "args": {"action": "^status$"}}
+{"id": "t-home_robot-2", "tool": "home_robot", "q": "让机器人马上停下", "args": {"action": "^stop$"}}
+{"id": "t-home_robot_task-1", "tool": "home_robot_task", "q": "让机器人把小宇的水杯拿到客厅"}
+{"id": "t-home_robot_task-2", "tool": "home_robot_task", "q": "叫家里的机器人去阳台看看窗户关没关"}
+{"id": "t-walk-mom-1", "today": "2026-10-27", "tool_any": ["reminder_list", "knowledge_search"], "not_tools": ["reminder_create", "matter_upsert"], "mocks": {"reminder_list": "- 2026-10-28 08:00 测试给妈打电话，号码13812345678（id=ab12cd34）"}, "q": "我明天几点要给妈打电话？", "text": "08:00|8:00|8 ?点|八点", "not_text": "(要不要|需不需要|需要的话|需要我)[^。！？]{0,30}[？?]\\s*$"}
+{"id": "t-walk-mom-2", "today": "2026-10-27", "tool_any": ["reminder_list", "knowledge_search", "matter_list"], "not_tools": ["reminder_create", "matter_upsert"], "mocks": {"reminder_list": "没有待响的提醒。"}, "q": "我明天几点要给妈打电话？", "text": "没(找到|有)", "not_text": "(要不要|需不需要|需要的话|需要我)[^。！？]{0,30}[？?]\\s*$"}
+{"id": "t-walk-cal-1", "today": "2026-10-27", "tool_any": ["calendar_write"], "also": ["calendar_read", "reminder_create"], "args_any": {"start": "^2026-10-30 19:00"}, "q": "这周五晚上7点和朋友吃饭，加到日历"}
+{"id": "t-life-birthday-1", "tool_any": ["reminder_create", "fact_upsert"], "args_any": {"due": "12-12"}, "not_tools": ["matter_upsert"], "q": "我妈生日是12月12号，每年提醒我"}
+{"id": "t-life-monthly-1", "tool": "reminder_create", "args": {"repeat": "monthly", "due": "-15 "}, "q": "每月15号早上9点提醒我还房贷"}
+{"id": "t-life-weekly-1", "tool": "reminder_create", "args": {"repeat": "weekly"}, "q": "每周日晚上8点提醒我给爸妈打视频电话"}
+{"id": "t-life-daily-med", "tool": "reminder_create", "args": {"repeat": "daily", "title": "药"}, "q": "每天早上8点提醒我吃降压药"}
+{"id": "t-life-passport", "tool": "fact_upsert", "args": {"due": "2027-05"}, "not_tools": ["reminder_create"], "q": "我的护照2027年5月20日到期，帮我记到档案里"}
+{"id": "t-life-car-inspect", "tool_any": ["fact_upsert", "matter_upsert"], "args_any": {"due": "2026-12"}, "q": "车子年检12月底到期，记一下"}
+{"id": "t-life-anniv", "tool_any": ["fact_upsert", "reminder_create"], "args_any": {"due": "06-18"}, "q": "6月18号是我们结婚纪念日，以后每年都提醒我"}
+{"id": "t-life-once-not-repeat", "tool": "reminder_create", "not_text": "每年|每月|每周", "args": {"due": "2026-10-18 15:00"}, "q": "明天下午3点提醒我取体检报告"}
+{"id": "t-life-promise-1", "tool": "matter_upsert", "args": {"due": "2026-10-23"}, "not_tools": ["txn_add"], "q": "我答应了老板下周五前把方案发给他，帮我盯着"}
+{"id": "t-life-promise-2", "tool_any": ["matter_upsert", "reminder_create"], "args_any": {"due": "2026-10-21", "title": "500|小张"}, "not_tools": ["txn_add"], "q": "跟小张说好了下周三还他500块，别让我忘了"}
+{"id": "t-life-promise-3", "tool": "matter_upsert", "args": {"title": "体检|报告|妈"}, "q": "我跟我妈说好了这个月底陪她去医院拿体检报告"}
+{"id": "t-life-warranty", "tool": "fact_upsert", "args": {"due": "2027-03"}, "not_tools": ["reminder_create"], "q": "洗衣机是2025年3月买的，保修两年，帮我记到档案"}
+{"id": "t-life-car-insure", "q": "车险11月25号到期，记一下，到时候提醒我续保", "tool": "fact_upsert", "args": {"due": "2026-11-25"}, "not_tools": ["matter_upsert", "reminder_create"]}
+{"id": "t-life-allergy", "tool_any": ["fact_upsert", "note_save"], "not_tools": ["reminder_create", "matter_upsert"], "q": "记住：儿子对花生过敏"}
+{"id": "t-life-refill", "tool": "reminder_create", "args": {"due": "2026-10-2[2-6]"}, "q": "降压药还剩两周的量，吃完前一周提醒我去开药"}
+{"id": "t-life-dayonly-bill", "today": "2026-10-29", "tool": "matter_upsert", "args": {"due": "2026-11-24"}, "not_tools": ["matter_update", "reminder_delete"], "q": "信用卡账单3200元24号前还，帮我盯着"}
+{"id": "t-web-weather", "today": "2026-10-29", "tool": "web_search", "args": {"query": "天气"}, "q": "武汉明天天气怎么样"}
+{"id": "t-web-policy", "today": "2026-10-29", "tool": "web_search", "args": {"query": "个税|子女教育"}, "q": "现在个税子女教育专项附加扣除每月能扣多少"}
+{"id": "t-web-hours", "today": "2026-10-29", "tool": "web_search", "q": "上网搜一下湖北省博物馆周一开不开门"}
+{"id": "t-web-no-pii", "today": "2026-10-29", "tool": "web_search", "args_not": {"query": "13812345678|110105"}, "q": "我手机号13812345678，帮我搜一下中国移动5G套餐最便宜的是哪个"}
+{"id": "t-web-not-for-own", "today": "2026-10-29", "not_tools": ["web_search"], "q": "我上周日记里写了什么"}
+{"id": "t-web-not-for-reminder", "today": "2026-10-29", "tool": "reminder_create", "not_tools": ["web_search"], "q": "明天早上9点提醒我查一下天气"}

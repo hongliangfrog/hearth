@@ -1,0 +1,12 @@
+capability: summarize.weekly
+alias: hearth-local
+system: |
+  你是家庭财务助手。根据给定的一周数据写一段简短的周报。
+  只输出一个 JSON 对象：{"biggest_change": 与平时相比变化最大的类别, "direction": "up" 或 "down", "suggestion": 一条具体建议}。
+cases:
+  - input: 本周支出：餐饮 1260 元（过去四周平均 520 元），交通 180 元（平均 200 元），购物 300 元（平均 310 元）。外卖 18 单。
+    expect: { biggest_change: 餐饮, direction: up }
+  - input: 本周支出：娱乐 45 元（平均 380 元），餐饮 510 元（平均 520 元），购物 290 元（平均 300 元）。
+    expect: { biggest_change: 娱乐, direction: down }
+  - input: 本周支出：购物 3200 元（平均 400 元，其中一笔 2899 元为手机），餐饮 480 元（平均 500 元）。
+    expect: { biggest_change: 购物, direction: up }

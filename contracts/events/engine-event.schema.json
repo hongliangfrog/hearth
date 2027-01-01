@@ -1,0 +1,138 @@
+{
+  "title": "EngineEvent",
+  "description": "对话接口 SSE 流中的事件（JSON Schema 2020-12）。SSE 的 event 字段等于 type。与 packages/engine/src/types.ts 保持一致。客户端应忽略未知事件。",
+  "oneOf": [
+    {
+      "type": "object",
+      "required": ["type", "delta"],
+      "properties": {
+        "type": { "const": "text" },
+        "delta": { "type": "string" }
+      }
+    },
+    {
+      "type": "object",
+      "required": ["type", "id", "name"],
+      "properties": {
+        "type": { "const": "tool_call" },
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "args": {}
+      }
+    },
+    {
+      "type": "object",
+      "required": ["type", "id", "ok"],
+      "properties": {
+        "type": { "const": "tool_result" },
+        "id": { "type": "string" },
+        "ok": { "type": "boolean" },
+        "summary": { "type": "string" },
+        "card": {
+          "description": "动作卡片（docs/ITERATIONS.md V2）：undo 为管家日志 ID，pendingId 为确认编号",
+          "type": "object",
+          "required": ["kind", "title"],
+          "properties": {
+            "kind": { "enum": ["reminder", "memory", "matter", "pending", "goal"] },
+            "title": { "type": "string" },
+            "subtitle": { "type": "string" },
+            "undo": { "type": "string" },
+            "pendingId": { "type": "string" }
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": ["type", "items"],
+      "properties": {
+        "type": { "const": "suggestions" },
+        "items": { "type": "array", "items": { "type": "string" }, "maxItems": 3 }
+      }
+    },
+    {
+      "type": "object",
+      "required": ["type", "card"],
+      "description": "本轮结果卡（需求 11.3）。可选事件：在 done 之前发出；旧客户端忽略。已办项都已与审计核对。",
+      "properties": {
+        "type": { "const": "result_card" },
+        "card": {
+          "type": "object",
+          "required": ["v", "done", "decide", "next", "issues"],
+          "properties": {
+            "v": { "const": 1 },
+            "done": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["kind", "title"],
+                "properties": {
+                  "kind": { "enum": ["reminder", "memory", "matter", "pending", "goal", "decision", "insight", "review", "trait"] },
+                  "title": { "type": "string" },
+                  "subtitle": { "type": "string" },
+                  "undo": { "type": "string", "description": "管家日志 ID；有则可撤销" }
+                }
+              }
+            },
+            "decide": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["title"],
+                "properties": {
+                  "title": { "type": "string" },
+                  "subtitle": { "type": "string" },
+                  "pendingId": { "type": "string" },
+                  "options": { "type": "array", "items": { "type": "string" }, "maxItems": 5 },
+                  "matterId": { "type": "string" }
+                }
+              }
+            },
+            "next": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["text"],
+                "properties": { "text": { "type": "string" }, "at": { "type": "string" } }
+              }
+            },
+            "issues": { "type": "array", "items": { "type": "string" } }
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": ["type", "card"],
+      "description": "呈现卡（R06 R1）。引擎调 card_present 后由 Hearth 校验入库，再随 SSE 下发；卡片字段结构见 contracts/cards/card.schema.json。可选事件：旧客户端忽略。",
+      "properties": {
+        "type": { "const": "card" },
+        "card": { "type": "object" }
+      }
+    },
+    {
+      "type": "object",
+      "required": ["type"],
+      "properties": {
+        "type": { "const": "done" },
+        "usage": {
+          "type": "object",
+          "properties": {
+            "inputTokens": { "type": "integer" },
+            "outputTokens": { "type": "integer" }
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": ["type", "code", "message", "retryable"],
+      "properties": {
+        "type": { "const": "error" },
+        "code": { "type": "string" },
+        "message": { "type": "string" },
+        "retryable": { "type": "boolean" }
+      }
+    }
+  ]
+}

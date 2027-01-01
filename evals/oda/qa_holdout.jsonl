@@ -1,0 +1,14 @@
+{"id":"h-pdf","q":"做出版级 PDF 的时候我用的什么排版引擎","answerable":true,"gold":[{"name":"引擎","keys":["[Ww]eas[iy]print"]}]}
+{"id":"h-buy0808","q":"8月8日那天我买了什么东西","answerable":true,"gold":[{"name":"钙片","keys":["钙尔奇|钙片"]},{"name":"笔筒","keys":["笔筒"]}]}
+{"id":"h-hermes","q":"我把家里的 Hermes 接到了哪里，怎么拿它练英语","answerable":true,"gold":[{"name":"飞书","keys":["飞书"]},{"name":"通勤","keys":["地铁|通勤"]}]}
+{"id":"h-aimethods","q":"一个月 AI 实践盘点里，我用过哪些和 AI 协同的方法","answerable":true,"gold":[{"name":"时间折叠","keys":["时间折叠"]},{"name":"双向蒸馏","keys":["双向蒸馏"]},{"name":"意图对齐","keys":["意图对齐"]},{"name":"批量","keys":["批量"]}]}
+{"id":"h-actions0726","q":"7月26日我列了哪些近期准备实践的具体动作","answerable":true,"gold":[{"name":"减肥餐","keys":["减肥餐"]},{"name":"拉伸","keys":["拉伸"]},{"name":"账本","keys":["账本|现金流"]}]}
+{"id":"h-baozi","q":"8月2日下午一家人一起做了什么吃的","answerable":true,"gold":[{"name":"包子","keys":["包子"]}]}
+{"id":"h-class0912","q":"9月12日下午我送孩子去上什么课，等的时候我在干什么","answerable":true,"gold":[{"name":"课","keys":["写字"]},{"name":"在干嘛","keys":["晒太阳|散步|走路"]}]}
+{"id":"h-colleague","q":"9月13日我联系以前的同事，约了做什么","answerable":true,"gold":[{"name":"聚餐","keys":["聚餐|吃饭|聚聚"]},{"name":"打球","keys":["打球"]}]}
+{"id":"h-explore","q":"没有目标、纯粹好奇地和 AI 深聊，我觉得聊多久合适","answerable":true,"gold":[{"name":"时长","keys":["20 ?分钟"]}]}
+{"id":"h-lane","q":"车道线预测那个项目的核心链路是什么","answerable":true,"gold":[{"name":"芯片","keys":["芯片预研"]},{"name":"板端","keys":["板端"]}]}
+{"id":"h-ai-rel","q":"我认为 AI 在人际关系里应该扮演什么角色","answerable":true,"gold":[{"name":"辅助","keys":["辅助"]}]}
+{"id":"h-blank","q":"10 大方法论里哪一个还是完全空白的","answerable":true,"gold":[{"name":"锚点","keys":["锚点具象化"]}]}
+{"id":"h-none-teacher","q":"我儿子的班主任叫什么名字","answerable":false}
+{"id":"h-none-car","q":"我家的车是什么牌子的","answerable":false}

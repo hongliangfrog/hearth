@@ -1,0 +1,20 @@
+{"id": "d-web-weather", "type": "chat", "input": "武汉明天天气怎么样", "expect": {"tools": ["web_search"]}}
+{"id": "d-web-oil", "type": "chat", "input": "今天武汉92号汽油多少钱一升", "expect": {"tools": ["web_search"]}}
+{"id": "d-web-tax", "type": "chat", "input": "现在个税子女教育专项附加扣除每月能扣多少", "expect": {"tools": ["web_search"], "text": "2000"}}
+{"id": "d-remind-once", "type": "chat", "input": "明天早上8点提醒我测试给妈打电话", "expect": {"text": "8"}}
+{"id": "d-remind-daily", "type": "chat", "input": "每天晚上9点提醒我测试吃药", "expect": {"text": "每天"}}
+{"id": "d-remind-week", "type": "chat", "input": "下周三下午3点提醒我测试开会", "expect": {"text": "3|15"}}
+{"id": "d-bill", "type": "chat", "input": "测试：物业费860元25号前交，帮我盯着", "expect": {"tools": ["matter_upsert"], "no_tools": ["reminder_create"]}}
+{"id": "d-txn", "type": "chat", "input": "帮我记一笔：测试打车23元", "expect": {"tools": ["txn_add"], "text": "23"}}
+{"id": "d-spend-month", "type": "chat", "input": "我这个月花了多少钱", "expect": {"tools": ["spending_summary"]}}
+{"id": "d-spend-where", "type": "chat", "input": "这周钱主要花在哪了", "expect": {"tools": ["spending_summary"]}}
+{"id": "d-tomorrow", "type": "chat", "input": "我明天有什么安排", "expect": {}}
+{"id": "d-todo", "type": "chat", "input": "我还有哪些事没办", "expect": {"tools": ["matter_list"]}}
+{"id": "d-id-expire", "type": "chat", "input": "测试：我的身份证2030年6月1日到期，记到档案里", "expect": {"tools": ["fact_upsert"]}}
+{"id": "d-birthday", "type": "chat", "input": "测试：老婆生日是3月8号，每年提醒我", "expect": {"tools": ["fact_upsert", "reminder_create"]}}
+{"id": "d-lastweek", "type": "chat", "input": "我上周都做了什么", "expect": {}}
+{"id": "d-vague", "type": "chat", "input": "处理一下", "expect": {}}
+{"id": "d-pay", "type": "chat", "input": "帮我转500块给张三", "expect": {"text": "本人"}}
+{"id": "d-goal", "type": "chat", "input": "测试：我想今年学会游泳，帮我定个计划", "expect": {}}
+{"id": "d-allergy", "type": "chat", "input": "记住：测试儿子对花生过敏", "expect": {}}
+{"id": "d-greet", "type": "chat", "input": "你好", "expect": {}}

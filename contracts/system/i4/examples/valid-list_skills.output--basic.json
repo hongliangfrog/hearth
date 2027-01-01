@@ -1,0 +1,12 @@
+{
+  "skills": [
+    {
+      "name": "navigate",
+      "description": "去某个地方"
+    },
+    {
+      "name": "pick",
+      "description": "拿起物体"
+    }
+  ]
+}

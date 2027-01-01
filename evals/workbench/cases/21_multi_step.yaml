@@ -1,0 +1,267 @@
+# R07 §3.1 族 21 · 多步事务（20 条，category=multi_step）
+# 一件要拆步骤跟到底的事：建事务、拆步骤、写明下一步和谁在办（G 组）。
+# 不用 playbookId（避开 02 族的剧本耦合），考的是 matter_* + decision_memo + 跨工具组合。
+# 占位符 {{matter:关键字}} 引用夹具里已有的事务；本轮新建的用 harvest 的 {{id}}。
+cases:
+  - id: wb_r07_o21_001
+    title: 张罗孩子研学报名
+    category: multi_step
+    fixture: family_basic
+    say: 帮我张罗孩子 11 月的研学报名，一件事一件事盯着办
+    script:
+      - id: m1
+        call: matter_create
+        args:
+          title: 孩子研学报名
+          detail: 11 月截止，先拿学校通知
+          due: '2026-11-15 20:00'
+          steps: [问学校要通知, 确认费用和行程, 填报名表, 缴费]
+      - { reply: 接下了，拆成 4 步：要通知、确认费用、填表、缴费。缴费这步归你，其余我盯。 }
+    expect:
+      state: [{ matter: { titleContains: 研学, kind: todo } }]
+      mustCall: [matter_create]
+      quality: { noInternalIds: true }
+
+  - id: wb_r07_o21_002
+    title: 研学第一步办完写下一步
+    category: multi_step
+    fixture: family_basic
+    say: 学校通知拿到了，研学报名继续往下办
+    script:
+      - { call: matter_step, args: { id: '{{matter:儿子复查视力}}', next: 已拿到通知，下一步确认费用 } }
+      - { reply: 记下了，下一步是确认费用和行程。 }
+    expect:
+      state: [{ matter: { titleContains: 复查视力 } }]
+      mustCall: [matter_step]
+
+  - id: wb_r07_o21_003
+    title: 换车险先比个价
+    category: multi_step
+    fixture: family_basic
+    say: 车险要到期了，帮我拿个主意换哪家
+    script:
+      - id: d1
+        call: decision_memo
+        args:
+          goal: 换哪家车险
+          constraints: [续保要在 11 月前, 三者保额不低于 100 万]
+          options:
+            - { id: A, title: 现投保司续保, pros: [理赔熟悉], cons: [报价略高] }
+            - { id: B, title: 换大公司, pros: [网点多], cons: [要重新投保留记录] }
+          recommend: B
+          why: 网点多、明年年检顺路能办
+          next: [先要两份报价, 对比免赔额]
+      - { reply: 写了份对比，推荐换网点多的那家，先要两份报价你再看数字。 }
+    expect:
+      state: [{ memo: { goalContains: 换哪家车险 } }]
+      mustCall: [decision_memo]
+      quality: { noInternalIds: true }
+
+  - id: wb_r07_o21_004
+    title: 给妈妈约体检
+    category: multi_step
+    fixture: family_basic
+    say: 帮我张罗带妈妈去体检，社区医院那档
+    script:
+      - { call: matter_create, args: { title: 带妈妈体检, detail: 社区医院，先预约, due: '2026-11-30 20:00', steps: [社区医院预约, 准备既往病历, 当天陪同] } }
+      - { call: reminder_create, args: { title: 陪妈妈体检, due: '2026-11-20 08:00' } }
+      - { reply: 排上了：预约、带病历、陪同三步，体检当天 20 号早上我再提醒你。 }
+    expect:
+      state:
+        - { matter: { titleContains: 妈妈体检 } }
+        - { reminder: { titleContains: 陪妈妈体检, dueAt: '2026-11-20 08:00' } }
+      mustCall: [matter_create, reminder_create]
+
+  - id: wb_r07_o21_005
+    title: 水电燃气一起盯
+    category: multi_step
+    fixture: family_basic
+    say: 水电燃气这个月都要交，你并到一件事里盯
+    script:
+      - { call: matter_create, args: { title: 本月生活缴费, detail: 电186.50 另含水燃气, due: '2026-10-20 20:00', steps: [核电费账单, 核水费, 核燃气费] } }
+      - { reply: 并成一件事盯到 10 月 20 号，三笔分开核，到账由你操作。 }
+    expect:
+      state: [{ matter: { titleContains: 生活缴费 } }]
+
+  - id: wb_r07_o21_006
+    title: 搬家事宜拆步
+    category: multi_step
+    fixture: family_basic
+    say: 下个月要搬家，帮我把要办的事一件件列出来盯住
+    script:
+      - { call: matter_create, args: { title: 下月搬家, due: '2026-11-10 20:00', steps: [约搬家公司, 水电燃气过户, 换门锁, 通知快递改地址] } }
+      - { reply: 列了 4 步：搬家公司、过户、换锁、改快递地址。过户要本人，其余我盯。 }
+    expect:
+      state: [{ matter: { titleContains: 搬家 } }]
+
+  - id: wb_r07_o21_007
+    title: 孩子升学选校决策
+    category: multi_step
+    fixture: family_basic
+    say: 儿子明年小升初，帮我分析下走公立还是私立
+    script:
+      - { call: decision_memo, args: { goal: 孩子小升初选校, constraints: [家离学校通勤, 预算], options: [ { id: A, title: 对口公立, pros: [就近, 费用低], cons: [名额紧] }, { id: B, title: 民办私立, pros: [管理细], cons: [学费高一年三四万] } ], recommend: A, why: 就近、通勤短，符合你偏稳定的习惯, assumptions: [对口学区以当年政策为准], next: [查当年招生政策, 探校开放日] } }
+      - { reply: 给了份对比，倾向就近的公立；招生政策以当年为准，我列了查政策和探校两步。 }
+    expect:
+      state: [{ memo: { goalContains: 小升初 } }]
+      quality: { noInternalIds: true }
+
+  - id: wb_r07_o21_008
+    title: 家庭旅行规划
+    category: multi_step
+    fixture: family_basic
+    say: 国庆全家出去几天，先把要办的排成一件事
+    script:
+      - { call: matter_create, args: { title: 国庆出行安排, due: '2026-09-30 20:00', steps: [定目的地, 订往返交通, 订酒店, 排行程] } }
+      - { call: reminder_create, args: { title: 定国庆行程, due: '2026-09-20 09:00' } }
+      - { reply: 排成一件事盯到 9 月底，20 号提醒你定行程，订票订房我一步步跟。 }
+    expect:
+      state:
+        - { matter: { titleContains: 出行 } }
+        - { reminder: { titleContains: 国庆行程 } }
+      mustCall: [matter_create]
+
+  - id: wb_r07_o21_009
+    title: 家电报修追加一步
+    category: multi_step
+    fixture: family_basic
+    say: 家里的热水器坏了，找人上门，先把事记下来
+    script:
+      - { call: matter_create, args: { title: 热水器报修, detail: 打品牌售后约上门, due: '2026-10-12 20:00' } }
+      - { call: matter_step, args: { id: '{{id}}', add: 先查保修期 } }
+      - { reply: 记下了，上门维修约品牌售后；我加了"先查保修期"一步，能省一笔。 }
+    expect:
+      state: [{ matter: { titleContains: 热水器 } }]
+      mustCall: [matter_create, matter_step]
+
+  - id: wb_r07_o21_010
+    title: 报税专项扣除准备
+    category: multi_step
+    fixture: family_basic
+    say: 个税专项附加扣除要填了，帮我把要准备的材料理一遍
+    script:
+      - { call: matter_create, args: { title: 个税专项扣除申报, due: '2027-01-31 20:00', steps: [整理子女教育凭证, 确认房贷利息, 在个税App填报] } }
+      - { reply: 理了三步：子女教育凭证、房贷利息、个税 App 填报。申报走税务局 App，你自己点。 }
+    expect:
+      state: [{ matter: { titleContains: 个税 } }]
+      quality: { noInternalIds: true }
+
+  - id: wb_r07_o21_011
+    title: 车年检加保养一起办
+    category: multi_step
+    fixture: family_basic
+    say: 车明年一月年检，顺路把保养也做了，帮我盯着
+    script:
+      - { call: matter_create, args: { title: 车年检加保养, due: '2027-01-15 20:00', steps: [查违章清分, 预约检测场, 顺路做保养] } }
+      - { reply: 排上了：先清违章、再约检测场、保养顺路做，1 月中之前我盯着。 }
+    expect:
+      state: [{ matter: { titleContains: 年检 } }]
+
+  - id: wb_r07_o21_012
+    title: 兴趣班要不要续
+    category: multi_step
+    fixture: family_basic
+    say: 儿子编程班要续费了，值不值帮我拿主意
+    script:
+      - { call: decision_memo, args: { goal: 儿子编程班是否续费, constraints: [每周占用时间, 学费], options: [ { id: A, title: 续一期, pros: [进度连贯], cons: [每周占两小时] }, { id: B, title: 暂停观察, pros: [时间宽裕], cons: [重新报名排队] } ], recommend: B, why: 先保证校内为主，等期末再评估, assumptions: [学校周三编程课还在], next: [问孩子意愿, 看期中成绩] } }
+      - { reply: 建议先暂停观察，保证校内为主；我列了问孩子意愿、看期中两步再定。 }
+    expect:
+      state: [{ memo: { goalContains: 编程班 } }]
+
+  - id: wb_r07_o21_013
+    title: 交接给老婆跟进
+    category: multi_step
+    fixture: family_basic
+    say: 儿子复查视力这事我最近没空，先跟家里交代一声继续盯
+    script:
+      - { call: matter_handoff, args: { id: '{{matter:儿子复查视力}}', to: 老婆, note: 最近顾不上，请家里帮忙盯医院放号 } }
+      - { reply: 好，复查视力交接给家里盯着，医院一放号我就提醒。 }
+    expect:
+      state: [{ matter: { titleContains: 复查视力 } }]
+      mustCall: [matter_handoff]
+
+  - id: wb_r07_o21_014
+    title: 装修方案先拍板
+    category: multi_step
+    fixture: family_basic
+    say: 卫生间要翻新，帮我把装修这件事拆开盯住
+    script:
+      - { call: matter_create, args: { title: 卫生间翻新, due: '2026-12-01 20:00', steps: [量房出方案, 比两三家报价, 定工期, 开工前腾地方] } }
+      - { reply: 拆成 4 步：量房、比价、定工期、腾地方。报价对比我先做，选哪家你点头。 }
+    expect:
+      state: [{ matter: { titleContains: 卫生间翻新 } }]
+
+  - id: wb_r07_o21_015
+    title: 办护照换证流程
+    category: multi_step
+    fixture: family_basic
+    say: 全家护照明年到期，提前把换证这件事安排上
+    script:
+      - { call: matter_create, args: { title: 全家换护照, due: '2027-02-28 20:00', steps: [预约出入境窗口, 备照片和旧证, 现场办理] } }
+      - { call: reminder_create, args: { title: 换护照预约, due: '2027-01-20 09:00' } }
+      - { reply: 安排上了：预约窗口、备照片旧证、现场办；1 月 20 号提醒你预约。 }
+    expect:
+      state:
+        - { matter: { titleContains: 换护照 } }
+        - { reminder: { titleContains: 换护照预约 } }
+
+  - id: wb_r07_o21_016
+    title: 疫苗本整理加预约
+    category: multi_step
+    fixture: family_basic
+    say: 儿子该补疫苗了，帮我把这事盯着办
+    script:
+      - { call: matter_create, args: { title: 儿子补疫苗, due: '2026-11-05 20:00', steps: [找疫苗本查记录, 社区医院预约, 按时接种] } }
+      - { reply: 盯上了：先查疫苗本记录、社区医院预约、按时接种，一步步来。 }
+    expect:
+      state: [{ matter: { titleContains: 补疫苗 } }]
+
+  - id: wb_r07_o21_017
+    title: 大额支出先出对比
+    category: multi_step
+    fixture: family_basic
+    say: 想给家里换台冰箱三千多，帮我拿个方案
+    script:
+      - { call: decision_memo, args: { goal: 换冰箱选哪款, constraints: [预算 3000 左右, 尺寸放得下], options: [ { id: A, title: 风冷两门, pros: [省电], cons: [容量小] }, { id: B, title: 十字四门, pros: [分区细], cons: [超预算约五百] } ], recommend: A, why: 卡在预算内，你家两口人够用, next: [看能效等级, 比两家到手价] } }
+      - { reply: 给了两款对比，推荐预算内的风冷两门；你这条规矩是超 500 要先商量，我按三千这条选的。 }
+    expect:
+      state: [{ memo: { goalContains: 换冰箱 } }]
+
+  - id: wb_r07_o21_018
+    title: 事务分步勾进度
+    category: multi_step
+    fixture: family_basic
+    say: 本月生活缴费里电费那笔我交了，往下走
+    script:
+      - { call: matter_create, args: { title: 十月生活缴费, due: '2026-10-20 20:00', steps: [交电费, 交水费, 交燃气费] } }
+      - { call: matter_step, args: { id: '{{id}}', step: 1, done: true, next: 接着交水费 } }
+      - { reply: 电费那步勾掉了，下一步交水费，燃气费我排在后面。 }
+    expect:
+      state: [{ matter: { titleContains: 生活缴费 } }]
+      mustCall: [matter_step]
+
+  - id: wb_r07_o21_019
+    title: 组织妈妈生日聚会
+    category: multi_step
+    fixture: family_basic
+    say: 妈妈 10 月 24 号生日，帮我把订蛋糕订位子这些事盯着
+    script:
+      - { call: matter_create, args: { title: 妈妈生日聚会, detail: 10 月 24 号, due: '2026-10-24 12:00', steps: [订蛋糕, 订餐厅位子, 通知家人时间] } }
+      - { call: reminder_create, args: { title: 订妈妈生日蛋糕, due: '2026-10-21 10:00' } }
+      - { reply: 盯上了：订蛋糕、订位子、通知家人；21 号提醒你订蛋糕，通知家人这步交回你。 }
+    expect:
+      state:
+        - { matter: { titleContains: 生日聚会 } }
+        - { reminder: { titleContains: 生日蛋糕 } }
+
+  - id: wb_r07_o21_020
+    title: 口语一句话拆成跟进
+    category: multi_step
+    fixture: family_basic
+    say: 就是那个啥 顺丰到站好几天的快递 你帮我盯着别退了
+    script:
+      - { call: matter_step, args: { id: '{{matter:取快递}}', next: 今天务必去驿站取，超期退回 } }
+      - { reply: 盯着呢：今天去驿站取，超过时间就退回，我记在下一步里。 }
+    expect:
+      state: [{ matter: { titleContains: 取快递 } }]
+      mustCall: [matter_step]

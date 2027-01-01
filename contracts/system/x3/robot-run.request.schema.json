@@ -1,0 +1,22 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://hearth.local/contracts/x3-robot-run.schema.json",
+  "title": "POST /api/v1/robot/run（必须带预演得到的 plan_id 和手机待确认 id）",
+  "type": "object",
+  "properties": {
+    "plan_id": {
+      "type": "string",
+      "pattern": "^p-[0-9a-f]{6,32}$"
+    },
+    "pending_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    }
+  },
+  "required": [
+    "plan_id",
+    "pending_id"
+  ],
+  "additionalProperties": false
+}

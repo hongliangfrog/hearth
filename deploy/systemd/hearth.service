@@ -1,0 +1,34 @@
+# Hearth 家庭事务管家 —— 用户级常驻服务（不是系统级，不碰 /opt /etc）
+# 安装：把本文件拷到 ~/.config/systemd/user/hearth.service
+#       systemctl --user daemon-reload && systemctl --user enable --now hearth
+# 开机后无人登录也继续跑：需要 loginctl enable-linger（可能要 sudo，交给用户）
+#
+# 注意 PATH：DeepSeek Harness 子进程的 .bin/dsh 用 `#!/usr/bin/env node`，
+# 而 node 装在 ~/.local/bin（→ ~/.hermes/node/bin），不在 systemd 默认 PATH 里，
+# 不显式设置会导致 dsh 起不来（ENOENT）。
+#
+# 日志：用户级 journald 在这台机器上取不到（/run/user/1000/journal 不存在），
+# 所以直接把 stdout/stderr append 到 data/logs/hearth.log，由 hearth-logrotate.timer
+# 按大小轮转（见同目录 hearth.logrotate）。systemd 的 append: 打开后会一直握着这个 fd，
+# 因此轮转必须用 copytruncate，不能靠移动文件，否则进程会继续写进被移走的旧 inode。
+[Unit]
+Description=Hearth 家庭事务管家（用户级）
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/data/workspace/ai_lm/ai_app
+EnvironmentFile=/data/workspace/ai_lm/ai_app/.env
+Environment=NODE_ENV=production
+Environment=PATH=/home/hongliang/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+ExecStart=/home/hongliang/.local/bin/node apps/hearthd/dist/main.js serve
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=20
+UMask=0077
+StandardOutput=append:/data/workspace/ai_lm/ai_app/data/logs/hearth.log
+StandardError=append:/data/workspace/ai_lm/ai_app/data/logs/hearth.log
+
+[Install]
+WantedBy=default.target

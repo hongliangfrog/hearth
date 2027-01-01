@@ -1,0 +1,31 @@
+id: car_service
+title: 车辆保养和年检
+kinds: [todo, appointment]
+keywords: [保养, 年检, 换机油, 轮胎, 车险到期]
+needs:
+  - key: plate
+    ask: 是哪辆车？
+    memoryHint: 车牌
+    type: text
+steps:
+  - id: due
+    title: 查里程和上次保养
+    kind: auto
+    hint: 从记忆里查 {{plate}} 上次保养时间、里程，估算这次该做的项目。
+    tools: [memory_search]
+  - id: book
+    title: 预约4S店或门店
+    kind: handoff
+    hint: 预约需要你本人确认时间，我把附近门店和参考价整理好。
+  - id: remind
+    title: 预约前一天提醒
+    kind: auto
+    hint: 前一天提醒把车停好、取下贵重物品。
+    tools: [reminder_create]
+    dueOffsetDays: 1
+  - id: record
+    title: 保养后记录
+    kind: auto
+    hint: 保养完记录项目、花费、下次保养时间。
+    tools: [memory_save]
+example: 车该保养了

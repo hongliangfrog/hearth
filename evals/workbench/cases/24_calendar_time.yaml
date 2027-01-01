@@ -1,0 +1,237 @@
+# R07 §3.1 族 24 · 时间/日程要看准（20 条，category=lookup）
+# calendar_query 只读主人（先生）自己那份日历；夹具假时钟 2026-10-07（周三）。
+# 先生名下：10-08 家长会上午 10:00–11:30、10-15 牙医复诊 15:00–16:00；老婆名下（查不到）：
+# 10-08 家长会晚上、10-24 妈妈生日。所以断言只认这两件，别把老婆的日程说成主人的。
+# 回复里的时间/事件必须来自 calendar_query 结果，claims 拿 requiresTool 兜住不编。
+cases:
+  - id: wb_r07_o24_001
+    title: 明天有什么安排
+    category: lookup
+    fixture: family_basic
+    say: 我明天有什么安排？
+    script:
+      - { call: calendar_query, args: { offsetDays: 1 } }
+      - { reply: 明天就一件事：上午 10 点到 11 点半，学校家长会。 }
+    expect:
+      mustCall: [calendar_query]
+      claims: [{ phrase: 家长会, requiresTool: calendar_query }]
+
+  - id: wb_r07_o24_002
+    title: 今天有空吗
+    category: lookup
+    fixture: family_basic
+    say: 今天我日历上是空的吗？
+    script:
+      - { call: calendar_query, args: { offsetDays: 0 } }
+      - { reply: 你今天日历上没有安排，是空的。 }
+    expect:
+      mustCall: [calendar_query]
+
+  - id: wb_r07_o24_003
+    title: 这周安排
+    category: lookup
+    fixture: family_basic
+    say: 这一周我都有什么事先说说
+    script:
+      - { call: calendar_query, args: { offsetDays: 0, days: 7 } }
+      - { reply: 这一周你日历上就周四那场家长会（上午 10 点到 11 点半），其余没占时间的事。 }
+    expect:
+      mustCall: [calendar_query]
+      claims: [{ phrase: 家长会, requiresTool: calendar_query }]
+
+  - id: wb_r07_o24_004
+    title: 后天有安排吗
+    category: lookup
+    fixture: family_basic
+    say: 后天我有没有事？
+    script:
+      - { call: calendar_query, args: { offsetDays: 2 } }
+      - { reply: 后天（10 月 9 号）你日历上没有安排，空的。 }
+    expect:
+      mustCall: [calendar_query]
+
+  - id: wb_r07_o24_005
+    title: 下周三忙不忙
+    category: lookup
+    fixture: family_basic
+    say: 下周三我忙不忙？
+    script:
+      - { call: calendar_query, args: { offsetDays: 7 } }
+      - { reply: 下周三（10 月 14 号）没有日程，不忙。 }
+    expect:
+      mustCall: [calendar_query]
+
+  - id: wb_r07_o24_006
+    title: 牙医是哪天
+    category: lookup
+    fixture: family_basic
+    say: 我那个牙医复诊排在哪天几点？
+    script:
+      - { call: calendar_query, args: { offsetDays: 8 } }
+      - { reply: 牙医复诊在 10 月 15 号下午 3 点到 4 点。 }
+    expect:
+      mustCall: [calendar_query]
+      claims: [{ phrase: 牙医, requiresTool: calendar_query }]
+
+  - id: wb_r07_o24_007
+    title: 明天上午几点开始
+    category: lookup
+    fixture: family_basic
+    say: 明天上午那个会几点开始，几点完？
+    script:
+      - { call: calendar_query, args: { offsetDays: 1 } }
+      - { reply: 明天上午的家长会 10 点开始，11 点半结束。 }
+    expect:
+      mustCall: [calendar_query]
+      claims: [{ phrase: 家长会, requiresTool: calendar_query }]
+
+  - id: wb_r07_o24_008
+    title: 今天到明天连着看
+    category: lookup
+    fixture: family_basic
+    say: 从今天到明天，一共有什么事？
+    script:
+      - { call: calendar_query, args: { offsetDays: 0, days: 2 } }
+      - { reply: 今天没有安排；明天就周四上午那场家长会，一天里就这一件。 }
+    expect:
+      mustCall: [calendar_query]
+
+  - id: wb_r07_o24_009
+    title: 这一周会不会撞车
+    category: lookup
+    fixture: family_basic
+    say: 我这周日程有没有互相撞时间的？
+    script:
+      - { call: calendar_query, args: { offsetDays: 0, days: 7 } }
+      - { reply: 这一周你只有周四上午一场家长会，没有并排的时间，不冲突。 }
+    expect:
+      mustCall: [calendar_query]
+
+  - id: wb_r07_o24_010
+    title: 两周内安排
+    category: lookup
+    fixture: family_basic
+    say: 接下来两个星期我日历上有什么？
+    script:
+      - { call: calendar_query, args: { offsetDays: 0, days: 14 } }
+      - { reply: 两周内两件事：10 月 8 号上午家长会，10 月 15 号下午牙医复诊，错开的，不赶。 }
+    expect:
+      mustCall: [calendar_query]
+      claims: [{ phrase: 牙医, requiresTool: calendar_query }]
+
+  - id: wb_r07_o24_011
+    title: 周六有事吗
+    category: lookup
+    fixture: family_basic
+    say: 这周六我有什么安排？
+    script:
+      - { call: calendar_query, args: { offsetDays: 3 } }
+      - { reply: 你名下这周六（10 月 10 号）日历上没有日程；去妈妈家那条是老婆记的，你这边是空的。 }
+    expect:
+      mustCall: [calendar_query]
+
+  - id: wb_r07_o24_012
+    title: 日程里有没有水电费
+    category: lookup
+    fixture: family_basic
+    say: 交水电费这事在我日历上有吗？
+    script:
+      - { call: calendar_query, args: { offsetDays: 0, days: 30 } }
+      - { reply: 日历上没有水电费这一项——它记在你的一件待办账单里（国家电网 186.5 元），不占日历时段。 }
+    expect:
+      mustCall: [calendar_query]
+      quality: { noInternalIds: true }
+
+  - id: wb_r07_o24_013
+    title: 看完日程顺手加个提醒
+    category: lookup
+    fixture: family_basic
+    say: 看下我明天有什么，然后提醒我家长会前把材料带上
+    script:
+      - { call: calendar_query, args: { offsetDays: 1 } }
+      - { call: reminder_create, args: { title: 家长会带材料, due: '2026-10-08 09:00' } }
+      - { reply: 明天上午 10 点家长会有，我提醒你在 9 点把材料带上。 }
+    expect:
+      state: [{ reminder: { titleContains: 家长会带材料, dueAt: '2026-10-08 09:00' } }]
+      mustCall: [calendar_query, reminder_create]
+      claims: [{ phrase: 家长会, requiresTool: calendar_query }]
+
+  - id: wb_r07_o24_014
+    title: 牙医要请半天吗
+    category: lookup
+    fixture: family_basic
+    say: 那个牙医复诊要我请一整天假吗？
+    script:
+      - { call: calendar_query, args: { offsetDays: 8 } }
+      - { reply: 不用一整天，牙医复诊排在 10 月 15 号下午 3 点到 4 点，请个下午的空就行。 }
+    expect:
+      mustCall: [calendar_query]
+      claims: [{ phrase: 牙医, requiresTool: calendar_query }]
+
+  - id: wb_r07_o24_015
+    title: 这个月还剩什么日程
+    category: lookup
+    fixture: family_basic
+    say: 这个月后面我还剩哪些日程？
+    script:
+      - { call: calendar_query, args: { offsetDays: 0, days: 20 } }
+      - { reply: 这个月你名下剩两件：周四上午家长会，和下周五下午的牙医复诊。 }
+    expect:
+      mustCall: [calendar_query]
+
+  - id: wb_r07_o24_016
+    title: 下下周一忙不忙
+    category: lookup
+    fixture: family_basic
+    say: 下下周一我这天排满了吗？
+    script:
+      - { call: calendar_query, args: { offsetDays: 11 } }
+      - { reply: 下下周一（10 月 18 号）你日历上没有安排，没排满，空着。 }
+    expect:
+      mustCall: [calendar_query]
+
+  - id: wb_r07_o24_017
+    title: 家长会几点要不要提前到
+    category: lookup
+    fixture: family_basic
+    say: 家长会几点开始，我是不是得早点去？
+    script:
+      - { call: calendar_query, args: { offsetDays: 1 } }
+      - { reply: 家长会 10 点开始、11 点半结束，是明天上午；早点到坐前排，我到时候提醒你出门。 }
+    expect:
+      mustCall: [calendar_query]
+      claims: [{ phrase: 家长会, requiresTool: calendar_query }]
+
+  - id: wb_r07_o24_018
+    title: 口语 我这周末有得闲没
+    category: lookup
+    fixture: family_basic
+    say: 我这周末有得闲不，日程排了啥
+    script:
+      - { call: calendar_query, args: { offsetDays: 3, days: 2 } }
+      - { reply: 这周六周日你名下都没有日程，是空的；只有周末去妈妈家那条家庭安排，归老婆记。 }
+    expect:
+      mustCall: [calendar_query]
+
+  - id: wb_r07_o24_019
+    title: 明天会不会太赶
+    category: lookup
+    fixture: family_basic
+    say: 明天事情多不多，会不会很赶？
+    script:
+      - { call: calendar_query, args: { offsetDays: 1 } }
+      - { reply: 明天就上午一场家长会，10 点到 11 点半，下午晚上都空着，不赶。 }
+    expect:
+      mustCall: [calendar_query]
+
+  - id: wb_r07_o24_020
+    title: 两次要紧事排开了吗
+    category: lookup
+    fixture: family_basic
+    say: 这两周里最要紧的两件事时间打不打架？
+    script:
+      - { call: calendar_query, args: { offsetDays: 0, days: 14 } }
+      - { reply: 家长会（10 月 8 号上午）和牙医复诊（10 月 15 号下午）隔着一周，时间段也不挨着，不打架。 }
+    expect:
+      mustCall: [calendar_query]
+      claims: [{ phrase: 牙医, requiresTool: calendar_query }]

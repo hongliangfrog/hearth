@@ -1,0 +1,42 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://hearth.local/contracts/x3-sync-queue-request.schema.json",
+  "title": "POST /api/v1/sync/queue",
+  "type": "object",
+  "properties": {
+    "ops": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "clientOpId",
+          "kind"
+        ],
+        "properties": {
+          "clientOpId": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 64
+          },
+          "kind": {
+            "enum": [
+              "reminder",
+              "capture",
+              "signals"
+            ]
+          },
+          "payload": {
+            "type": "object"
+          }
+        }
+      }
+    }
+  },
+  "required": [
+    "ops"
+  ],
+  "additionalProperties": false
+}

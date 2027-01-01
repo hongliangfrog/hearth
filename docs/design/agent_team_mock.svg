@@ -1,0 +1,139 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="780" height="850" viewBox="0 0 780 850" font-family="'PingFang SC','Noto Sans CJK SC','Microsoft YaHei',sans-serif">
+  <rect width="780" height="850" fill="#0F1420"/>
+
+  <!-- ============ 左：消息列表 ============ -->
+  <rect x="20" y="20" width="360" height="780" rx="32" fill="#1A2233" stroke="#2C3650"/>
+  <text x="44" y="50" font-size="13" fill="#CFD6E4">20:12</text>
+  <text x="40" y="102" font-size="26" font-weight="bold" fill="#F1F4FA">聊天</text>
+  <circle cx="300" cy="94" r="16" fill="#2A3346"/><text x="300" y="100" font-size="18" fill="#DDE3EE" text-anchor="middle">⌕</text>
+  <circle cx="342" cy="94" r="16" fill="#2A3346"/><text x="342" y="100" font-size="20" fill="#DDE3EE" text-anchor="middle">+</text>
+  <rect x="36" y="122" width="328" height="34" rx="17" fill="#252E42"/>
+  <text x="58" y="144" font-size="13" fill="#8B95A9">搜索聊天记录、智能体</text>
+
+  <!-- 行 1 大总管（置顶） -->
+  <rect x="20" y="166" width="360" height="62" fill="#1F2840"/>
+  <rect x="36" y="176" width="42" height="42" rx="10" fill="#5B8DEF"/><text x="57" y="204" font-size="18" fill="#fff" text-anchor="middle">总</text>
+  <circle cx="76" cy="178" r="8" fill="#6F8FD8"/><text x="76" y="182" font-size="10" fill="#fff" text-anchor="middle">1</text>
+  <text x="90" y="194" font-size="15" fill="#EEF2F8">大总管</text>
+  <text x="90" y="214" font-size="12.5" fill="#8E98AC">今天 3 件事：交物业费、儿子大提琴课…</text>
+  <text x="364" y="194" font-size="11" fill="#7D879B" text-anchor="end">07:30</text>
+
+  <!-- 行 2 群聊 -->
+  <rect x="36" y="238" width="42" height="42" rx="10" fill="#2A3346"/>
+  <rect x="39" y="241" width="17" height="17" rx="3" fill="#3FA66B"/><text x="47.5" y="254" font-size="10" fill="#fff" text-anchor="middle">健</text>
+  <rect x="58" y="241" width="17" height="17" rx="3" fill="#3BA9D9"/><text x="66.5" y="254" font-size="10" fill="#fff" text-anchor="middle">家</text>
+  <rect x="39" y="260" width="17" height="17" rx="3" fill="#5B8DEF"/><text x="47.5" y="273" font-size="10" fill="#fff" text-anchor="middle">总</text>
+  <rect x="58" y="260" width="17" height="17" rx="3" fill="#5A6B8C"/><text x="66.5" y="273" font-size="10" fill="#fff" text-anchor="middle">我</text>
+  <circle cx="76" cy="240" r="8" fill="#6F8FD8"/><text x="76" y="244" font-size="10" fill="#fff" text-anchor="middle">3</text>
+  <text x="90" y="256" font-size="15" fill="#EEF2F8">这周饮食安排（4）</text>
+  <text x="90" y="276" font-size="12.5" fill="#8E98AC">大总管：本周安排整理好了，等你确认</text>
+  <text x="364" y="256" font-size="11" fill="#7D879B" text-anchor="end">20:12</text>
+  <line x1="90" y1="290" x2="364" y2="290" stroke="#283148"/>
+
+  <!-- 行 3 健康营养师 -->
+  <rect x="36" y="300" width="42" height="42" rx="10" fill="#3FA66B"/><text x="57" y="328" font-size="18" fill="#fff" text-anchor="middle">健</text>
+  <circle cx="76" cy="302" r="8" fill="#6F8FD8"/><text x="76" y="306" font-size="10" fill="#fff" text-anchor="middle">1</text>
+  <text x="90" y="318" font-size="15" fill="#EEF2F8">健康营养师</text>
+  <text x="90" y="338" font-size="12.5" fill="#8E98AC">今天蔬菜少了点，晚饭加一盘绿叶菜？</text>
+  <text x="364" y="318" font-size="11" fill="#7D879B" text-anchor="end">20:05</text>
+  <line x1="90" y1="352" x2="364" y2="352" stroke="#283148"/>
+
+  <!-- 行 4 财务管家 -->
+  <rect x="36" y="362" width="42" height="42" rx="10" fill="#E3A13B"/><text x="57" y="390" font-size="18" fill="#fff" text-anchor="middle">财</text>
+  <text x="90" y="380" font-size="15" fill="#EEF2F8">财务管家</text>
+  <text x="90" y="400" font-size="12.5" fill="#8E98AC">这周软件订阅花了 220 元，比平时多</text>
+  <text x="364" y="380" font-size="11" fill="#7D879B" text-anchor="end">昨天</text>
+  <line x1="90" y1="414" x2="364" y2="414" stroke="#283148"/>
+
+  <!-- 行 5 事务秘书 -->
+  <rect x="36" y="424" width="42" height="42" rx="10" fill="#8E7CC3"/><text x="57" y="452" font-size="18" fill="#fff" text-anchor="middle">事</text>
+  <text x="90" y="442" font-size="15" fill="#EEF2F8">事务秘书</text>
+  <text x="90" y="462" font-size="12.5" fill="#8E98AC">物业费 11月25日前交，提前 3 天提醒你</text>
+  <text x="364" y="442" font-size="11" fill="#7D879B" text-anchor="end">昨天</text>
+  <line x1="90" y1="476" x2="364" y2="476" stroke="#283148"/>
+
+  <!-- 行 6 家庭管家 -->
+  <rect x="36" y="486" width="42" height="42" rx="10" fill="#3BA9D9"/><text x="57" y="514" font-size="18" fill="#fff" text-anchor="middle">家</text>
+  <text x="90" y="504" font-size="15" fill="#EEF2F8">家庭管家</text>
+  <text x="90" y="524" font-size="12.5" fill="#8E98AC">周三下午儿子大提琴课，记得带琴谱</text>
+  <text x="364" y="504" font-size="11" fill="#7D879B" text-anchor="end">周四</text>
+  <line x1="90" y1="538" x2="364" y2="538" stroke="#283148"/>
+
+  <!-- 行 7 学习教练 -->
+  <rect x="36" y="548" width="42" height="42" rx="10" fill="#26A69A"/><text x="57" y="576" font-size="18" fill="#fff" text-anchor="middle">学</text>
+  <text x="90" y="566" font-size="15" fill="#EEF2F8">学习教练</text>
+  <text x="90" y="586" font-size="12.5" fill="#8E98AC">《小岛经济学》读到 70 页，今晚续 20 分钟？</text>
+  <text x="364" y="566" font-size="11" fill="#7D879B" text-anchor="end">周三</text>
+  <line x1="90" y1="600" x2="364" y2="600" stroke="#283148"/>
+
+  <!-- 行 8 认知伙伴 -->
+  <rect x="36" y="610" width="42" height="42" rx="10" fill="#B072D6"/><text x="57" y="638" font-size="18" fill="#fff" text-anchor="middle">思</text>
+  <text x="90" y="628" font-size="15" fill="#EEF2F8">认知伙伴</text>
+  <text x="90" y="648" font-size="12.5" fill="#8E98AC">一个月前你写的「波动比水位危险」…</text>
+  <text x="364" y="628" font-size="11" fill="#7D879B" text-anchor="end">周二</text>
+  <line x1="90" y1="662" x2="364" y2="662" stroke="#283148"/>
+
+  <!-- 行 9 工作助理 -->
+  <rect x="36" y="672" width="42" height="42" rx="10" fill="#6D84A8"/><text x="57" y="700" font-size="18" fill="#fff" text-anchor="middle">工</text>
+  <text x="90" y="690" font-size="15" fill="#EEF2F8">工作助理</text>
+  <text x="90" y="710" font-size="12.5" fill="#8E98AC">周报草稿好了：3 个项目的进展</text>
+  <text x="364" y="690" font-size="11" fill="#7D879B" text-anchor="end">上周五</text>
+
+  <!-- 底部标签 -->
+  <path d="M20 740 H380 V768 A32 32 0 0 1 348 800 H52 A32 32 0 0 1 20 768 Z" fill="#161D2C" stroke="#2C3650"/>
+  <text x="56" y="776" font-size="12" fill="#7FA6F5" text-anchor="middle">聊天</text>
+  <text x="128" y="776" font-size="12" fill="#8B95A9" text-anchor="middle">Today</text>
+  <text x="200" y="776" font-size="12" fill="#8B95A9" text-anchor="middle">任务</text>
+  <text x="272" y="776" font-size="12" fill="#8B95A9" text-anchor="middle">我的</text>
+  <text x="344" y="776" font-size="12" fill="#8B95A9" text-anchor="middle">团队</text>
+
+  <!-- ============ 右：群聊 ============ -->
+  <rect x="400" y="20" width="360" height="780" rx="32" fill="#1A2233" stroke="#2C3650"/>
+  <text x="424" y="50" font-size="13" fill="#CFD6E4">20:12</text>
+  <text x="422" y="102" font-size="24" fill="#DDE3EE">‹</text>
+  <text x="580" y="100" font-size="16" font-weight="bold" fill="#F1F4FA" text-anchor="middle">这周饮食安排（4）</text>
+  <text x="740" y="100" font-size="18" fill="#DDE3EE" text-anchor="end">···</text>
+  <line x1="400" y1="118" x2="760" y2="118" stroke="#283148"/>
+
+  <rect x="456" y="130" width="248" height="22" rx="11" fill="#222B3D"/>
+  <text x="580" y="145" font-size="11" fill="#7D879B" text-anchor="middle">你邀请 健康营养师、家庭管家 加入了群聊</text>
+
+  <!-- 我 -->
+  <rect x="712" y="166" width="36" height="36" rx="8" fill="#5A6B8C"/><text x="730" y="190" font-size="14" fill="#fff" text-anchor="middle">我</text>
+  <rect x="472" y="166" width="232" height="94" rx="10" fill="#3E9B5E"/>
+  <text font-size="13" fill="#FFFFFF"><tspan x="484" y="187">这周想吃清淡点，周六</tspan><tspan x="484" y="206">还要陪老妈吃饭。</tspan><tspan x="484" y="225">@健康营养师 @家庭管家</tspan><tspan x="484" y="244">帮我安排下</tspan></text>
+
+  <!-- 健康营养师 -->
+  <rect x="412" y="276" width="36" height="36" rx="8" fill="#3FA66B"/><text x="430" y="300" font-size="14" fill="#fff" text-anchor="middle">健</text>
+  <text x="456" y="286" font-size="11" fill="#8E98AC">健康营养师</text>
+  <rect x="456" y="292" width="254" height="126" rx="10" fill="#2A3346"/>
+  <text font-size="13" fill="#E8ECF4"><tspan x="468" y="313">这周你记的 9 顿里 5 顿外卖，</tspan><tspan x="468" y="332">盐算下来每天约 8 克，偏多。</tspan><tspan x="468" y="351">周六那顿点清蒸鱼、豆腐、</tspan><tspan x="468" y="370">绿叶菜，老人家吃也合适。</tspan></text>
+  <text font-size="11" fill="#8E98AC"><tspan x="468" y="390">依据：中国居民膳食指南（2022）</tspan><tspan x="468" y="406">成年人每天食盐不超过 5 克</tspan></text>
+
+  <!-- 家庭管家 -->
+  <rect x="412" y="432" width="36" height="36" rx="8" fill="#3BA9D9"/><text x="430" y="456" font-size="14" fill="#fff" text-anchor="middle">家</text>
+  <text x="456" y="442" font-size="11" fill="#8E98AC">家庭管家</text>
+  <rect x="456" y="448" width="254" height="76" rx="10" fill="#2A3346"/>
+  <text font-size="13" fill="#E8ECF4"><tspan x="468" y="469">周六中午老妈有空，12:00 这顿</tspan><tspan x="468" y="488">我放进小结了，确认后记日程。</tspan><tspan x="468" y="507">周五晚上提醒你订座？</tspan></text>
+
+  <!-- 大总管小结 -->
+  <rect x="412" y="538" width="36" height="36" rx="8" fill="#5B8DEF"/><text x="430" y="562" font-size="14" fill="#fff" text-anchor="middle">总</text>
+  <text x="456" y="548" font-size="11" fill="#8E98AC">大总管 · 小结</text>
+  <rect x="456" y="554" width="290" height="152" rx="12" fill="#232C40" stroke="#36425C"/>
+  <text x="472" y="580" font-size="13.5" font-weight="bold" fill="#F1F4FA">本周安排</text>
+  <text x="472" y="604" font-size="12" fill="#D5DBE6">① 每晚看一眼饮食 · 健康营养师</text>
+  <text x="472" y="626" font-size="12" fill="#D5DBE6">② 周六 12:00 陪老妈吃饭 · 记进日程</text>
+  <text x="472" y="648" font-size="12" fill="#D5DBE6">③ 周五 18:00 提醒订座 · 事务秘书</text>
+  <rect x="472" y="664" width="120" height="30" rx="15" fill="#5B8DEF"/><text x="532" y="684" font-size="13" fill="#fff" text-anchor="middle">确认</text>
+  <rect x="604" y="664" width="120" height="30" rx="15" fill="#2F3A52"/><text x="664" y="684" font-size="13" fill="#DDE3EE" text-anchor="middle">改一下</text>
+
+  <!-- 输入栏 -->
+  <rect x="414" y="732" width="332" height="44" rx="22" fill="#252E42"/>
+  <circle cx="438" cy="754" r="14" fill="#34405A"/><text x="438" y="759" font-size="14" fill="#DDE3EE" text-anchor="middle">@</text>
+  <text x="462" y="759" font-size="13" fill="#8B95A9">说点什么…</text>
+  <circle cx="694" cy="754" r="14" fill="#34405A"/><text x="694" y="759" font-size="13" fill="#DDE3EE" text-anchor="middle">🎙</text>
+  <circle cx="726" cy="754" r="14" fill="#34405A"/><text x="726" y="760" font-size="18" fill="#DDE3EE" text-anchor="middle">+</text>
+
+  <text x="200" y="830" font-size="13" fill="#8B95A9" text-anchor="middle">消息列表：每位智能体一个会话，群聊用来商量一件事</text>
+  <text x="580" y="830" font-size="13" fill="#8B95A9" text-anchor="middle">群聊：被 @ 的才发言，大总管最后小结</text>
+</svg>

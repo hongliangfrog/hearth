@@ -1,0 +1,33 @@
+id: trip_plan
+title: 出行安排
+kinds: [trip]
+keywords: [高铁, 机票, 出差, 旅行, 行程, 酒店]
+needs:
+  - key: dest
+    ask: 去哪里？
+    type: text
+  - key: when
+    ask: 哪天出发？
+    type: date
+steps:
+  - id: itinerary
+    title: 整理行程
+    kind: auto
+    hint: 把去 {{dest}}、{{when}} 出发的交通和住宿信息整理成一条清晰的行程。
+    tools: [calendar_query, observations_read]
+  - id: conflicts
+    title: 检查日程冲突
+    kind: auto
+    hint: 检查出行时间和已有日程、家人安排有没有冲突。
+    tools: [calendar_query]
+  - id: remind
+    title: 出发前提醒
+    kind: auto
+    hint: 出发前一天提醒带证件和充电器，出发当天提前 2 小时提醒。
+    tools: [reminder_create]
+    dueOffsetDays: 1
+  - id: book
+    title: 订票订房
+    kind: handoff
+    hint: 订票和付款由你本人完成，我把方案和比价整理好。
+example: 下周二去上海出差

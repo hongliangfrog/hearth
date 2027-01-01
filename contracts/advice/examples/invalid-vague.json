@@ -1,0 +1,42 @@
+{
+  "summary": "出行前综合考虑、量力而行，保持良好心态最重要",
+  "because": [
+    "你之前提过带老人出门怕累着",
+    "一家人难得一起出去玩"
+  ],
+  "perspectives": [
+    {
+      "discipline": "travel",
+      "headline": "行程怎么安排",
+      "points": [
+        "出门在外注意安全",
+        "行程要合理安排一下"
+      ]
+    },
+    {
+      "discipline": "finance",
+      "headline": "钱怎么花",
+      "points": [
+        "花费要量力而行",
+        "视情况而定就好"
+      ]
+    },
+    {
+      "discipline": "health",
+      "headline": "身体方面",
+      "points": [
+        "提前做好准备呀",
+        "保持良好心态最要紧"
+      ]
+    }
+  ],
+  "tradeoffs": [
+    { "between": ["travel", "finance"], "text": "既要玩好又要省钱需要综合考虑" }
+  ],
+  "plan": [
+    { "step": "出发前做好准备", "who": "me" }
+  ],
+  "questions": [],
+  "replaced": [],
+  "evidence": []
+}

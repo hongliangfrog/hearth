@@ -1,0 +1,13 @@
+{
+  "deviceId": "dev-1a2b3c",
+  "ops": [
+    {
+      "opId": "dev-1a2b3c:audit:a-0003:1",
+      "hlc": "1761480000001-00000-dev-1a2b3c",
+      "tbl": "audit",
+      "pk": "a-0003",
+      "kind": "delete",
+      "row": null
+    }
+  ]
+}

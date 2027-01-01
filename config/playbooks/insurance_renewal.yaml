@@ -1,0 +1,33 @@
+id: insurance_renewal
+title: 续保
+kinds: [bill]
+keywords: [续保, 保险到期, 保单]
+needs:
+  - key: policy
+    ask: 是哪一份保险？（车险 / 医疗险 / 其他）
+    memoryHint: 保险
+    type: choice
+    choices: [车险, 医疗险, 其他]
+steps:
+  - id: find_policy
+    title: 找到保单和到期日
+    kind: auto
+    hint: 查记忆和短信里 {{policy}} 的保单号、到期日、去年的保费。
+    tools: [memory_search, observations_read]
+  - id: compare
+    title: 比较续保方案
+    kind: decide
+    question: 续保怎么办？
+    options: [原方案续保, 换方案, 先不续]
+    hint: 列出去年的保费和今年的报价，给出推荐和理由。
+  - id: remind
+    title: 到期前 7 天提醒
+    kind: auto
+    hint: 在到期前 7 天建提醒。
+    tools: [reminder_create]
+    dueOffsetDays: 7
+  - id: sign_pay
+    title: 你来签署和付款
+    kind: handoff
+    hint: 投保和付款只能你本人完成，我把材料准备好。
+example: 月底前续保

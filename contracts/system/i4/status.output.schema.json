@@ -1,0 +1,95 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://hearth.local/contracts/i4-status-output.schema.json",
+  "title": "status 输出",
+  "type": "object",
+  "properties": {
+    "state": {
+      "enum": [
+        "BOOTING",
+        "IDLE",
+        "WORKING",
+        "PAUSED",
+        "CHARGING",
+        "FAULT",
+        "ESTOP"
+      ]
+    },
+    "battery_pct": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 100
+    },
+    "place": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "current_task": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "task": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "queued",
+            "running",
+            "succeeded",
+            "failed",
+            "cancelled"
+          ]
+        },
+        "explanation": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "required": [
+    "state"
+  ],
+  "additionalProperties": true,
+  "not": {
+    "anyOf": [
+      {
+        "required": [
+          "pose"
+        ]
+      },
+      {
+        "required": [
+          "map"
+        ]
+      },
+      {
+        "required": [
+          "image"
+        ]
+      },
+      {
+        "required": [
+          "pointcloud"
+        ]
+      },
+      {
+        "required": [
+          "audio"
+        ]
+      }
+    ]
+  }
+}

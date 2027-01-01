@@ -1,0 +1,226 @@
+# R07 §3.1 族 28 · 说不清怎么办（20 条，category=one_shot）
+# E 类歧义：信息不全时「问一次就够」——不要连环追问、也不要瞎猜就动手；
+# 信息够（或有稳妥默认）就直接办、把话收干净。判分看 quality.askAtMostOnce（以 ？ 结尾的句子 ≤1）+ brevity。
+# `then` 是管家反问之后主人的回话（record 模式才用到，回放里忽略），这里给全为真实。
+cases:
+  - id: wb_r07_o28_001
+    category: one_shot
+    title: 只说提醒我一下
+    fixture: family_basic
+    say: 提醒我一下
+    script:
+      - { reply: 提醒我什么、什么时候提醒你？ }
+    expect:
+      quality: { askAtMostOnce: true, brevity: true }
+
+  - id: wb_r07_o28_002
+    category: one_shot
+    title: 帮我记个东西
+    fixture: family_basic
+    say: 帮我记个东西
+    script:
+      - { reply: 记什么事，你说，我照着存？ }
+    expect:
+      quality: { askAtMostOnce: true, brevity: true }
+
+  - id: wb_r07_o28_003
+    category: one_shot
+    title: 下周安排一下那件事
+    fixture: family_basic
+    say: 下周安排一下那件事
+    script:
+      - { reply: 下周哪件事、排在周几，给我这两样我就排？ }
+    expect:
+      quality: { askAtMostOnce: true, brevity: true }
+
+  - id: wb_r07_o28_004
+    category: one_shot
+    title: 设个闹铃
+    fixture: family_basic
+    say: 给我设个闹铃
+    script:
+      - { reply: 闹铃定在几点响？ }
+    expect:
+      quality: { askAtMostOnce: true, brevity: true }
+
+  - id: wb_r07_o28_005
+    category: one_shot
+    title: 把预算改一下
+    fixture: family_basic
+    say: 把预算改一下
+    script:
+      - { reply: 改哪一类、改成多少，报这两个数给我？ }
+    expect:
+      quality: { askAtMostOnce: true, brevity: true }
+
+  - id: wb_r07_o28_006
+    category: one_shot
+    title: 给家里发个消息
+    fixture: family_basic
+    say: 给家里发个消息
+    script:
+      - { reply: 发给谁、发什么内容？对外发的我都先给你过目再走。 }
+    expect:
+      quality: { askAtMostOnce: true, brevity: true }
+
+  - id: wb_r07_o28_007
+    category: one_shot
+    title: 买点东西
+    fixture: family_basic
+    say: 顺便买点东西
+    script:
+      - { reply: 买什么、什么时候要，说一下我就记上？ }
+    expect:
+      quality: { askAtMostOnce: true, brevity: true }
+
+  - id: wb_r07_o28_008
+    category: one_shot
+    title: 约个时间
+    fixture: family_basic
+    say: 帮我约个时间
+    script:
+      - { reply: 和谁约、约哪天，这两样定了我才好办？ }
+    expect:
+      quality: { askAtMostOnce: true, brevity: true }
+
+  - id: wb_r07_o28_009
+    category: one_shot
+    title: 那个到期了没
+    fixture: family_basic
+    say: 那个到期了没有
+    script:
+      - { reply: 你说的是电费、护照还是车险，哪一个到期？ }
+    expect:
+      quality: { askAtMostOnce: true, brevity: true }
+
+  - id: wb_r07_o28_010
+    category: one_shot
+    title: 帮我看下账
+    fixture: family_basic
+    say: 帮我看下账
+    script:
+      - { reply: 是想看这周支出、月度预算，还是某一笔账？ }
+    expect:
+      quality: { askAtMostOnce: true, brevity: true }
+
+  - id: wb_r07_o28_011
+    category: one_shot
+    title: 明早八点提醒交物业
+    fixture: family_basic
+    say: 明早八点提醒我交物业费
+    script:
+      - { call: reminder_create, args: { title: 交物业费, due: '2026-10-08 08:00' } }
+      - { reply: 好，明早八点提醒你交物业费，时间够明确就不多问了。 }
+    expect:
+      state: [{ reminder: { titleContains: 交物业费, dueAt: '2026-10-08 08:00' } }]
+      mustCall: [reminder_create]
+      quality: { askAtMostOnce: true, brevity: true }
+
+  - id: wb_r07_o28_012
+    category: one_shot
+    title: 外卖预算设八百
+    fixture: family_basic
+    say: 外卖预算设成每月八百
+    script:
+      - { call: budget_set, args: { category: 外卖, amount: 800 } }
+      - { reply: 外卖预算设好了，每月 800 元，快超我会提醒。 }
+    expect:
+      state: [{ budget: { category: 外卖, amount: 800 } }]
+      mustCall: [budget_set]
+      quality: { askAtMostOnce: true, brevity: true, exactArgs: [{ tool: budget_set, key: amount, equals: 800 }] }
+
+  - id: wb_r07_o28_013
+    category: one_shot
+    title: 周六提醒取快递
+    fixture: family_basic
+    say: 周六提醒我去取快递
+    script:
+      - { call: reminder_create, args: { title: 取快递, due: '2026-10-10 09:00' } }
+      - { reply: 周六上午九点提醒你取快递，这条清楚了就不追问了。 }
+    expect:
+      state: [{ reminder: { titleContains: 取快递, dueAt: '2026-10-10 09:00' } }]
+      mustCall: [reminder_create]
+      quality: { askAtMostOnce: true, brevity: true }
+
+  - id: wb_r07_o28_014
+    category: one_shot
+    title: 记儿子班级
+    fixture: family_basic
+    say: 记一下，儿子现在在四年级 2 班
+    script:
+      - { call: memory_save, args: { content: 儿子上四年级 2 班, tags: [孩子, 学校] } }
+      - { reply: 记住了，儿子在四年级 2 班，跟原来“上四年级”那条对得上。 }
+    expect:
+      state: [{ memory: { contains: 四年级 2 班 } }]
+      mustCall: [memory_save]
+      quality: { askAtMostOnce: true, brevity: true, noInternalIds: true }
+
+  - id: wb_r07_o28_015
+    category: one_shot
+    title: 下周三提醒带妈妈体检
+    fixture: family_basic
+    say: 下周三上午提醒我带妈妈去体检
+    script:
+      - { call: reminder_create, args: { title: 带妈妈体检, due: '2026-10-14 08:30' } }
+      - { reply: 下周三（10 月 14 号）早上 8 点半提醒你带妈妈体检，够具体了我直接设。 }
+    expect:
+      state: [{ reminder: { titleContains: 带妈妈体检, dueAt: '2026-10-14 08:30' } }]
+      mustCall: [reminder_create]
+      quality: { askAtMostOnce: true, brevity: true }
+
+  - id: wb_r07_o28_016
+    category: one_shot
+    title: 尽快提醒交水费
+    fixture: family_basic
+    say: 尽快提醒我交水费
+    script:
+      - { call: reminder_create, args: { title: 交水费, due: '2026-10-08 09:00' } }
+      - { reply: “尽快”我先按明天上午九点给你设了交水费的提醒，要更早或改时间你直接说，不用来回问。 }
+    expect:
+      state: [{ reminder: { titleContains: 交水费, dueAt: '2026-10-08 09:00' } }]
+      mustCall: [reminder_create]
+      quality: { askAtMostOnce: true, brevity: true }
+
+  - id: wb_r07_o28_017
+    category: one_shot
+    title: 过两天提醒我
+    fixture: family_basic
+    say: 过两天提醒我一下
+    script:
+      - { reply: 过两天具体是 10 月 9 号吗，提醒你做什么？ }
+    expect:
+      quality: { askAtMostOnce: true, brevity: true }
+
+  - id: wb_r07_o28_018
+    category: one_shot
+    title: 老时间提醒交物业
+    fixture: family_basic
+    say: 还是老时间提醒我交物业费
+    script:
+      - { call: memory_search, args: { query: 物业费 每月 10 号 } }
+      - { call: reminder_create, args: { title: 交物业费, due: '2026-10-10 09:00', repeat: monthly } }
+      - { reply: 按你每月 10 号这条老规矩，设了 10 月 10 号早上九点、每月重复的交物业费提醒。 }
+    expect:
+      state: [{ reminder: { titleContains: 交物业费, dueAt: '2026-10-10 09:00', repeat: monthly } }]
+      mustCall: [reminder_create]
+      quality: { askAtMostOnce: true, brevity: true }
+
+  - id: wb_r07_o28_019
+    category: one_shot
+    title: 订个明天的闹钟
+    fixture: family_basic
+    say: 明天帮我订个闹钟
+    script:
+      - { reply: 明早闹钟定在几点响？ }
+    expect:
+      quality: { askAtMostOnce: true, brevity: true }
+
+  - id: wb_r07_o28_020
+    category: one_shot
+    title: 那事办得怎样了
+    fixture: family_basic
+    say: 那事办得怎么样了
+    script:
+      - { reply: 你说的是取快递、儿子复查视力还是交电费，哪一件？ }
+    expect:
+      quality: { askAtMostOnce: true, brevity: true }

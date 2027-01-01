@@ -1,0 +1,95 @@
+{
+  "version": 2,
+  "description": "敏感信息规则（X4，唯一源头）。手机 PrivacyGuard.kt、hearthd packages/privacy/src/rules.ts、ai_faminy_llm core/services/hearth_rules.py 各自实现，三边用 cases.json 对拍。正则只用三种语言共同支持的子集：不用 \\b（改用显式环视）、不用命名组和 \\p{}。执行顺序 = 数组顺序。",
+  "rules": [
+    {
+      "id": "private_key_block",
+      "level": "secret",
+      "pattern": "-----BEGIN [A-Z ]*PRIVATE KEY-----[\\s\\S]*?-----END [A-Z ]*PRIVATE KEY-----",
+      "mask": "replace:[私钥已隐藏]",
+      "egress": { "home": "mask", "cloud": "mask" }
+    },
+    {
+      "id": "api_key_like",
+      "level": "secret",
+      "pattern": "(?<![A-Za-z0-9_])(?:sk-[A-Za-z0-9_-]{20,}|hth_[A-Za-z0-9_-]{20,}|ghp_[A-Za-z0-9]{30,}|AKIA[0-9A-Z]{16})(?![A-Za-z0-9_])",
+      "mask": "replace:[密钥已隐藏]",
+      "egress": { "home": "mask", "cloud": "mask" }
+    },
+    {
+      "id": "credential_assignment",
+      "level": "secret",
+      "pattern": "(?:密码|口令|支付密码|验证码|pin码|PIN|password|passwd|pwd|secret|api[_-]?key|token)\\s*[:：=是为]\\s*\\S{3,}",
+      "flags": "gi",
+      "mask": "value_hidden",
+      "egress": { "home": "mask", "cloud": "mask" }
+    },
+    {
+      "id": "cn_id_card",
+      "level": "secret",
+      "pattern": "(?<![0-9A-Za-z])[0-9]{17}[0-9Xx](?![0-9A-Za-z])",
+      "validate": "cn_id_checksum",
+      "mask": "keep_edges:3:2",
+      "egress": { "home": "mask", "cloud": "mask" }
+    },
+    {
+      "id": "bank_card",
+      "level": "secret",
+      "pattern": "(?<![0-9])(?:[0-9][ -]?){15,18}[0-9](?![0-9])",
+      "validate": "luhn",
+      "mask": "keep_edges:0:4",
+      "egress": { "home": "mask", "cloud": "mask" }
+    },
+    {
+      "id": "cn_mobile",
+      "level": "private",
+      "pattern": "(?<![0-9])(?:\\+?86[ -]?)?1[3-9][0-9]{9}(?![0-9])",
+      "egress": { "home": "pass", "cloud": "mask" },
+      "cloud_mask": "mobile_tail4"
+    },
+    {
+      "id": "email",
+      "level": "private",
+      "pattern": "[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}",
+      "egress": { "home": "pass", "cloud": "pass" }
+    },
+    {
+      "id": "cn_plate",
+      "level": "private",
+      "pattern": "[京津沪渝冀豫云辽黑湘皖鲁新苏浙赣鄂桂甘晋蒙陕吉闽贵粤青藏川宁琼][A-HJ-NP-Z][A-HJ-NP-Z0-9]{4,5}[A-HJ-NP-Z0-9挂学警港澳]",
+      "egress": { "home": "pass", "cloud": "pass" }
+    },
+    {
+      "id": "address",
+      "level": "private",
+      "pattern": "[\\u4e00-\\u9fa5]{2,}(?:路|街|道|巷|弄|小区|花园|公寓)[\\u4e00-\\u9fa50-9]*?[0-9]+(?:号|栋|幢|单元|室|楼)",
+      "egress": { "home": "pass", "cloud": "mask" },
+      "cloud_mask": "address_street",
+      "cloud_pattern": "([\\u4e00-\\u9fa5]{2,}(?:路|街|道|巷|弄|小区|花园|公寓))([0-9]+[A-Za-z]?(?:号院|号楼|号|栋|幢|座|单元|室|楼|层|期|弄)(?:-?[0-9]+[A-Za-z]?(?:号院|号楼|号|栋|幢|座|单元|室|楼|层|期|弄)?)*)"
+    },
+    {
+      "id": "personal_keywords",
+      "level": "private",
+      "pattern": "(?:我|我的|我们|我家|家里|老婆|老公|妻子|丈夫|儿子|女儿|孩子|父亲|母亲|爸爸|妈妈|爸|妈|岳父|岳母|公公|婆婆|爷爷|奶奶|外公|外婆)[^。！？\\n]{0,20}?(?:病|诊断|体检|血压|血糖|用药|药|过敏|怀孕|医院|工资|收入|存款|贷款|房贷|车贷|负债|欠款|余额|理财|保单|保险|账户|户口|住址|地址|身份证|护照|学校|班级|成绩|密码)",
+      "egress": { "home": "pass", "cloud": "pass" }
+    }
+  ],
+  "masks": {
+    "keep_edges:H:T": "先去掉空格和连字符，保留前 H 位和后 T 位，中间每位换成 *",
+    "value_hidden": "第一个 [:：=是为] 及其后空白保留，之后的值换成 [已隐藏]",
+    "replace:TEXT": "整段换成 TEXT",
+    "mobile_tail4": "整段换成 [手机尾号NNNN]；同一请求里后 4 位相同但号码不同的，依次加 #2、#3；同一号码始终同一记号",
+    "address_street": "按 cloud_pattern 匹配：第 1 组（到 路|街|道|巷|弄|小区|花园|公寓 为止）保留，第 2 组（门牌、楼栋、单元、室）换成 [门牌已隐藏]，不同门牌依次加 #2、#3"
+  },
+  "origins": {
+    "robot_sensor": { "cloud": "block" },
+    "camera": { "cloud": "block" },
+    "home_mic": { "cloud": "block" }
+  },
+  "markers": { "private_data": "[hearth:private]" },
+  "defaults": {
+    "tool_messages": "private",
+    "system_messages": "private",
+    "user_messages_without_match": "private"
+  }
+}

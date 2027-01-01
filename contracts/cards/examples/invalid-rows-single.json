@@ -1,0 +1,30 @@
+{
+  "topic": "rows.2026-10-only-one",
+  "tag": { "period": "today", "label": "对照表", "icon": "calendar" },
+  "tone": "blue",
+  "headline": "反例：rows 块只有一行",
+  "detail": "对照表至少 2 行才有意义（CARD_LIMITS.rows 的下限），只有一行应该写成 note。",
+  "blocks": [
+    {
+      "type": "rows",
+      "rows": [
+        {
+          "label": "周一",
+          "text": "女儿钢琴课 17:00 散",
+          "chip": { "text": "17:00", "urgency": "normal" }
+        }
+      ]
+    }
+  ],
+  "actions": [
+    { "label": "打开这周日程", "style": "primary", "do": { "kind": "open", "target": "calendar" } }
+  ],
+  "evidence": [
+    {
+      "label": "女儿钢琴课每周一下午",
+      "at": "2026-09-01",
+      "ref": { "kind": "memory", "id": "mem_7c31f0a2be58" }
+    }
+  ],
+  "priority": 0.4
+}

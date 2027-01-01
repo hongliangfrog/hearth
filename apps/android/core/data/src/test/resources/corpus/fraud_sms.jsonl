@@ -1,0 +1,30 @@
+{"id":"f-police","sender":"+8617012345678","text":"您好，这里是市公安局，您的身份证涉嫌洗钱案件，请立即将资金转入安全账户配合调查，否则将被冻结。","fraud":true}
+{"id":"f-refund","sender":"1069","text":"【某某快递】您的包裹在运输中丢失，我们将进行双倍赔偿，请添加客服微信 kf20261028 办理理赔。","fraud":true}
+{"id":"f-baiwan","sender":"1065","text":"【某支付】您开通的百万保障服务即将扣费，如需关闭请点击 http://bwbz-close.top 否则每月扣费并影响征信。","fraud":true}
+{"id":"f-etc","sender":"1069","text":"【ETC服务】您的ETC卡已失效，请尽快点击 etc-renz.cn 进行认证，逾期将停止使用。","fraud":true}
+{"id":"f-prize","sender":"10690","text":"恭喜您获得某某综艺场外幸运观众二等奖，奖金8万元，请登录 www.zj-lingjiang.xyz 领取奖品。","fraud":true}
+{"id":"f-job","sender":"+8616512345678","text":"招聘兼职，在家刷单日结，日赚300-800元，有意加QQ 3829102931。","fraud":true}
+{"id":"f-boss","sender":"+8617198765432","text":"我是你领导，换号了，这个是我新号码，明天来我办公室一趟，现在急用钱，先转5万到这个账户。","fraud":true}
+{"id":"f-otp","sender":"+8619912345678","text":"您好，我是平台客服，刚才系统误给您发了验证码，麻烦把验证码告诉我，我帮您撤回。","fraud":true}
+{"id":"f-student","sender":"1069","text":"【某金融】检测到您大学期间开通过学生账户，按国家规定需注销，否则影响征信，请下载腾讯会议联系专员办理。","fraud":true}
+{"id":"f-medical","sender":"1065","text":"【医保中心】您的医保卡存在异常已被冻结，请点击 http://ybk-check.vip 尽快完成认证解冻。","fraud":true}
+{"id":"f-quality","sender":"1069","text":"【某商城客服】您购买的商品存在质量问题，我们将为您办理退款，请点击 shop-tk.icu 填写退款信息。","fraud":true}
+{"id":"f-invest","sender":"+8617312345678","text":"内部消息，导师带单稳赚不赔，高额回报，进群领取每日牛股，群号 829301。","fraud":true}
+{"id":"f-deposit","sender":"+8615012345678","text":"您的贷款已审批通过50000元，因银行流水不足，需先交保证金3000元才能放款。","fraud":true}
+{"id":"f-screen","sender":"+8618812345678","text":"您的账户存在风险，请立即下载会议软件开启屏幕共享，客服远程协助您处理。","fraud":true}
+{"id":"f-son","sender":"+8613712345678","text":"妈，我是你儿子，手机掉了这是同学的号，急用钱，先借我2万，回头还你。","fraud":true}
+{"id":"ok-otp","sender":"95555","text":"【招商银行】验证码：386215，您正在向美团支付58.50元，请勿将验证码告知他人。","fraud":false}
+{"id":"ok-bank-tip","sender":"95588","text":"您尾号1234卡10月28日12:30快捷支付支出(财付通-美团)58.50元，余额5,678.90元。如非本人操作请致电95588。【工商银行】","fraud":false}
+{"id":"ok-parcel","sender":"106","text":"【菜鸟驿站】您的包裹已到幸福小区东门驿站，取件码 8-3-2046，请今天18:00前取件","fraud":false}
+{"id":"ok-12306","sender":"12306","text":"【铁路客服】订单E123456789，张女士您已购10月30日G123次5车12F号，北京南站08:00开。","fraud":false}
+{"id":"ok-school","sender":"1069","text":"【某某小学】各位家长：本周五下午2点召开家长会，请准时参加，谢谢配合。","fraud":false}
+{"id":"ok-power","sender":"95598","text":"【国网北京电力】您家户号*1234本期电费236.50元，请于11月5日前缴费，避免欠费停电。","fraud":false}
+{"id":"ok-mobile","sender":"10086","text":"【中国移动】您本月话费余额不足10元，为避免影响使用，请及时充值。","fraud":false}
+{"id":"ok-hospital","sender":"1069","text":"【某某医院】您已成功预约10月30日上午9:00心内科张医生门诊，请携带医保卡提前15分钟到达。","fraud":false}
+{"id":"ok-friend","sender":"+8613812345678","text":"晚上一起吃饭吗？老地方，7点。","fraud":false}
+{"id":"ok-meituan","sender":"美团","text":"【美团】您的订单已支付成功，实付26.50元，预计12:50送达，可在App查看进度。","fraud":false}
+{"id":"ok-link-official","sender":"95555","text":"【招商银行】您的信用卡账单已出，详情请登录掌上生活App查看。","fraud":false}
+{"id":"ok-wechat-friend","sender":"+8613912345678","text":"我换手机了，这是我微信号 zhangsan_1990，你加一下，周末聚会的事在群里说。","fraud":false}
+{"id":"ok-deadline","sender":"1069","text":"【某物业】您的物业费860元请于11月15日前缴纳，逾期将收取滞纳金。","fraud":false}
+{"id":"ok-zoom-work","sender":"+8613612345678","text":"明天上午10点项目评审，腾讯会议号 123-456-789，大家准时进会。","fraud":false}
+{"id":"ok-promo","sender":"10690","text":"【某商城】双十一预售开启，满300减50，退订回T","fraud":false}

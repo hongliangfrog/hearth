@@ -1,0 +1,156 @@
+# 目标宪章（docs/BUTLER_VISION.md 2.3）——管家的“灵魂文件”。
+# 复制为 config/goals.yaml 后按你家的情况修改。它属于你的家庭，换模型、换智能体框架都原样保留。
+#
+# 层级（tier）：
+#   focus   重点：主动分析、主动建议、按节奏汇报。同一时间最多 maxFocus 个。
+#   watch   守望：平时安静，出现异常或临近截止时才出声。
+#   dormant 休眠：暂不行动。requires 中的能力全部达标后，管家会主动提议唤醒。
+#
+# requires 可用的能力见 packages/goals/src/capabilities.ts；
+# 模型类能力需要通过 evals/capabilities 的评测才算可用（pnpm hearthd eval capabilities）。
+#
+# links：这个目标关心哪些事——事务类型（parcel / bill / trip / appointment）、
+# 消费类别（餐饮 / 交通 / 购物 / 居家 / 医疗 / 教育 / 娱乐 / 转账 / 其他）、关键词。
+
+version: 1
+maxFocus: 5
+
+goals:
+  # ---------------- 第一批重点：现在就能做好 ----------------
+  - id: money.bills
+    title: 不错过任何还款日和缴费
+    why: 逾期影响征信，还有滞纳金
+    domain: money
+    tier: focus
+    does:
+      - 汇总所有信用卡、花呗、房贷的还款日，提前提醒
+      - 收到还款成功短信后自动结案
+      - 水电燃气物业宽带到期提醒
+    sources: [sms, notification]
+    requires: [extract.sms_notification, reminder.schedule]
+    links: { matterKinds: [bill], keywords: [还款, 账单, 缴费, 欠费] }
+    autonomy: { remind: auto, open_bank_app: auto, pay: human }
+    report: { cadence: weekly, immediate: [还款日当天仍未还款] }
+
+  - id: money.tracking
+    title: 清楚每一笔钱花在哪
+    why: 心里有数，才谈得上控制
+    domain: money
+    tier: focus
+    does:
+      - 从银行短信和支付通知自动记账并分类
+      - 每周告诉你花了多少、比平时多还是少、主要花在哪
+    sources: [sms, notification]
+    requires: [extract.sms_notification, finance.categorize]
+    links: { spendCategories: [餐饮, 交通, 购物, 居家, 娱乐, 其他] }
+    autonomy: { record: auto }
+    report: { cadence: weekly }
+
+  - id: money.anomaly
+    title: 发现异常扣费和没用的订阅
+    domain: money
+    tier: focus
+    does:
+      - 陌生商户、大额支出立即提醒
+      - 识别自动续费，列出可能已经不用的会员
+    sources: [sms, notification, usage]
+    requires: [extract.sms_notification]
+    links: { keywords: [自动续费, 连续包月, 会员] }
+    autonomy: { alert: auto, cancel_subscription: suggest }
+    report: { cadence: monthly, immediate: [单笔支出超过 2000 元] }
+
+  - id: time.nothing_forgotten
+    title: 重要的事不被遗忘
+    why: 把记事的负担交给管家
+    domain: time
+    tier: focus
+    does:
+      - 从短信和通知中捕捉快递、行程、预约，自动变成待办
+      - 每天早上一份简报：今天要做什么
+      - 出发、就诊前一晚提醒要带的东西
+    sources: [sms, notification, calendar]
+    requires: [extract.sms_notification, reminder.schedule, briefing.daily]
+    links: { matterKinds: [parcel, trip, appointment] }
+    autonomy: { remind: auto, add_calendar: suggest }
+    report: { cadence: daily }
+
+  # ---------------- 守望：平时安静，有事才说 ----------------
+  - id: health.checkups
+    title: 全家定期体检、就医一次办好
+    domain: health
+    tier: watch
+    does: [挂号成功后提醒带证件和医保卡, 提醒每年体检]
+    sources: [sms, notification]
+    requires: [extract.sms_notification]
+    links: { matterKinds: [appointment], spendCategories: [医疗], keywords: [医院, 挂号, 体检] }
+
+  - id: kids.school_notices
+    title: 学校通知和缴费不遗漏
+    domain: kids
+    tier: watch
+    does: [家长会、放假、缴费通知自动进待办]
+    sources: [notification]
+    requires: [extract.sms_notification]
+    links: { spendCategories: [教育], keywords: [家长会, 学校, 班主任, 放假] }
+
+  - id: home.maintenance
+    title: 家电、车辆按时保养
+    domain: home
+    tier: watch
+    does: [按周期提醒保养、年检、续保]
+    sources: [manual, sms]
+    requires: [reminder.schedule]
+    links: { keywords: [保养, 年检, 滤芯, 续保] }
+
+  - id: safety.fraud
+    title: 防诈骗
+    domain: safety
+    tier: watch
+    does: [识别可疑短信和链接并提醒]
+    sources: [sms]
+    requires: [extract.sms_notification]
+    links: { keywords: [中奖, 退款专员, 安全账户, 刷单] }
+    report: { cadence: none, immediate: [收到疑似诈骗短信] }
+
+  # ---------------- 休眠：等待能力成熟 ----------------
+  - id: money.weekly_review
+    title: 每周一份有见解的财务周报
+    domain: money
+    tier: watch
+    does: [分析支出变化的原因，给出具体可执行的建议]
+    sources: [sms, notification]
+    requires: [summarize.weekly]
+    links: { spendCategories: [餐饮, 交通, 购物, 居家, 娱乐] }
+
+  - id: kids.math
+    title: 孩子数学期末稳定在 90 分以上
+    why: 明年升初中，基础要打牢
+    domain: kids
+    tier: dormant
+    does:
+      - 分析作业和试卷照片中的错题，按知识点统计薄弱环节
+      - 整理错题本，生成同类练习，隔一段时间安排复习
+      - 每周日给爸妈发学习周报
+    measures: [单元测验分数, 每周错题数量, 错题类型分布]
+    sources: [photos, share]
+    requires: [ocr.handwriting, reasoning.math_error_analysis]
+    links: { keywords: [作业, 试卷, 错题, 数学] }
+    autonomy: { mistake_book: auto, practice_generate: auto, enroll_class: suggest, payment: human }
+    report: { cadence: weekly, immediate: [成绩比上次下降 10 分以上] }
+
+  - id: health.reports
+    title: 看懂体检报告，关注需要复查的指标
+    domain: health
+    tier: dormant
+    does: [整理指标、对比往年、标出需复查项]
+    sources: [photos, share]
+    requires: [vision.document, reasoning.medical_report]
+    links: { keywords: [体检报告, 化验单] }
+
+  - id: info.decisions
+    title: 大事决策前帮我把资料查清楚
+    domain: info
+    tier: dormant
+    does: [买车、择校、装修时整理资料和对比]
+    sources: [share]
+    requires: [agent.long_horizon]

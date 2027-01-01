@@ -1,0 +1,27 @@
+{
+  "schema": "hearth.pack/1",
+  "kind": "gguf-model",
+  "id": "qwen3.5-2b",
+  "version": "m-20261020-1",
+  "builtAt": "2026-10-20T10:00:00+00:00",
+  "producer": "ai_faminy_llm@b5432c9",
+  "gate": {
+    "status": "experimental"
+  },
+  "sensitivity": "family",
+  "model": {
+    "base": "Qwen3.5-2B",
+    "quant": "Q4_K_M",
+    "ctx": 4096,
+    "minRamGb": 6
+  },
+  "files": [
+    {
+      "role": "llm",
+      "name": "qwen3.5-2b-q4_k_m.gguf",
+      "bytes": 1280000000,
+      "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "url": "https://example.invalid/qwen3.5-2b-q4_k_m.gguf"
+    }
+  ]
+}

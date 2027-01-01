@@ -1,0 +1,22 @@
+{
+  "name": "@hearth/workbench",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Work_Bench 评测台：真工具管线 + 假设备 + 回放模型，按用例评分（docs/R05_PLAN.md W5）",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@hearth/butler": "workspace:*",
+    "@hearth/core": "workspace:*",
+    "@hearth/engine": "workspace:*",
+    "@hearth/gateway": "workspace:*",
+    "@hearth/mcp-server": "workspace:*",
+    "@hearth/playbooks": "workspace:*",
+    "@hearth/policy": "workspace:*",
+    "@hearth/store": "workspace:*",
+    "yaml": "2.7.0",
+    "zod": "3.25.76"
+  }
+}

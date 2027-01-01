@@ -1,0 +1,20 @@
+{"id":"pingan-out","sender":"95511","text":"【平安银行】您尾号1234的账户于10月28日12:30通过美团支付消费人民币45.00元，可用余额3,210.50元。","expect":"txn","dir":"out","cents":4500}
+{"id":"ceb-cc-out","sender":"95595","text":"【光大银行】尊敬的客户，您尾号1234的信用卡10月28日20:11在饿了么交易人民币36.80元。","expect":"txn","dir":"out","cents":3680}
+{"id":"hxb-in","sender":"95577","text":"【华夏银行】您的账户1234于10月28日14:22转入人民币800.00元，余额4,010.50元，对方户名李某。","expect":"txn","dir":"in","cents":80000}
+{"id":"cgb-cc-out","sender":"95508","text":"【广发银行】您尾号1234广发卡10月28日22:05消费人民币199.00元，商户：某某电器。","expect":"txn","dir":"out","cents":19900}
+{"id":"bob-out","sender":"95526","text":"【北京银行】您尾号1234账户10月28日09:40支付宝快捷支付支出15.00元，余额2,995.50元。","expect":"txn","dir":"out","cents":1500}
+{"id":"mybank-in","sender":"网商银行","text":"【网商银行】您的余利宝转入1,000.00元已到账。","expect":"txn","dir":"in","cents":100000}
+{"id":"jdpay-out","sender":"京东支付","text":"京东支付 付款成功 ¥129.00 京东商城订单","expect":"txn","dir":"out","cents":12900}
+{"id":"unionpay-out","sender":"云闪付","text":"云闪付 支付成功 ¥22.00 某某面馆","expect":"txn","dir":"out","cents":2200}
+{"id":"wx-transfer-out","sender":"微信支付","text":"微信支付 转账成功 ¥500.00 转给：张某","expect":"txn","dir":"out","cents":50000}
+{"id":"ali-in-red","sender":"支付宝","text":"支付宝 你收到一笔88.00元的收款，付款方：某某店铺","expect":"txn","dir":"in","cents":8800}
+{"id":"icbc-refund","sender":"95588","text":"您尾号1234卡10月28日15:02快捷支付退款(财付通-拼多多)39.90元，余额5,706.80元。【工商银行】","expect":"txn","dir":"in","cents":3990}
+{"id":"ccb-cc-bill","sender":"95533","text":"【建设银行】您尾号1234的龙卡信用卡本期账单人民币1,888.00元，最低还款188.80元，还款日11月12日。","expect":"bill"}
+{"id":"gas-due","sender":"96777","text":"【某燃气】您家本期燃气费128.40元，请于11月10日前缴纳，逾期将影响用气。","expect":"bill"}
+{"id":"otp-wx","sender":"微信支付","text":"【微信支付】验证码 552310，用于支付 199.00 元，5分钟内有效。","expect":"none"}
+{"id":"otp-cmb-cc","sender":"95555","text":"【招商银行】您尾号1234信用卡在某商户消费人民币199.00元需验证，验证码：771234，请勿泄露。","expect":"none"}
+{"id":"refused","sender":"95588","text":"您尾号1234卡10月28日12:30快捷支付交易58.50元未成功，原因：超过单笔限额。【工商银行】","expect":"none"}
+{"id":"cc-autopay-ok","sender":"95555","text":"【招商银行】您尾号1234信用卡已还清本期账单，感谢您的使用。","expect":"none"}
+{"id":"bank-ad","sender":"95555","text":"【招商银行】理财新品7日年化2.8%，起购1元，详询掌上生活，退订回T","expect":"none"}
+{"id":"bill-reminder-wx","sender":"微信支付","text":"微信支付 你的信用卡还款提醒：尾号1234信用卡应还2,345.00元，最后还款日11月9日","expect":"bill"}
+{"id":"coupon-pay","sender":"美团","text":"【美团】订单已支付成功，实付26.50元，预计12:50送达","expect":"txn","dir":"out","cents":2650}

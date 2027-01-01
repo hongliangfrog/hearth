@@ -1,0 +1,108 @@
+# 模型来源注册表。复制为 config/models.yaml 后按你的硬件修改。
+#
+# 信任区（zone）决定能处理什么内容：
+#   home        家里的机器（Hearth 主机、家里另一台显卡电脑）   可处理个人数据
+#   device      手机端侧（P2）                                   可处理个人数据
+#   self_remote 你自己租的 GPU 云服务器                          默认按 cloud 处理；trustedAsHome: true 才视为 home
+#   cloud       云端 API                                         只处理不含个人信息的内容
+#
+# 型号名（name）请按实际部署填写，这里只是示例。
+
+providers:
+  # Hearth 主机上的 Ollama（使用 deploy/docker-compose.yaml 部署时改为 http://ollama:11434/v1）
+  - id: hub-ollama
+    kind: openai_compatible
+    baseUrl: http://127.0.0.1:11434/v1
+    zone: home
+    concurrency: 1
+
+  # 家里另一台带显卡的电脑（Ollama / llama.cpp server / vLLM / LM Studio 均可）
+  # - id: gpu-pc
+  #   kind: openai_compatible
+  #   baseUrl: http://192.168.1.20:11434/v1
+  #   zone: home
+  #   apiKeyRef: env:GPU_PC_API_KEY
+  #   concurrency: 1
+  #   wakeOnLan:
+  #     mac: "AA:BB:CC:DD:EE:FF"
+
+  # 阿里云百炼 千问（OpenAI 兼容）。家里没有强显卡时作为主力模型。
+  # allowPrivate: true 表示主人同意由它处理家庭数据（验证码等 secret 仍会打码，全部请求写审计与出网记录）；
+  # 不同意时删掉这一行，个人信息仍只走家里的模型。
+  - id: qwen
+    kind: openai_compatible
+    baseUrl: https://dashscope.aliyuncs.com/compatible-mode/v1
+    zone: cloud
+    allowPrivate: true
+    apiKeyRef: env:QWEN_API_KEY
+    concurrency: 4
+    timeoutMs: 120000
+
+  # 云端 API
+  - id: deepseek
+    kind: openai_compatible
+    baseUrl: https://api.deepseek.com/v1
+    zone: cloud
+    apiKeyRef: env:DEEPSEEK_API_KEY
+    concurrency: 4
+    # 每月 token 上限，超出后不再使用
+    monthlyTokenBudget: 5000000
+
+models:
+  # 日常对话：关闭深度思考，秒级响应
+  - id: qwen-fast
+    provider: qwen
+    name: qwen-plus
+    caps: { tools: true, vision: false, ctx: 131072 }
+    extraBody: { enable_thinking: false }
+
+  # 复杂任务（复盘、规划、交代的事）：开启深度思考
+  - id: qwen-think
+    provider: qwen
+    name: qwen-plus
+    caps: { tools: true, vision: false, ctx: 131072 }
+    extraBody: { enable_thinking: true }
+
+  # 看图（票据、通知截图、作业）
+  - id: qwen-vision
+    provider: qwen
+    name: qwen-vl-plus
+    caps: { tools: false, vision: true, ctx: 32768 }
+
+  # 语义记忆：文本向量，只用于记忆检索
+  - id: qwen-embed
+    provider: qwen
+    name: text-embedding-v4
+    caps: { embedding: true, ctx: 8192 }
+    extraBody: { dimensions: 1024 }
+
+  - id: local-main
+    provider: hub-ollama
+    name: qwen3:14b
+    caps: { tools: true, vision: false, ctx: 32768 }
+
+  # - id: local-big
+  #   provider: gpu-pc
+  #   name: qwen3:32b
+  #   caps: { tools: true, vision: false, ctx: 32768 }
+
+  - id: cloud-chat
+    provider: deepseek
+    name: deepseek-chat
+    caps: { tools: true, vision: false, ctx: 65536 }
+
+# 引擎只看到这些虚拟模型名。prefer 为候选顺序，路由时按信任区、能力、预算、健康状态过滤。
+aliases:
+  hearth-auto:
+    prefer: [qwen-fast, local-main, cloud-chat]
+  hearth-local:
+    prefer: [local-main]
+  hearth-fast:
+    prefer: [qwen-fast, local-main]
+  hearth-think:
+    prefer: [qwen-think, qwen-fast, local-main]
+  # 图片交给管家：优先家里的视觉模型，没有时用千问视觉（需要 allowPrivate）
+  hearth-vision:
+    prefer: [qwen-vision]
+
+defaultAlias: hearth-auto

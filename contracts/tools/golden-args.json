@@ -1,0 +1,50 @@
+[
+  { "tool": "reminder_create", "args": { "title": "交物业费", "due": "2026-10-01 09:00" }, "valid": true },
+  { "tool": "reminder_create", "args": { "title": "交物业费", "due": "2026-10-01 09:00", "repeat": "weekly" }, "valid": true },
+  { "tool": "reminder_create", "args": { "title": "交物业费", "due": "2026-10-01 09:00", "note": "带身份证" }, "valid": true },
+  { "tool": "reminder_create", "args": { "title": "交物业费", "due": "2026-10-01 09:00", "source": "offline" }, "valid": true },
+  { "tool": "reminder_create", "args": { "title": "", "due": "2026-10-01 09:00" }, "valid": false },
+  { "tool": "reminder_create", "args": { "due": "2026-10-01 09:00" }, "valid": false },
+  { "tool": "reminder_create", "args": { "title": "吃药" }, "valid": false },
+  { "tool": "reminder_create", "args": { "title": "吃药", "due": "明天" }, "valid": false },
+  { "tool": "reminder_create", "args": { "title": "吃药", "due": "2026-10-01 09:00", "repeat": "每小时" }, "valid": false },
+  { "tool": "reminder_create", "args": { "title": "吃药", "due": 20261001 }, "valid": false },
+  { "tool": "reminder_create", "args": { "title": "吃药", "due": "2026-10-01 09:00", "note": 123 }, "valid": false },
+  { "tool": "memory_save", "args": { "content": "老婆对芒果过敏" }, "valid": true },
+  { "tool": "memory_save", "args": { "content": "过敏" }, "valid": true },
+  { "tool": "memory_save", "args": { "content": "老婆对芒果过敏", "tags": ["健康", "家人"] }, "valid": true },
+  { "tool": "memory_save", "args": { "content": "老婆对芒果过敏", "shared": true }, "valid": true },
+  { "tool": "memory_save", "args": { "content": "过" }, "valid": false },
+  { "tool": "memory_save", "args": { "content": "" }, "valid": false },
+  { "tool": "memory_save", "args": {}, "valid": false },
+  {
+    "tool": "memory_save",
+    "args": { "content": "老婆对芒果过敏", "tags": ["健康", "家人", "偏好", "常用", "户号", "备用"] },
+    "valid": false
+  },
+  { "tool": "memory_save", "args": { "content": "老婆对芒果过敏", "shared": "true" }, "valid": false },
+  { "tool": "memory_save", "args": { "content": "老婆对芒果过敏", "tags": "健康" }, "valid": false },
+  { "tool": "matter_create", "args": { "title": "交研学费" }, "valid": true },
+  { "tool": "matter_create", "args": { "title": "交研学费", "due": "2026-10-08 20:00" }, "valid": true },
+  {
+    "tool": "matter_create",
+    "args": {
+      "title": "打疫苗",
+      "steps": ["网上预约", "准备疫苗本", "出发前提醒"]
+    },
+    "valid": true
+  },
+  { "tool": "matter_create", "args": { "title": "交" }, "valid": false },
+  { "tool": "matter_create", "args": { "title": "交研学费", "due": "10月8日" }, "valid": false },
+  { "tool": "matter_create", "args": { "title": "交研学费", "steps": [""] }, "valid": false },
+  { "tool": "matter_create", "args": { "title": "交研学费", "steps": ["约"] }, "valid": false },
+  {
+    "tool": "matter_create",
+    "args": {
+      "title": "打疫苗",
+      "steps": ["网上预约", "准备疫苗本", "出发前提醒", "打完电话", "寄出材料", "记录花费", "确认回执"]
+    },
+    "valid": false
+  },
+  { "tool": "matter_create", "args": { "title": "交研学费", "detail": 380 }, "valid": false }
+]

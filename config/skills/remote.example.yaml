@@ -1,0 +1,9 @@
+# 远程 MCP 服务（Streamable HTTP）。例如部署在家里 NAS 上的智能家居或文件服务。
+id: home-assistant
+title: 智能家居
+kind: mcp-http
+url: http://127.0.0.1:8123/mcp_server/sse
+tools:
+  HassTurnOn: { effects: [local], title: 打开设备 }
+  HassTurnOff: { effects: [local], title: 关闭设备 }
+  GetLiveContext: { effects: [read], title: 查看设备状态 }

@@ -1,0 +1,27 @@
+{
+  "topic": "money.2026-10-month-review",
+  "tag": { "period": "month", "label": "钱", "icon": "wallet" },
+  "tone": "green",
+  "headline": "这个月的支出比上个月多了不少，主要涨在通勤和周末外出这两项上，其他基本持平，整体还在预算里面",
+  "detail": "反例：headline 超过 40 字，CardService 必须拒收并让引擎重写，不做截断。",
+  "blocks": [
+    {
+      "type": "metrics",
+      "items": [
+        { "label": "本月支出", "value": "8,420 元", "trend": "up" },
+        { "label": "通勤", "value": "1,180 元", "trend": "up" }
+      ]
+    }
+  ],
+  "actions": [
+    { "label": "看这个月的账", "style": "primary", "do": { "kind": "open", "target": "money" } }
+  ],
+  "evidence": [
+    {
+      "label": "本月账目汇总",
+      "at": "2026-10-09",
+      "ref": { "kind": "txn", "id": "txn_7c41e0b9d2a5" }
+    }
+  ],
+  "priority": 0.5
+}

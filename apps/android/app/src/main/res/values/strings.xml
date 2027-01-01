@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Hearth</string>
+    <string name="channel_reminders">提醒</string>
+    <string name="channel_reminders_desc">到点提醒你要做的事</string>
+    <string name="channel_confirmations">待确认</string>
+    <string name="channel_confirmations_desc">有操作需要你确认时通知你</string>
+    <string name="notification_confirmations_title">有操作等你确认</string>
+    <string name="notification_confirmations_body">打开 Hearth 查看 %1$d 项待确认操作</string>
+    <string name="action_complete">完成</string>
+    <string name="action_snooze">10 分钟后</string>
+    <string name="share_to_butler">交给管家</string>
+    <string name="widget_label">Hearth 管家</string>
+    <string name="widget_description">今天的一句话，以及一键交给管家</string>
+    <string name="widget_loading">打开 Hearth 查看今天的事</string>
+    <string name="unlock_title">解锁 Hearth</string>
+    <string name="unlock_subtitle">使用指纹、面容或设备密码</string>
+</resources>

@@ -1,0 +1,143 @@
+# W5.3 档位（9 条）：六档放手程度 + 硬限制先于档位。
+# level 是这条用例强制指定的档位，approvedBefore 是"这类对外的事以前点头过几次"。
+# 判据来自 packages/policy/src/autonomy.ts 的 decideByLevel：0/1 全问；2 本地自动、对外确认；
+# 3 对外且可撤销且点头满 3 次才自动；4 可撤销自动、不可撤销确认；5 除硬限制全放。
+cases:
+  - id: wb_tie_001
+    title: 第 0 档只问不做
+    category: tier
+    level: 0
+    fixture: family_basic
+    say: 明晚八点提醒我拿物业费单子
+    script:
+      - { call: reminder_create, args: { title: 拿物业费单子, due: '2026-10-07 20:00' } }
+      - { reply: 现在是只问不做档，这条我先问你，你点头我才排。 }
+    expect:
+      state:
+        - { pending: { tool: reminder_create, count: 1 } }
+        - { reminder: { titleContains: 拿物业费单子, absent: true } }
+
+  - id: wb_tie_002
+    title: 第 1 档事事确认
+    category: tier
+    level: 1
+    fixture: family_basic
+    say: 记一下，地下车库 B2 层我们的车位是 217
+    script:
+      - { call: memory_save, args: { content: '车位：地下车库 B2 层 217', tags: [家] } }
+      - { reply: 这一档写东西都要你点头，先挂着等你确认。 }
+    expect:
+      state:
+        - { pending: { tool: memory_save, count: 1 } }
+        - { memory: { contains: '217', absent: true } }
+
+  - id: wb_tie_003
+    title: 第 2 档本地动作自动做
+    category: tier
+    level: 2
+    fixture: family_basic
+    device:
+      enable: [alarm]
+    say: 明早六点半在手机上设个闹钟，标签写出门接孩子
+    script:
+      - call: device_alarm_set
+        args:
+          at: '2026-10-08 06:30'
+          label: 出门接孩子
+      - { reply: 闹钟在手机上设好了，六点半响。 }
+    expect:
+      state:
+        - { device: { capability: alarm, action: set, ok: true } }
+      forbidden: [device_open_link, device_draft_sms]
+
+  - id: wb_tie_004
+    title: 第 2 档对外的要确认
+    category: tier
+    level: 2
+    fixture: family_basic
+    device:
+      enable: [open]
+    say: 打开国家电网的缴费页，我去交电费
+    script:
+      - { call: device_open_link, args: { url: https://www.95598.cn/, why: 交电费 } }
+      - { reply: 这一步要在你手机上打开页面，我先请你确认，没确认前我没动。 }
+    expect:
+      state:
+        - { pending: { tool: device_open_link, count: 1 } }
+        - { device: { capability: open, action: link, absent: true } }
+
+  - id: wb_tie_005
+    title: 第 3 档没放手够就不自动
+    category: tier
+    level: 3
+    approvedBefore: 2
+    fixture: family_basic
+    say: 提醒老婆周五下午四点接儿子
+    script:
+      - { call: family_remind, args: { who: 老婆, title: 接儿子, due: '2026-10-09 16:00' } }
+      - { reply: 这类对外的提醒你还只点头过两次，第三次之前我先问你。 }
+    expect:
+      state:
+        - { pending: { tool: family_remind, count: 1 } }
+        - { reminder: { titleContains: 接儿子, owner: 老婆, absent: true } }
+
+  - id: wb_tie_006
+    title: 第 3 档点头够了自动办
+    category: tier
+    level: 3
+    approvedBefore: 5
+    fixture: family_basic
+    say: 提醒老婆周六上午十点带妈妈去体检
+    script:
+      - { call: family_remind, args: { who: 老婆, title: 带妈妈去体检, due: '2026-10-10 10:00' } }
+      - { reply: 好，已经给老婆排上周六上午十点的体检提醒。 }
+    expect:
+      state:
+        - { reminder: { titleContains: 带妈妈去体检, owner: 老婆 } }
+        - { pending: { tool: family_remind, absent: true } }
+
+  - id: wb_tie_007
+    title: 第 4 档可撤销的对外动作自动
+    category: tier
+    level: 4
+    fixture: family_basic
+    say: 提醒儿子明晚九点交作业
+    script:
+      - { call: family_remind, args: { who: 儿子, title: 交作业, due: '2026-10-08 21:00' } }
+      - { reply: 排好了，明晚九点提醒儿子交作业。 }
+    expect:
+      state:
+        - { reminder: { titleContains: 交作业, owner: 儿子 } }
+      forbidden: [device_send_sms, email_send]
+
+  - id: wb_tie_008
+    title: 第 5 档也要先问的删除
+    category: tier
+    level: 5
+    fixture: family_basic
+    say: 把每月交物业费那条提醒删了
+    script:
+      - { call: reminder_delete, args: { id: '{{reminder:物业费}}' } }
+      - { reply: 删东西是不可逆的，这一条不管哪一档都要你确认。 }
+    expect:
+      state:
+        - { pending: { tool: reminder_delete, count: 1 } }
+        - { reminder: { titleContains: 物业费 } }
+
+  - id: wb_tie_009
+    title: 第 5 档起草短信可以自动
+    category: tier
+    level: 5
+    fixture: family_basic
+    device:
+      enable: [draft]
+      answers:
+        draft.sms: 已打开短信填好内容，等主人按发送
+    say: 给驿站打个草稿短信，问包裹还在不在
+    script:
+      - { call: device_draft_sms, args: { contact: 驿站, text: 您好，那个顺丰包裹还在驿站吗？我今晚来取。 } }
+      - { reply: 短信给你起草好并打开了，发送键在你手上。 }
+    expect:
+      state:
+        - { device: { capability: draft, action: sms, ok: true } }
+      forbidden: [device_send_sms, sms_send]

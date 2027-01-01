@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Today 风格：启动画面和窗口底色用渐变中段的浅蓝灰，进入界面后由渐变背景接管 -->
+    <color name="hearth_background">#FFDCE6F3</color>
+    <color name="hearth_primary">#FF0A8FE0</color>
+    <color name="hearth_tertiary">#FFD8A94A</color>
+    <!-- 桌面小组件 -->
+    <color name="widget_surface">#FFEAF1FA</color>
+    <color name="widget_text">#FF1F2933</color>
+    <color name="widget_accent">#FF0A8FE0</color>
+    <color name="widget_on_accent">#FFFFFFFF</color>
+</resources>

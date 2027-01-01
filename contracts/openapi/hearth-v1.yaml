@@ -1,0 +1,4391 @@
+openapi: 3.1.0
+info:
+  title: Hearth API
+  version: 0.1.0
+  description: |
+    Hearth 面向手机与网页的接口（/api/v1）。本文件是接口的唯一权威定义，
+    Web（TypeScript）与安卓（Kotlin）客户端代码由它生成。
+    所有接口都需要 device 令牌：`Authorization: Bearer hth_...`（`hearthd token issue-device` 签发）。
+    时间一律为 UTC ISO 8601；创建提醒时的 `due` 可以是家庭时区的本地时间 `YYYY-MM-DD HH:mm`。
+servers:
+  - url: http://127.0.0.1:8700
+security:
+  - bearer: []
+
+paths:
+  /api/v1/me:
+    get:
+      summary: 当前成员与家庭
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  member: { $ref: '#/components/schemas/Member' }
+                  household: { $ref: '#/components/schemas/Household' }
+
+  /api/v1/engines:
+    get:
+      summary: 智能体引擎列表与健康状态
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  engines:
+                    type: array
+                    items: { $ref: '#/components/schemas/EngineInfo' }
+
+  /api/v1/engines/{id}/provisioning:
+    get:
+      summary: 检查引擎配置（模型与工具是否都指向 Hearth）
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ProvisioningReport' }
+
+  /api/v1/models:
+    get:
+      summary: 模型来源健康状态、信任区与队列
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  providers:
+                    type: array
+                    items: { $ref: '#/components/schemas/ProviderStatus' }
+                  aliases:
+                    type: object
+                    additionalProperties:
+                      type: object
+                      properties:
+                        prefer: { type: array, items: { type: string } }
+
+  /api/v1/settings:
+    get:
+      summary: 运行时设置
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Settings' }
+    put:
+      summary: 修改运行时设置（仅管理员）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                defaultEngine: { type: string }
+                localOnly: { type: boolean }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Settings' }
+        '403': { $ref: '#/components/responses/Error' }
+
+  /api/v1/conversations:
+    get:
+      summary: 会话列表
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  conversations:
+                    type: array
+                    items: { $ref: '#/components/schemas/Conversation' }
+    post:
+      summary: 新建会话（绑定引擎，之后不再改变）
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                engine: { type: string, description: 不填则使用默认引擎 }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Conversation' }
+
+  /api/v1/conversations/{id}:
+    delete:
+      summary: 删除会话（只能删自己的；级联清理消息与引擎会话映射，进行中的轮次或后台任务返回 409）
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      responses:
+        '204': { description: Deleted }
+        '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+
+  /api/v1/conversations/{id}/messages:
+    get:
+      summary: 会话消息
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  messages:
+                    type: array
+                    items: { $ref: '#/components/schemas/Message' }
+    post:
+      summary: 发送消息（SSE 流式返回）
+      description: |
+        响应为 `text/event-stream`。每个事件的 `event` 字段为事件类型，`data` 为 JSON，
+        结构见 contracts/events/engine-event.schema.json。流以 `done` 或 `error` 事件结束。
+        客户端断开连接即取消本轮对话。
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [content]
+              additionalProperties: false
+              properties:
+                content: { type: string, minLength: 1, maxLength: 20000 }
+      responses:
+        '200':
+          description: SSE 事件流
+          content:
+            text/event-stream:
+              schema: { type: string }
+        '404': { $ref: '#/components/responses/Error' }
+
+  /api/v1/inbox:
+    get:
+      summary: 待我确认的操作
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  confirmations:
+                    type: array
+                    items: { $ref: '#/components/schemas/PendingAction' }
+
+  /api/v1/confirmations/{id}:
+    post:
+      summary: 批准或拒绝待确认操作
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [approve]
+              additionalProperties: false
+              properties:
+                approve: { type: boolean }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id: { type: string }
+                  status: { type: string, enum: [approved, rejected, failed] }
+                  result: { type: string }
+        '409': { $ref: '#/components/responses/Error' }
+
+  /api/v1/reminders:
+    get:
+      summary: 提醒列表
+      parameters:
+        - name: range
+          in: query
+          schema: { type: string, enum: [today, upcoming, all], default: upcoming }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  reminders:
+                    type: array
+                    items: { $ref: '#/components/schemas/Reminder' }
+    post:
+      summary: 创建提醒
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title, due]
+              additionalProperties: false
+              properties:
+                title: { type: string, maxLength: 100 }
+                due:
+                  {
+                    type: string,
+                    description: '家庭时区本地时间 YYYY-MM-DD HH:mm，或带时区的 ISO 8601',
+                  }
+                repeat: { $ref: '#/components/schemas/Repeat' }
+                note: { type: string, maxLength: 500 }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Reminder' }
+
+  /api/v1/reminders/{id}:
+    patch:
+      summary: 修改提醒状态或标题
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                status: { type: string, enum: [active, done, cancelled] }
+                title: { type: string, maxLength: 100 }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Reminder' }
+
+  /api/v1/memories:
+    get:
+      summary: 检索记忆
+      parameters:
+        - { name: q, in: query, schema: { type: string, maxLength: 200 } }
+        - {
+            name: limit,
+            in: query,
+            schema: { type: integer, minimum: 1, maximum: 100, default: 50 },
+          }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  memories:
+                    type: array
+                    items: { $ref: '#/components/schemas/Memory' }
+    post:
+      summary: 手动记一条记忆（记忆页的「添加」）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [content]
+              properties:
+                content: { type: string, minLength: 2, maxLength: 500 }
+                tags:
+                  type: array
+                  maxItems: 5
+                  items: { type: string, maxLength: 20 }
+                shared: { type: boolean, default: false }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Memory' }
+        '400': { $ref: '#/components/responses/Error' }
+
+  /api/v1/memories/{id}:
+    patch:
+      summary: 编辑记忆（改内容后旧向量失效，由后台补建；只能改自己的）
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                content: { type: string, minLength: 2, maxLength: 500 }
+                tags:
+                  type: array
+                  maxItems: 5
+                  items: { type: string, maxLength: 20 }
+                shared: { type: boolean }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Memory' }
+        '404': { $ref: '#/components/responses/Error' }
+    delete:
+      summary: 删除记忆（真删除，只能删除自己创建的）
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      responses:
+        '204': { description: Deleted }
+        '404': { $ref: '#/components/responses/Error' }
+
+  /api/v1/audit:
+    get:
+      summary: 审计记录（仅管理员）。可用 zone=cloud 查看所有出网请求
+      parameters:
+        - {
+            name: action,
+            in: query,
+            schema: { type: string },
+            description: 前缀匹配，如 llm. 或 tool.,
+          }
+        - { name: zone, in: query, schema: { $ref: '#/components/schemas/Zone' } }
+        - { name: since, in: query, schema: { type: string, format: date-time } }
+        - {
+            name: limit,
+            in: query,
+            schema: { type: integer, minimum: 1, maximum: 1000, default: 100 },
+          }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  entries:
+                    type: array
+                    items: { $ref: '#/components/schemas/AuditEntry' }
+
+  # ---------------- 管家（docs/BUTLER_VISION.md） ----------------
+
+  /api/v1/signals:
+    post:
+      summary: 手机批量上报信号（短信 / 通知 / 分享）。按设备 + 来源 ID 幂等；验证码类直接丢弃不存储
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [signals]
+              properties:
+                signals:
+                  type: array
+                  minItems: 1
+                  maxItems: 200
+                  items: { $ref: '#/components/schemas/RawSignal' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  accepted: { type: integer }
+                  duplicates: { type: integer }
+                  dropped: { type: integer, description: 验证码等被丢弃的条数 }
+                  matters:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id: { type: string }
+                        kind: { type: string }
+                        title: { type: string }
+                        created: { type: boolean }
+
+  /api/v1/presence:
+    put:
+      summary: 上报到家 / 离家。到家时把“合适时刻”档的推送（如取快递）提前
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [atHome]
+              properties:
+                atHome: { type: boolean }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  atHome: { type: boolean }
+                  advanced: { type: integer, description: 被提前的推送数 }
+
+  /api/v1/matters:
+    get:
+      summary: 事务列表（快递、账单、行程、预约……）
+      parameters:
+        - name: status
+          in: query
+          schema: { type: string, enum: [open, done, dismissed, all], default: open }
+        - { name: kind, in: query, schema: { type: string, maxLength: 40 } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  matters:
+                    type: array
+                    items: { $ref: '#/components/schemas/Matter' }
+
+  /api/v1/matters/{id}:
+    patch:
+      summary: 修改事务状态。done / dismissed 会取消相关推送；重新 open 会重新规划
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [status]
+              properties:
+                status: { type: string, enum: [open, done, dismissed] }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Matter' }
+        '404': { $ref: '#/components/responses/Error' }
+
+  /api/v1/matters/{id}/decide:
+    post:
+      summary: 对「等你决定」的事务做出选择（docs/TAKEOVER.md B7）。写回事务、恢复推进
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [option]
+              properties:
+                option: { type: string, maxLength: 40 }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Matter' }
+        '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+
+  /api/v1/matters/{id}/steps:
+    post:
+      summary: 勾选事务的一步（V6）；全部勾完自动结案并撤销相关推送
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [index, done]
+              properties:
+                index: { type: integer, minimum: 0, maximum: 9 }
+                done: { type: boolean }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Matter' }
+        '404': { $ref: '#/components/responses/Error' }
+
+  /api/v1/portrait:
+    get:
+      summary: 读取「管家眼中的我」（人设画像，只返回预定义字段）
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  fields:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        field: { type: string }
+                        value: { type: string }
+    put:
+      summary: 修改「管家眼中的我」（只能改自己的；字段受限于预定义集合）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [fields]
+              properties:
+                fields:
+                  type: array
+                  maxItems: 20
+                  items:
+                    type: object
+                    additionalProperties: false
+                    required: [field, value]
+                    properties:
+                      field:
+                        type: string
+                        enum: [称呼, 作息, 饮食口味, 家人, 在操心的事, 说话偏好, 其他]
+                      value: { type: string, maxLength: 200 }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  fields:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        field: { type: string }
+                        value: { type: string }
+        '400': { $ref: '#/components/responses/Error' }
+
+  /api/v1/sync:
+    get:
+      summary: 手机离线缓存增量（docs/shengji/UPGRADE_REQUIREMENTS.md D-6）。since 缺失或超过 30 天时全量
+      parameters:
+        - {
+            name: since,
+            in: query,
+            schema: { type: string, format: date-time },
+            description: 上次同步的 serverTime,
+          }
+        - {
+            name: days,
+            in: query,
+            schema: { type: integer, default: 14 },
+            description: 日历与提醒的前瞻窗口（天）,
+          }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  serverTime: { type: string, format: date-time }
+                  mode: { type: string, enum: [full, incremental] }
+                  reminders:
+                    type: array
+                    items: { $ref: '#/components/schemas/Reminder' }
+                  matters:
+                    type: array
+                    items: { $ref: '#/components/schemas/Matter' }
+                  mattersRemoved:
+                    type: array
+                    items: { type: string }
+                    description: 已结案/忽略的事务 ID，手机从缓存剔除
+                  calendar:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        eventId: { type: string }
+                        title: { type: string }
+                        location: { type: [string, 'null'] }
+                        startAt: { type: string, format: date-time }
+                        endAt: { type: string, format: date-time }
+                        allDay: { type: boolean }
+                  finance:
+                    type: object
+                    description: 本月账目摘要（全量模式返回）
+                    properties:
+                      month:
+                        type: object
+                        properties:
+                          totalOut: { type: number }
+                          totalIn: { type: number }
+                      budgets:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            category: { type: string }
+                            monthlyAmount: { type: number }
+
+  /api/v1/sync/queue:
+    post:
+      summary: 回放手机离线期间的待同步操作（按 clientOpId 幂等；写操作照常经过授权与审计）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [ops]
+              properties:
+                ops:
+                  type: array
+                  maxItems: 100
+                  items:
+                    type: object
+                    required: [clientOpId, kind]
+                    properties:
+                      clientOpId: { type: string, minLength: 8, maxLength: 64 }
+                      kind: { type: string, enum: [reminder, capture, signals] }
+                      payload: { type: object }
+      responses:
+        '200':
+          description: 每条操作一个结果；失败的不会登记，手机可修正后重试
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  serverTime: { type: string, format: date-time }
+                  results:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        clientOpId: { type: string }
+                        status: { type: string, enum: [ok, error] }
+                        replayed: { type: boolean }
+                        result: {}
+                        error: { type: string }
+
+  /api/v1/usage/device:
+    post:
+      summary: 手机直连云端的用量上报与预算查询（docs/shengji/UPGRADE_REQUIREMENTS.md C-5）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [provider, tokensIn, tokensOut]
+              properties:
+                provider: { type: string, maxLength: 100 }
+                model: { type: string, maxLength: 100 }
+                tokensIn: { type: integer, minimum: 0 }
+                tokensOut: { type: integer, minimum: 0 }
+                calls: { type: integer, minimum: 1, default: 1 }
+                redacted: { type: integer, minimum: 0, description: 本批被端侧打码的消息条数 }
+                at: { type: string, format: date-time, description: 发生时间（离线补报时填写） }
+      responses:
+        '200':
+          description: 直连月度用量与预算状态
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  month:
+                    type: object
+                    properties:
+                      tokens: { type: integer }
+                  budget:
+                    type: object
+                    properties:
+                      tokens: { type: [integer, 'null'] }
+                      used: { type: integer }
+                      percent: { type: integer }
+                      exceeded: { type: boolean }
+
+  /api/v1/briefing:
+    get:
+      summary: 简报（确定性生成）：事务按紧急程度排序并附可执行动作、独立提醒、本周支出、重点目标
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Briefing' }
+
+  /api/v1/nudges/{id}/feedback:
+    post:
+      summary: 推送反馈。useless / mute 会收起该推送，mute 之后不再生成同类推送
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [verdict]
+              properties:
+                verdict: { type: string, enum: [useful, useless, mute, acted, dismissed] }
+      responses:
+        '200': { description: OK }
+        '404': { $ref: '#/components/responses/Error' }
+
+  /api/v1/nudges/{id}/snooze:
+    post:
+      summary: 稍后提醒。推送改回待投放并推迟（落在免打扰时段时顺延到免打扰结束）
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [until]
+              properties:
+                until: { type: string, enum: ['1h', tonight, tomorrow] }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id: { type: string }
+                  notBefore: { type: string, format: date-time }
+        '404': { $ref: '#/components/responses/Error' }
+
+  /api/v1/capture:
+    post:
+      summary: 随手交给管家。能识别的照常处理（快递 / 账单 / 行程 / 预约 / 动账），识别不了的生成待办
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [text]
+              properties:
+                text: { type: string, minLength: 1, maxLength: 5000 }
+                source: { type: string, enum: [share, manual], default: share }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  kind:
+                    type: string
+                    enum: [parcel, bill, trip, appointment, todo, payment, dropped, reminder]
+                  matter:
+                    type: object
+                    description: kind = reminder 时为新建的提醒
+                    properties: { id: { type: string }, title: { type: string } }
+                  dueAt:
+                    { type: string, format: date-time, description: kind = reminder 时的提醒时间 }
+                  repeat: { type: string, enum: [none, daily, weekly, monthly, yearly] }
+
+  /api/v1/journal:
+    get:
+      summary: 管家日志：管家做过的事（记账、识别事务、结案、推送、洞察、目标进展、收下的内容）
+      parameters:
+        - name: days
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 90, default: 7 }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  days: { type: integer }
+                  entries:
+                    type: array
+                    items: { $ref: '#/components/schemas/JournalEntry' }
+
+  # ---------------- 智能体与管家任务（docs/AGENT_RUNTIMES.md、docs/GAP_ANALYSIS.md） ----------------
+
+  /api/v1/agent/context:
+    get:
+      summary: 情境快照（不在家里运行的智能体每轮取用）。引擎令牌（mcp）或设备令牌（api）均可
+      parameters:
+        - {
+            name: q,
+            in: query,
+            schema: { type: string, maxLength: 500 },
+            description: 本轮用户输入，用于检索相关记忆,
+          }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  text: { type: string, description: '以 [hearth:private] 开头；没有内容时为空串' }
+
+  /api/v1/agent/tools:
+    get:
+      summary: 手机端智能体可用的家庭工具（OpenAI function 格式），按主人同意的范围（deviceAgentScope）下发
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  scope: { type: string, enum: ['off', chat, read, all] }
+                  tools:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        type: { type: string, enum: [function] }
+                        function:
+                          type: object
+                          properties:
+                            name: { type: string }
+                            description: { type: string }
+                            parameters: { type: object, additionalProperties: true }
+                        risk: { type: string, enum: [read, write, destructive, external] }
+
+  /api/v1/agent/tools/{name}:
+    post:
+      summary: 执行家庭工具（与 MCP 同一执行管线：参数校验 → 授权 → 执行 / 待确认 / 拒绝 → 审计）
+      parameters:
+        - {
+            name: name,
+            in: path,
+            required: true,
+            schema: { type: string, pattern: '^[a-z][a-z0-9_]{1,63}$' },
+          }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, additionalProperties: true, description: 工具参数 }
+      responses:
+        '200':
+          description: 执行结果；text 直接作为工具结果交给模型
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: string, enum: [ok, pending_confirmation, denied, handoff, error] }
+                  text: { type: string }
+                  pendingId: { type: string }
+        '403': { $ref: '#/components/responses/Error' }
+
+  /api/v1/agent/conversations:
+    post:
+      summary: 新建手机直连云端的会话（引擎为 device）
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Conversation' }
+
+  /api/v1/conversations/{id}/turns:
+    post:
+      summary: 记录一轮在手机上完成的对话（并写入出网审计）
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [input, output]
+              properties:
+                input: { type: string, maxLength: 20000 }
+                output: { type: string, maxLength: 100000 }
+                status: { type: string, enum: [complete, error, cancelled], default: complete }
+                model: { type: string, maxLength: 100 }
+                provider: { type: string, maxLength: 100 }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Message' }
+        '404': { $ref: '#/components/responses/Error' }
+
+  /api/v1/tasks:
+    get:
+      summary: 交代给管家的事（后台任务）
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  tasks: { type: array, items: { $ref: '#/components/schemas/ButlerTask' } }
+    post:
+      summary: 交代一件事：智能体在后台处理（在独立会话中），完成后推送结果
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [prompt]
+              properties:
+                prompt: { type: string, minLength: 2, maxLength: 4000 }
+                title: { type: string, maxLength: 80 }
+                engine: { type: string, description: 默认 tasks.engine 或默认引擎 }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ButlerTask' }
+        '400': { $ref: '#/components/responses/Error' }
+
+  /api/v1/tasks/{id}:
+    get:
+      summary: 任务详情
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ButlerTask' }
+        '404': { $ref: '#/components/responses/Error' }
+
+  /api/v1/tasks/{id}/cancel:
+    post:
+      summary: 取消排队中或运行中的任务
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ButlerTask' }
+        '409': { $ref: '#/components/responses/Error' }
+
+  /api/v1/mutes/{category}:
+    delete:
+      summary: 取消对某类推送的静默
+      parameters:
+        - { name: category, in: path, required: true, schema: { type: string, maxLength: 80 } }
+      responses:
+        '204': { description: Unmuted }
+
+  /api/v1/finance/summary:
+    get:
+      summary: 支出汇总（由动账短信 / 通知自动记账）
+      parameters:
+        - name: days
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 366, default: 30 }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/FinanceSummary' }
+
+  /api/v1/goals:
+    get:
+      summary: 家庭目标宪章（含生效层级、缺失能力、近期活动）
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  maxFocus: { type: integer }
+                  domains: { type: object, additionalProperties: { type: string } }
+                  goals:
+                    type: array
+                    items: { $ref: '#/components/schemas/Goal' }
+
+  /api/v1/goals/{id}/tier:
+    put:
+      summary: 调整目标层级（仅管理员）。tier 为 null 恢复宪章默认值
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [tier]
+              properties:
+                tier: { type: string, enum: [focus, watch, dormant], nullable: true }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Goal' }
+        '403': { $ref: '#/components/responses/Error' }
+        '409':
+          description: focus_limit（重点目标已满）或 capability_missing（能力未达标）
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /api/v1/goals/capabilities:
+    get:
+      summary: 目标所需的服务端能力（内置或评测得分）与可唤醒的目标。手机“感官与双手”的授权状态见 GET /api/v1/capabilities（access 路由）
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  capabilities:
+                    type: array
+                    items: { $ref: '#/components/schemas/Capability' }
+                  wakeable:
+                    type: array
+                    items: { $ref: '#/components/schemas/Goal' }
+
+  /api/v1/profile:
+    get:
+      summary: 家庭档案
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Profile' }
+    put:
+      summary: 覆盖家庭档案（仅管理员）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Profile' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Profile' }
+
+  /api/v1/onboarding:
+    get:
+      summary: 入职进度，以及非休眠目标需要的信息来源（供手机端逐项申请权限）
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Onboarding' }
+    put:
+      summary: 更新入职进度
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [step]
+              properties:
+                step: { type: string, enum: [profile, goals, permissions, done] }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Onboarding' }
+
+  # ============================================================================
+  # 以下为 2026-10-08 契约补全（C1）新增路径：逐条核对 packages/gateway/src/app.ts
+  # 与 routes/*.ts 的路由注册写成。x-token-scope 标注该接口要求的令牌作用域
+  # （api＝device 令牌；mcp／llm＝engine 令牌；[]＝无需令牌）。
+  # 全局 security 为 bearer；security: [] 的接口例外（无令牌）。
+  # ============================================================================
+
+  /healthz:
+    get:
+      summary: 存活检查（无令牌）
+      description: |
+        鉴权：无需令牌。家里主机运行时只返回 {ok:true}（不泄露版本与进程号）；
+        手机（Phone_Core）额外返回 running / pid / uptimeSec / port / version，供 App 状态页显示。
+      operationId: getHealthz
+      security: []
+      x-token-scope: []
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok]
+                properties:
+                  ok: { type: boolean }
+                  running: { type: boolean }
+                  pid: { type: integer }
+                  uptimeSec: { type: integer }
+                  port: { type: integer }
+                  version: { type: string }
+
+  # ---------------- 感官与双手（routes/access.ts） ----------------
+
+  /api/v1/device/manifest:
+    put:
+      summary: 手机上报能力清单（最多 50 项）
+      description: 鉴权：device 令牌，作用域 api。请求体上限 256 KB。
+      x-token-scope: [api]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [capabilities]
+              properties:
+                capabilities:
+                  type: array
+                  maxItems: 50
+                  items:
+                    type: object
+                    additionalProperties: false
+                    required: [id, kind, title, description, permitted]
+                    properties:
+                      id: { type: string, pattern: '^[a-z][a-z0-9_]{1,31}$' }
+                      kind: { type: string, enum: [sense, tool, both] }
+                      title: { type: string, minLength: 1, maxLength: 40 }
+                      description: { type: string, minLength: 1, maxLength: 300 }
+                      permitted: { type: boolean }
+                      actions:
+                        type: array
+                        maxItems: 20
+                        default: []
+                        items:
+                          type: object
+                          additionalProperties: false
+                          required: [name, description, risk]
+                          properties:
+                            name: { type: string, pattern: '^[a-z][a-z0-9_]{1,31}$' }
+                            description: { type: string, minLength: 1, maxLength: 300 }
+                            risk: { type: string, enum: [read, write, external] }
+                            params:
+                              type: object
+                              description: 动作参数的 JSON Schema（type 必须是 object 或省略）
+                              default: { type: object, properties: {} }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  capabilities:
+                    type: array
+                    items: { $ref: '#/components/schemas/CapabilityView' }
+        '4XX': { $ref: '#/components/responses/Error' }
+
+  /api/v1/capabilities:
+    get:
+      summary: 能力目录（手机上报 + 服务端内置）与授权状态
+      description: 鉴权：device 令牌，作用域 api。
+      x-token-scope: [api]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  capabilities:
+                    type: array
+                    items: { $ref: '#/components/schemas/CapabilityView' }
+
+  /api/v1/capabilities/{id}:
+    put:
+      summary: 主人打开 / 关闭一项能力
+      description: |
+        鉴权：device 令牌，作用域 api。id 上限 80 字符。
+        enabled 为 true 时，若该能力 state=coming_soon 返回 409 not_ready。
+        每次开 / 关都会写审计（capability.grant / capability.revoke）与一条管家日志。
+      x-token-scope: [api]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, minLength: 1, maxLength: 80 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [enabled]
+              properties:
+                enabled: { type: boolean }
+      responses:
+        '200':
+          description: OK，返回更新后的这项能力
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CapabilityView' }
+        '404': { description: 没有这项能力（手机可能还没上报）, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '409': { description: 这项能力还没做好（not_ready）, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+
+  /api/v1/observations:
+    post:
+      summary: 手机上报观察（文字），1–100 条一批
+      description: |
+        鉴权：device 令牌，作用域 api。请求体上限 2 MB。
+        只收主人已开启（state=enabled）的感官来源；关掉的来源即使继续上报也不入库（计入 rejected）。
+        dedupeKey 相同的观察会被去重（不算新增）。
+      x-token-scope: [api]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [observations]
+              properties:
+                observations:
+                  type: array
+                  minItems: 1
+                  maxItems: 100
+                  items:
+                    type: object
+                    additionalProperties: false
+                    required: [source, kind, body]
+                    properties:
+                      source: { type: string, pattern: '^[a-z][a-z0-9_]{1,31}$' }
+                      kind: { type: string, minLength: 1, maxLength: 40 }
+                      title: { type: string, maxLength: 300 }
+                      body: { type: string, minLength: 1, maxLength: 8000 }
+                      meta: { type: object, additionalProperties: true }
+                      dedupeKey: { type: string, maxLength: 200 }
+                      occurredAt: { type: string, format: date-time }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  accepted: { type: integer }
+                  rejected: { type: integer, description: 来源未开启被丢弃的条数 }
+
+  /api/v1/observations/image:
+    post:
+      summary: 手机上报截图等图片，视觉模型转写成文字后作为观察
+      description: |
+        鉴权：device 令牌，作用域 api。请求体上限 10 MB。图片本身不保存。
+        要求 source 对应的能力已开启，否则 403 capability_disabled；
+        识别失败 502 vision_failed；识别不出文字时只返回 {accepted:0}。
+      x-token-scope: [api]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [data, mimeType]
+              properties:
+                source: { type: string, pattern: '^[a-z][a-z0-9_]{1,31}$', default: screenshot }
+                data: { type: string, description: 'base64（不含 data: 前缀）', minLength: 100, maxLength: 8388608 }
+                mimeType: { type: string, enum: [image/jpeg, image/png, image/webp] }
+                dedupeKey: { type: string, maxLength: 200 }
+                occurredAt: { type: string, format: date-time }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  accepted: { type: integer, enum: [0, 1] }
+                  text: { type: string, description: 转写出的中文文本（accepted=1 时） }
+        '403': { description: 能力未开启（capability_disabled）, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '502': { description: 图片识别失败（vision_failed）, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+
+  /api/v1/device/commands:
+    get:
+      summary: 手机领取管家要它执行的动作（领取即置为已领取）
+      description: 鉴权：device 令牌，作用域 api。
+      x-token-scope: [api]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  commands:
+                    type: array
+                    items: { $ref: '#/components/schemas/DeviceCommand' }
+
+  /api/v1/device/commands/{id}:
+    post:
+      summary: 手机回传指令执行结果
+      description: |
+        鉴权：device 令牌，作用域 api。请求体上限 256 KB。
+        指令不存在或已结束时 409 conflict。
+        若管家已不在等待（创建超过 15 秒），结果会以一条观察（kind=command_result）回到管家面前。
+      x-token-scope: [api]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, minLength: 1, maxLength: 80 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [ok, text]
+              properties:
+                ok: { type: boolean }
+                text: { type: string, maxLength: 8000 }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties: { ok: { type: boolean, const: true } }
+        '409': { description: 指令不存在或已结束（conflict）, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+
+  /api/v1/plans:
+    get:
+      summary: 计划列表（里程碑推进）
+      description: 鉴权：device 令牌，作用域 api。
+      x-token-scope: [api]
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema: { type: string, enum: [active, paused, done, dropped, all], default: active }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  plans:
+                    type: array
+                    items: { $ref: '#/components/schemas/Plan' }
+
+  /api/v1/plans/{id}:
+    patch:
+      summary: 主人在 App 里勾里程碑、暂停 / 放弃计划
+      description: |
+        鉴权：device 令牌，作用域 api。
+        complete / reopen 是里程碑下标（0–11，最多 12 个）；每勾完一个里程碑写一条管家日志（goal.progress）。
+      x-token-scope: [api]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, minLength: 1, maxLength: 80 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                complete: { type: array, maxItems: 12, items: { type: integer, minimum: 0, maximum: 11 } }
+                reopen: { type: array, maxItems: 12, items: { type: integer, minimum: 0, maximum: 11 } }
+                status: { type: string, enum: [active, paused, done, dropped] }
+      responses:
+        '200':
+          description: OK，返回更新后的计划
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Plan' }
+        '404': { description: 计划不存在, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+
+  /api/v1/steward:
+    get:
+      summary: 管家在想什么：开关状态、工作记录、做事规矩、约好的时间
+      description: 鉴权：device 令牌，作用域 api。
+      x-token-scope: [api]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  enabled: { type: boolean, description: '自主管家是否开启（config: steward.enabled）' }
+                  runs:
+                    type: array
+                    description: 最近 20 次工作记录
+                    items:
+                      type: object
+                      properties:
+                        id: { type: string }
+                        trigger: { type: string }
+                        observations: { type: integer }
+                        toolCalls: { type: integer }
+                        summary: { type: [string, 'null'] }
+                        status: { type: string, enum: [running, done, failed, idle] }
+                        startedAt: { type: string, format: date-time }
+                        finishedAt: { type: [string, 'null'], format: date-time }
+                  notes:
+                    type: array
+                    description: 最近 100 条做事规矩
+                    items:
+                      type: object
+                      properties:
+                        id: { type: string }
+                        content: { type: string }
+                        origin: { type: string, enum: [steward, owner], description: steward＝管家自己总结；owner＝主人要求的 }
+                        createdAt: { type: string, format: date-time }
+                  wakes:
+                    type: array
+                    description: 未来 20 个管家自己约好的醒来的时间
+                    items: { type: object }
+                  unseen: { type: integer, description: 还没看过的观察数 }
+                  conversationId: { type: [string, 'null'], description: 管家的工作会话（可打开查看过程） }
+
+  /api/v1/steward/notes/{id}:
+    delete:
+      summary: 主人删掉一条做事规矩
+      description: 鉴权：device 令牌，作用域 api。
+      x-token-scope: [api]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, minLength: 1, maxLength: 80 }
+      responses:
+        '204': { description: 已删除 }
+        '404': { description: 没有这条规矩, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+
+  /api/v1/steward/wake:
+    post:
+      summary: 主人手动让管家现在就看一遍（异步起跑，立即返回）
+      description: 鉴权：device 令牌，作用域 api。未开启自主管家时 409 steward_disabled。
+      x-token-scope: [api]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties: { ok: { type: boolean, const: true } }
+        '409': { description: 没有开启自主管家（steward_disabled）, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+
+  # ---------------- 账户与数据（routes/account.ts） ----------------
+
+  /api/v1/usage:
+    get:
+      summary: 模型用量：今天 / 本月（全家），按用途拆分，含来源月度预算
+      description: |
+        鉴权：device 令牌，作用域 api。
+        byPurpose[].label 为中文用途（对话 / 看图 / 起标题……，未知原样显示）。
+        budgets 只包含配置了 monthlyTokenBudget 的来源。
+      x-token-scope: [api]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  today: { $ref: '#/components/schemas/UsageStat' }
+                  month: { $ref: '#/components/schemas/UsageStat' }
+                  budgets:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        provider: { type: string }
+                        budget: { type: integer }
+                        used: { type: integer }
+
+  /api/v1/devices:
+    get:
+      summary: 我的设备（当前成员签发、未吊销的 device 令牌与手机 DSH 令牌）
+      description: 鉴权：device 令牌，作用域 api。
+      x-token-scope: [api]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  devices:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id: { type: string }
+                        label: { type: string }
+                        kind: { type: string }
+                        createdAt: { type: string, format: date-time }
+                        lastUsedAt: { type: [string, 'null'], format: date-time }
+                        current: { type: boolean, description: 是否就是发起本次请求的令牌 }
+
+  /api/v1/devices/{id}:
+    delete:
+      summary: 移除设备（吊销令牌；只能移除自己的设备）
+      description: 鉴权：device 令牌，作用域 api。吊销写审计（device.revoke）。
+      x-token-scope: [api]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, minLength: 1, maxLength: 64 }
+      responses:
+        '204': { description: 已移除 }
+        '404': { description: 设备不存在或不属于当前成员, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+
+  /api/v1/export:
+    get:
+      summary: 导出我的数据（JSON 附件，hearth-export-YYYY-MM-DD.json）
+      description: |
+        鉴权：device 令牌，作用域 api。导出写审计（data.export）。
+        内容：memories / reminders / matters / plans / routines / portrait /
+        stewardNotes / transactions / budgets，以及 exportedAt、household、member。
+      x-token-scope: [api]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  exportedAt: { type: string, format: date-time }
+                  household: { type: string }
+                  member: { type: [string, 'null'] }
+                  memories: { type: array, items: { type: object } }
+                  reminders: { type: array, items: { type: object } }
+                  matters: { type: array, items: { type: object } }
+                  plans: { type: array, items: { type: object } }
+                  routines: { type: array, items: { type: object } }
+                  portrait: { type: object }
+                  stewardNotes: { type: array, items: { type: object } }
+                  transactions: { type: array, items: { type: object } }
+                  budgets: { type: array, items: { type: object } }
+
+  /api/v1/steward/reset:
+    post:
+      summary: 清除管家的学习（观察流、做事规矩、画像、自约时间）
+      description: |
+        鉴权：device 令牌，作用域 api。需要字面量确认：confirm 必须等于 "清除"。
+        记忆、提醒、事务、账目不动（在各自页面删除）。返回各表删除的行数，并写审计（steward.reset）。
+      x-token-scope: [api]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [confirm]
+              properties:
+                confirm: { type: string, const: 清除 }
+      responses:
+        '200':
+          description: OK，各表删除条数
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  observations: { type: integer }
+                  notes: { type: integer }
+                  wakes: { type: integer }
+                  portrait: { type: integer }
+
+  # ---------------- 手机端智能体（routes/agent.ts） ----------------
+
+  /api/v1/agent/engine-token:
+    post:
+      summary: 为手机上运行的 DeepSeek Harness 签发 MCP 令牌
+      description: |
+        鉴权：device 令牌，作用域 api（本接口给 DSH 换 engine 令牌）。
+        新令牌作用域为 mcp + device（不含 llm：DSH 的模型在云端，不使用家里的模型网关）。
+        每台设备一个：重复调用会先吊销旧的 phone-dsh:<tokenId> 令牌。令牌只返回这一次。
+        返回 scope 为当前家庭成员的手机智能体范围（settings.deviceAgentScope）。
+      x-token-scope: [api]
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id: { type: string, description: 令牌 id }
+                  token: { type: string, description: 明文令牌（仅此一次） }
+                  mcpPath: { type: string, const: /mcp }
+                  scope: { type: string, enum: [off, read, chat, all] }
+        '4XX': { $ref: '#/components/responses/Error' }
+
+  # ---------------- 对话搜索（routes/api.ts） ----------------
+
+  /api/v1/conversations/search:
+    get:
+      summary: 对话搜索：标题或内容命中，返回片段
+      description: 鉴权：device 令牌，作用域 api。
+      x-token-scope: [api]
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema: { type: string, minLength: 1, maxLength: 100 }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  results:
+                    type: array
+                    description: 命中片段（会话与消息级，结构以服务端实现为准）
+                    items: { type: object }
+
+  # ---------------- 图片交给管家与手机通知（routes/butler.ts） ----------------
+
+  /api/v1/capture/image:
+    post:
+      summary: 图片交给管家：视觉模型转写成文字后，走"随手交给管家"识别流程
+      description: |
+        鉴权：device 令牌，作用域 api。请求体上限 10 MB。
+        图片一律按私有处理，只会走家里或手机上的模型（hearth-vision 别名或 hearth-local）。
+        没有可用视觉模型 503 no_vision_model；识别失败 502 vision_failed；识别不出文字 422 vision_empty。
+        响应同 POST /api/v1/capture，并额外返回转写文本 transcript。
+      x-token-scope: [api]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [data, mimeType]
+              properties:
+                data: { type: string, description: 'base64（不含 data: 前缀）', minLength: 100, maxLength: 8388608 }
+                mimeType: { type: string, enum: [image/jpeg, image/png, image/webp] }
+                note: { type: string, maxLength: 500, description: 主人附带的一句话 }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  kind: { type: string }
+                  matter: { type: object, nullable: true }
+                  transcript: { type: string, description: 图片转写出的中文文本 }
+        '422': { description: 没有从图片里识别出文字（vision_empty）, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '502': { description: 图片识别失败（vision_failed）, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '503': { description: 没有能看懂图片的模型（no_vision_model）, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+
+  /api/v1/outbox:
+    get:
+      summary: 手机拉取要弹出的通知（管家推送、提醒到点、交代的事办完）
+      description: |
+        鉴权：device 令牌，作用域 api。
+        since 为上次拿到的最后一条的 createdAt；首次拉取（没有 since）只返回最近 1 天的，
+        避免新装的手机一次弹出一堆旧通知。
+      x-token-scope: [api]
+      parameters:
+        - name: since
+          in: query
+          required: false
+          schema: { type: string, format: date-time }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: '#/components/schemas/OutboxItem' }
+                  cursor: { type: [string, 'null'], description: 下次请求的 since 值 }
+
+  # ---------------- 诊断与费用（routes/diagnostics.ts） ----------------
+
+  /api/v1/diagnostics:
+    get:
+      summary: 诊断页：运行位置、引擎与模型健康、镜像闹钟与漏发、复制状态、费用、性能、最近 20 轮
+      description: |
+        鉴权：device 令牌，作用域 api。
+        engines[] 含监督器实时结论（tripped / fallbackEngineId / fallbackUntil）；
+        performance 为三个固定目标（首字 2s、简单指令 5s、冷启动 10s）的判定，样本少于 5 条时 ok 为 null。
+      x-token-scope: [api]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  serverTime: { type: string, format: date-time }
+                  runtime:
+                    type: object
+                    properties:
+                      kind: { type: string, description: home / phone 等运行位置 }
+                      nodeId: { type: [string, 'null'] }
+                  engines:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id: { type: string }
+                        ok: { type: boolean }
+                        detail: { type: [string, 'null'] }
+                        isDefault: { type: boolean }
+                        failures: { type: integer }
+                        fallbackUntil: { type: [string, 'null'] }
+                        tripped: { type: boolean }
+                        lastError: { type: [string, 'null'] }
+                        fallbackEngineId: { type: [string, 'null'] }
+                  models:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id: { type: string }
+                        healthy: { type: boolean }
+                        zone: { type: string, description: 实际生效的信任区（home / cloud 等） }
+                        lastError: { type: [string, 'null'] }
+                  reminders:
+                    type: object
+                    properties:
+                      misses: { type: array, items: { type: object } }
+                      recentFires: { type: array, items: { type: object } }
+                  replication: { type: object }
+                  cost:
+                    type: object
+                    properties:
+                      month: { type: number, description: 本月费用（元） }
+                      budget: { type: number, description: '月度预算（config: cost.monthlyBudgetCny）' }
+                      byTier: { type: array, items: { type: object } }
+                  performance:
+                    type: array
+                    description: 首字 / 简单指令 / 冷启动三项判定
+                    items:
+                      type: object
+                      properties:
+                        metric: { type: string, enum: [first_token, simple_total, cold_start] }
+                        label: { type: string }
+                        target: { type: integer }
+                        actual: { type: [number, 'null'] }
+                        ok: { type: [boolean, 'null'] }
+                  traces: { type: array, items: { type: object } }
+
+  /api/v1/usage/cost:
+    get:
+      summary: 月度模型费用（设置页展示）
+      description: 鉴权：device 令牌，作用域 api。month 格式 YYYY-MM，缺省为当前月（家庭时区）。
+      x-token-scope: [api]
+      parameters:
+        - name: month
+          in: query
+          required: false
+          schema: { type: string, pattern: '^\d{4}-\d{2}$' }
+      responses:
+        '200':
+          description: OK（月度用量汇总 + totalCny + byTier 等，字段以服务端实现为准）
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  month: { type: string }
+                  budgetCny: { type: number }
+
+  # ---------------- 日常能力（routes/everyday.ts） ----------------
+
+  /api/v1/budgets:
+    get:
+      summary: 预算列表与执行状态（含总预算 *）
+      description: 鉴权：device 令牌，作用域 api。
+      x-token-scope: [api]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  total: { type: string, const: '*', description: 总预算的类别名 }
+                  budgets:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        category: { type: string }
+                        monthlyAmount: { type: number }
+                        updatedAt: { type: string, format: date-time }
+                  status:
+                    type: array
+                    items: { $ref: '#/components/schemas/BudgetStatus' }
+    put:
+      summary: 设置一项月度预算
+      description: 鉴权：device 令牌，作用域 api。
+      x-token-scope: [api]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [category, monthlyAmount]
+              properties:
+                category: { type: string, minLength: 1, maxLength: 20 }
+                monthlyAmount: { type: number, exclusiveMinimum: 0, maximum: 10000000 }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  budgets: { type: array, items: { type: object } }
+                  status:
+                    type: array
+                    items: { $ref: '#/components/schemas/BudgetStatus' }
+
+  /api/v1/budgets/{category}:
+    delete:
+      summary: 删除一项预算
+      description: 鉴权：device 令牌，作用域 api。
+      x-token-scope: [api]
+      parameters:
+        - name: category
+          in: path
+          required: true
+          schema: { type: string, minLength: 1, maxLength: 20 }
+      responses:
+        '204': { description: 已删除 }
+        '404': { description: 预算不存在, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+
+  /api/v1/finance/budget-status:
+    get:
+      summary: 预算执行状态（本月已花 / 预测 / 比例）
+      description: 鉴权：device 令牌，作用域 api。
+      x-token-scope: [api]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: array
+                    items: { $ref: '#/components/schemas/BudgetStatus' }
+
+  /api/v1/finance/subscriptions:
+    get:
+      summary: 订阅（周期性支出）列表与月合计
+      description: 鉴权：device 令牌，作用域 api。
+      x-token-scope: [api]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  subscriptions: { type: array, items: { type: object } }
+                  monthlyTotal: { type: number }
+
+  /api/v1/finance/import:
+    post:
+      summary: 导入账单（支付宝 / 微信 / 银行流水文本）
+      description: |
+        鉴权：device 令牌，作用域 api。请求体上限 10 MB。
+        content 为已解码 UTF-8 的账单文本（GBK 由手机端转码）；source=auto 时自动识别来源。
+        dryRun=true 只解析不写入，返回前 20 条预览。无法识别格式 400 invalid_statement。
+        真正写入时：新增 >0 记一条管家日志（txn.recorded），并写审计（finance.import）。
+      x-token-scope: [api]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [content]
+              properties:
+                content: { type: string, minLength: 10, maxLength: 8388608 }
+                source: { type: string, enum: [alipay, wechat, bank, auto], default: auto }
+                dryRun: { type: boolean, default: false }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  source: { type: string }
+                  parsed: { type: integer }
+                  skipped: { type: integer }
+                  added: { type: integer }
+                  duplicate: { type: integer }
+                  matched: { type: integer }
+                  preview: { type: array, description: 仅 dryRun=true 返回（前 20 条）, items: { type: object } }
+        '400': { description: 无法识别的账单格式（invalid_statement）, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+
+  /api/v1/finance/txns/{id}:
+    patch:
+      summary: 改一笔账目的分类
+      description: 鉴权：device 令牌，作用域 api。
+      x-token-scope: [api]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, minLength: 1, maxLength: 80 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [category]
+              properties:
+                category: { type: string, minLength: 1, maxLength: 20 }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id: { type: string }
+                  category: { type: string }
+                  previous: { type: string, description: 改之前的分类 }
+                  merchant: { type: string }
+        '404': { description: 账目不存在, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+
+  /api/v1/journal/{id}/undo:
+    post:
+      summary: 撤销管家日志里的一条动作
+      description: |
+        鉴权：device 令牌，作用域 api。
+        撤销＝最强的"做错了"信号：记一条 undone 反馈；
+        若开启放手档位（autonomy），这一类自动降一档并写一条做事规矩。
+        不可撤销 / 已撤销 / 目标已不存在分别返回 409（not_undoable / already_undone / target_missing），不存在返回 404。
+      x-token-scope: [api]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, minLength: 1, maxLength: 80 }
+      responses:
+        '200':
+          description: OK（撤销结果，字段以 undoJournalEntry 实现为准）
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean, const: true }
+        '404': { description: 记录不存在, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '409': { description: 不能撤销 / 已撤销过 / 对应内容已不存在, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+
+  /api/v1/autonomy:
+    get:
+      summary: 放手档位：总开关、默认档、每一类的当前档位与连续批准数
+      description: |
+        鉴权：device 令牌，作用域 api。
+        未启用时只返回 {enabled:false}。档位 0–5：只问不做 / 事事确认 / 本地小事自动 / 熟悉的事自动 / 多数自动 / 全自动（硬限制除外）。
+      x-token-scope: [api]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [enabled]
+                properties:
+                  enabled: { type: boolean }
+                  labels: { type: object, description: 档位号 → 中文名 }
+                  defaultLevel: { type: integer, minimum: 0, maximum: 5 }
+                  categories:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        category: { type: string }
+                        label: { type: string }
+                        level: { type: integer, minimum: 0, maximum: 5 }
+                        streak: { type: integer, description: 连续原样批准次数（达到阈值会提议升档） }
+                        undos: { type: integer }
+    put:
+      summary: 手动设定某一类的档位
+      description: |
+        鉴权：device 令牌，作用域 api。未启用时 404 not_available。
+        category=default 影响所有没单独设置过的类别。返回更新后的完整快照（同 GET）。
+      x-token-scope: [api]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [category, level]
+              properties:
+                category: { type: string, enum: [default, reminder, finance, matter, memory, family, device, other] }
+                level: { type: integer, minimum: 0, maximum: 5 }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+        '404': { description: 放手档位未启用（not_available）, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+
+  /api/v1/autonomy/upgrade:
+    post:
+      summary: 主人点了升档提议的"好"：这一类升一档
+      description: |
+        鉴权：device 令牌，作用域 api。未启用时 404 not_available。
+        category 不能是 default（只能是具体类别）。
+      x-token-scope: [api]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [category]
+              properties:
+                category: { type: string, enum: [reminder, finance, matter, memory, family, device, other] }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  category: { type: string }
+                  level: { type: integer, minimum: 0, maximum: 5 }
+                  label: { type: string }
+
+  /api/v1/calendar:
+    get:
+      summary: 未来 days 天的日历镜像（默认 7，最长 60）
+      description: 鉴权：device 令牌，作用域 api。
+      x-token-scope: [api]
+      parameters:
+        - name: days
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 60, default: 7 }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  events:
+                    type: array
+                    items: { $ref: '#/components/schemas/CalendarEvent' }
+    put:
+      summary: 手机上报一个时间窗口内的日历（替换镜像；只读同步，管家不改手机日历）
+      description: |
+        鉴权：device 令牌，作用域 api。请求体上限 4 MB。
+        窗口 to>from 且不超过 120 天，否则 400 invalid_window。窗口内没出现的事件视为已删除。
+        返回替换结果（字段以 CalendarRepo.replaceWindow 实现为准）。
+      x-token-scope: [api]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [from, to, events]
+              properties:
+                from: { type: string, format: date-time }
+                to: { type: string, format: date-time }
+                events:
+                  type: array
+                  maxItems: 2000
+                  items: { $ref: '#/components/schemas/CalendarEvent' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { type: object }
+        '400': { description: 同步窗口不正确（invalid_window）, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+
+  /api/v1/members:
+    get:
+      summary: 家庭成员列表（含各自设备数；me 标记当前成员）
+      description: 鉴权：device 令牌，作用域 api。
+      x-token-scope: [api]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  members:
+                    type: array
+                    items:
+                      allOf:
+                        - { $ref: '#/components/schemas/Member' }
+                        - type: object
+                          properties:
+                            devices: { type: integer }
+                            me: { type: boolean }
+    post:
+      summary: 添加家庭成员（仅管理员）
+      description: 鉴权：device 令牌，作用域 api + 成员角色 admin，否则 403。写审计（member.add）。
+      x-token-scope: [api]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [name]
+              properties:
+                name: { type: string, minLength: 1, maxLength: 40 }
+                role: { type: string, enum: [adult, teen, child, elder], default: adult }
+      responses:
+        '201':
+          description: Created，返回新成员
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Member' }
+        '403': { description: 只有管理员可以执行此操作, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+
+  /api/v1/members/{id}:
+    patch:
+      summary: 改成员称呼（自己可改自己；改别人需管理员）
+      description: 鉴权：device 令牌，作用域 api。
+      x-token-scope: [api]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, minLength: 1, maxLength: 80 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [name]
+              properties:
+                name: { type: string, minLength: 1, maxLength: 40 }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Member' }
+        '403': { description: 只有管理员可以执行此操作, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '404': { description: 成员不存在, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+
+  /api/v1/members/{id}/invite:
+    post:
+      summary: 管理员为成员生成一次性邀请码（24 小时有效）
+      description: 鉴权：device 令牌，作用域 api + 成员角色 admin，否则 403。写审计（member.invite）。
+      x-token-scope: [api]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, minLength: 1, maxLength: 80 }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  member: { $ref: '#/components/schemas/Member' }
+                  code: { type: string, description: 一次性邀请码（store.members.invite 返回的其余字段一并平铺） }
+        '403': { description: 只有管理员可以执行此操作, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '404': { description: 成员不存在, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+
+  /api/v1/pair/redeem:
+    post:
+      summary: 兑换邀请码，换发新的 device 令牌
+      description: |
+        鉴权：不需要令牌（新设备还没有）。按来源 IP 限速：10 分钟内最多 10 次，超出 429 rate_limited。
+        成功后签发作用域为 api 的 device 令牌；邀请码无效或已过期 400 invalid_code。
+      operationId: redeemInvite
+      security: []
+      x-token-scope: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [code]
+              properties:
+                code: { type: string, minLength: 6, maxLength: 40 }
+                deviceName: { type: string, minLength: 1, maxLength: 60, default: 手机 }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  token: { type: string, description: 明文 device 令牌（仅此一次） }
+                  tokenId: { type: string }
+                  member: { $ref: '#/components/schemas/Member' }
+                  household:
+                    type: object
+                    properties:
+                      id: { type: string }
+                      name: { type: string }
+        '400': { description: 邀请码无效或已过期（invalid_code）, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '429': { description: 尝试次数过多（rate_limited）, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+
+  /api/v1/system/health:
+    get:
+      summary: 自检报告与最近 5 次备份（仅管理员）
+      description: |
+        鉴权：device 令牌，作用域 api + 成员角色 admin，否则 403。
+        fresh=true（或缺省且从未跑过）时现跑一次自检，否则返回最近一次结果。
+      x-token-scope: [api]
+      parameters:
+        - name: fresh
+          in: query
+          required: false
+          schema: { type: boolean, default: false }
+      responses:
+        '200':
+          description: OK（自检报告字段 + backups 数组）
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  backups: { type: array, maxItems: 5, items: { type: object } }
+        '403': { description: 只有管理员可以执行此操作, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+
+  /api/v1/system/backup:
+    post:
+      summary: 立即执行一次备份（仅管理员）
+      description: '鉴权：device 令牌，作用域 api + 成员角色 admin。未启用备份 409 backup_disabled（config: backup.enabled）。'
+      x-token-scope: [api]
+      responses:
+        '200':
+          description: OK（本次备份结果，字段以备份实现为准）
+          content:
+            application/json:
+              schema: { type: object }
+        '403': { description: 只有管理员可以执行此操作, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '409': { description: 未启用备份（backup_disabled）, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+
+  # ---------------- 越用越准（routes/feedback.ts） ----------------
+
+  /api/v1/feedback:
+    post:
+      summary: 显式反馈：对一条日志或推送说"有用 / 没用 / 别再这样"
+      description: |
+        鉴权：device 令牌，作用域 api。
+        targetType=nudge 时"别再这样"（never）等同于静音这一类（写入推送反馈 verdict=mute）；
+        never 且附了 note：自动变成一条主人要求的做事规矩（steward note，origin=owner）。
+      x-token-scope: [api]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [targetType, targetId, signal]
+              properties:
+                targetType: { type: string, enum: [journal, nudge] }
+                targetId: { type: string, minLength: 1, maxLength: 64 }
+                signal: { type: string, enum: [useful, useless, never] }
+                note: { type: string, maxLength: 300 }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id: { type: string }
+                  signal: { type: string }
+        '404': { description: 记录 / 推送不存在, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+
+  /api/v1/feedback/signals:
+    post:
+      summary: 隐式反馈批量上报（通知被点开 / 被划掉），最多 200 条
+      description: 鉴权：device 令牌，作用域 api。请求体上限 128 KB。
+      x-token-scope: [api]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [signals]
+              properties:
+                signals:
+                  type: array
+                  maxItems: 200
+                  items:
+                    type: object
+                    additionalProperties: false
+                    required: [targetType, targetId, signal]
+                    properties:
+                      targetType: { type: string, enum: [outbox, nudge] }
+                      targetId: { type: string, minLength: 1, maxLength: 64 }
+                      signal: { type: string, enum: [opened, ignored] }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties: { accepted: { type: integer } }
+
+  /api/v1/feedback/summary:
+    get:
+      summary: 最近 N 天的反馈汇总（"管家这周学到了什么"页）
+      description: |
+        鉴权：device 令牌，作用域 api。
+        返回 actionFeedback.summary 的聚合字段、ignoreRate（无数据为 null）、
+        lastReview（最近一次每周复盘的结论，没有则 null）。
+      x-token-scope: [api]
+      parameters:
+        - name: days
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 90, default: 7 }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  days: { type: integer }
+                  ignoreRate: { type: [number, 'null'] }
+                  lastReview: { type: [string, 'null'] }
+
+  # ---------------- 模型网关 OpenAI 兼容接口（routes/llm.ts） ----------------
+
+  /llm/v1/models:
+    get:
+      summary: 模型列表（OpenAI 兼容）
+      description: |
+        鉴权：engine 令牌，作用域 llm。所有引擎的模型提供方都指向本网关：
+        base_url = http://127.0.0.1:8700/llm/v1，api_key = <engine token>，model = hearth-auto。
+      x-token-scope: [llm]
+      responses:
+        '200':
+          description: OK（model-gateway 的 listModels 结果）
+          content:
+            application/json:
+              schema: { type: object }
+
+  /llm/v1/chat/completions:
+    post:
+      summary: 对话补全（OpenAI 兼容，支持流式）
+      description: |
+        鉴权：engine 令牌，作用域 llm。请求体上限 20 MB。
+        可选请求头 X-Hearth-Priority：interactive（默认）/ deadline / batch，用于推理调度。
+        stream=true 时返回 SSE（text/event-stream），否则返回 JSON；
+        上游状态码与响应头原样透传（含限流 / 错误），客户端断开即取消上游请求。
+        除下列必填项外，其余 OpenAI 参数（temperature 等）原样透传。
+      x-token-scope: [llm]
+      parameters:
+        - name: X-Hearth-Priority
+          in: header
+          required: false
+          schema: { type: string, enum: [interactive, deadline, batch], default: interactive }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [messages]
+              properties:
+                model: { type: string, description: 模型或别名（如 hearth-auto / hearth-local / hearth-vision） }
+                messages: { type: array, minItems: 1, items: { type: object, required: [role] } }
+                stream: { type: boolean }
+                tools: { type: array, items: { type: object } }
+      responses:
+        '200':
+          description: OK（JSON 或 SSE，取决于 stream）
+          content:
+            application/json:
+              schema: { type: object }
+            text/event-stream:
+              schema: { type: string }
+        default:
+          description: 上游错误透传（状态码与错误体按模型网关的结果）
+          content:
+            application/json:
+              schema: { type: object }
+
+  # ---------------- Hearth MCP Server（routes/mcp.ts） ----------------
+
+  /mcp:
+    post:
+      summary: MCP Streamable HTTP（无状态模式），引擎调用家庭工具
+      description: |
+        鉴权：engine 令牌，作用域 mcp。请求体为 MCP JSON-RPC 消息，响应为 JSON-RPC。
+        每个请求用调用者令牌确定身份，新建 Server 与 Transport，请求结束即释放。
+        令牌同时带 device 作用域（手机上运行的智能体）时，工具列表收敛到主人授权范围内。
+      x-token-scope: [mcp]
+      responses:
+        '200':
+          description: OK（JSON-RPC 响应）
+          content:
+            application/json:
+              schema: { type: object }
+    get:
+      summary: 无状态模式不支持服务端推送流
+      description: 鉴权：engine 令牌，作用域 mcp。固定返回 405。
+      x-token-scope: [mcp]
+      responses:
+        '405':
+          description: Method not allowed（JSON-RPC error -32000）
+          content:
+            application/json:
+              schema: { type: object }
+    delete:
+      summary: 无状态模式不支持会话删除
+      description: 鉴权：engine 令牌，作用域 mcp。固定返回 405。
+      x-token-scope: [mcp]
+      responses:
+        '405':
+          description: Method not allowed（JSON-RPC error -32000）
+          content:
+            application/json:
+              schema: { type: object }
+
+  # ---------------- 懂我的管家（routes/mind.ts） ----------------
+  # 以下接口的思考能力（ctx.mind）未启用时统一返回 503 mind_disabled（scan / feedback / choose / run 等会触发）。
+
+  /api/v1/media/batch:
+    post:
+      summary: 提交一批图片（1–20 张）交给管家后台理解
+      description: |
+        鉴权：device 令牌，作用域 api。请求体上限 60 MB。立即返回批次（异步处理），202。
+        写审计（media.batch）。
+      x-token-scope: [api]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [source, images]
+              properties:
+                source: { type: string, enum: [share, gallery, screenshot, capture, chat] }
+                note: { type: string, maxLength: 500 }
+                images:
+                  type: array
+                  minItems: 1
+                  maxItems: 20
+                  items:
+                    type: object
+                    additionalProperties: false
+                    required: [data, mimeType]
+                    properties:
+                      data: { type: string, minLength: 100, maxLength: 6291456 }
+                      mimeType: { type: string, enum: [image/jpeg, image/png, image/webp] }
+                      ocrText: { type: string, maxLength: 20000 }
+      responses:
+        '202':
+          description: Accepted，批次已受理
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MediaBatch' }
+
+  /api/v1/media/batch/{id}:
+    get:
+      summary: 查询一批图片的理解进度与结果
+      description: 鉴权：device 令牌，作用域 api。
+      x-token-scope: [api]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, minLength: 1, maxLength: 80 }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MediaBatch' }
+        '404': { description: 没有这批图片, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+
+  /api/v1/media/search:
+    get:
+      summary: 按文字搜索已理解的图片（最多 30 条）
+      description: 鉴权：device 令牌，作用域 api。
+      x-token-scope: [api]
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema: { type: string, minLength: 1, maxLength: 40 }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items: { type: array, maxItems: 30, items: { type: object } }
+
+  /api/v1/traits:
+    get:
+      summary: 用户模型：当前生效的了解（status=active）
+      description: 鉴权：device 令牌，作用域 api。
+      x-token-scope: [api]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    description: Trait（kind / key / value / confidence / evidence 等，字段以 store.mind 实现为准）
+                    items: { type: object }
+
+  /api/v1/traits/{id}:
+    patch:
+      summary: 确认或否定一条了解（可改措辞）
+      description: 鉴权：device 令牌，作用域 api。status 缺省为 confirmed。
+      x-token-scope: [api]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, minLength: 1, maxLength: 80 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                status: { type: string, enum: [confirmed, rejected] }
+                value: { type: string, maxLength: 200 }
+      responses:
+        '200':
+          description: OK，返回更新后的这条了解
+          content:
+            application/json:
+              schema: { type: object }
+        '404': { description: 没有这条了解, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+
+  /api/v1/decisions:
+    get:
+      summary: 等主人定的决策（最近 30 条备忘）
+      description: 鉴权：device 令牌，作用域 api。
+      x-token-scope: [api]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    maxItems: 30
+                    description: 决策备忘（goal / options[] / recommend 等）
+                    items: { type: object }
+
+  /api/v1/decisions/{id}/choose:
+    post:
+      summary: 主人在决策卡上选一个选项，后续交给管家执行
+      description: |
+        鉴权：device 令牌，作用域 api。
+        会记一条决策风格证据（采纳推荐 / 会改选非推荐项），关联事务时补一条 decision 事件，
+        并创建一个后台任务推进（同 POST /api/v1/tasks 的流程）。已定过或不存在 409 conflict。
+      x-token-scope: [api]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, minLength: 1, maxLength: 80 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [option]
+              properties:
+                option: { type: string, minLength: 1, maxLength: 8 }
+                note: { type: string, maxLength: 200 }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  memo: { type: object }
+                  taskId: { type: string, description: 推进执行的后台任务 id }
+        '409': { description: 这份决策已经定过了，或者不存在（conflict）, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+
+  /api/v1/insights:
+    get:
+      summary: 管家的主动发现（最近 30 条）与各来源的有用率
+      description: 鉴权：device 令牌，作用域 api。
+      x-token-scope: [api]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: '#/components/schemas/Insight' }
+                  weights: { type: object, description: 发现来源 → 有用率 }
+
+  /api/v1/insights/{id}/feedback:
+    post:
+      summary: 对一条发现说"有用 / 没用 / 别再提"
+      description: 鉴权：device 令牌，作用域 api。verdict 会更新该来源的权重（下次扫描据此收敛）。
+      x-token-scope: [api]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, minLength: 1, maxLength: 80 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [verdict]
+              properties:
+                verdict: { type: string, enum: [useful, useless, never, acted] }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties: { ok: { type: boolean, const: true } }
+
+  /api/v1/cards:
+    get:
+      summary: 拉某版面上仍有效的卡片（Today / 聊天）
+      description: 鉴权：device 令牌，作用域 api。scope 只从令牌取。按 priority DESC, created_at DESC。
+      x-token-scope: [api]
+      parameters:
+        - { name: surface, in: query, schema: { type: string, enum: [today, chat], default: today } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 50, default: 10 } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  cards: { type: array, items: { type: object } }
+
+  /api/v1/cards/{id}/actions/{index}:
+    post:
+      summary: 点卡片按钮，确定性执行（无请求体）
+      description: 鉴权：device 令牌，作用域 api。kind=tool/batch/deep/ask/dismiss/open；幂等键 card:id:index。客户端不要带 Content-Type: application/json 空体头。
+      x-token-scope: [api]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, minLength: 1, maxLength: 80 }
+        - name: index
+          in: path
+          required: true
+          schema: { type: integer, minimum: 0, maximum: 1 }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  result: { type: string }
+                  undo: { type: array, items: { type: string } }
+                  taskId: { type: string }
+                  prompt: { type: string }
+                  open: { type: object, properties: { target: { type: string }, id: { type: string } } }
+        '404': { description: 没有这张卡片, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+
+  /api/v1/cards/{id}/dismiss:
+    post:
+      summary: 收起卡片，可选按 topic 静默
+      description: 鉴权：device 令牌，作用域 api。body 可空；mute=topic|24h|until_change 时写 card_mute。
+      x-token-scope: [api]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, minLength: 1, maxLength: 80 }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                mute: { type: string, enum: [topic, 24h, until_change] }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties: { ok: { type: boolean, const: true } }
+        '404': { description: 没有这张卡片, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+
+  /api/v1/advice:
+    post:
+      summary: 打开（必要时后台生成）某个对象的专家建议
+      description: 鉴权：device 令牌，作用域 api。scope 只从令牌取。body={ subject: SubjectRef, refresh? }。已有 ready 且不过期直接返回；否则建绑定会话 + kind=advice 后台任务，返回 status=generating。防连点：generating 且任务还活着直接返回同一份。取不到对象 404 subject_not_found。
+      x-token-scope: [api]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [subject]
+              properties:
+                subject:
+                  type: object
+                  additionalProperties: false
+                  required: [kind]
+                  properties:
+                    kind: { type: string, enum: [matter, plan, reminder, goal, calendar, card, topic] }
+                    id: { type: string, maxLength: 80 }
+                    title: { type: string, minLength: 2, maxLength: 60 }
+                refresh: { type: boolean }
+      responses:
+        '201':
+          description: 已打开/已开始生成
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  adviceId: { type: string }
+                  conversationId: { type: string }
+                  status: { type: string, enum: [generating, ready, failed] }
+                  version: { type: integer }
+                  stale: { type: boolean }
+                  taskId: { type: string }
+        '404': { description: 这件事取不到, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+
+  /api/v1/advice/summary:
+    get:
+      summary: 列表页“有建议”徽标批量查
+      description: 鉴权：device 令牌，作用域 api。query subjects=kind:id,kind:id（≤ 50）。只回命中已有建议的条目。
+      x-token-scope: [api]
+      parameters:
+        - { name: subjects, in: query, schema: { type: string, maxLength: 4000 } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        kind: { type: string }
+                        id: { type: string }
+                        adviceId: { type: string }
+                        status: { type: string, enum: [generating, ready, failed] }
+                        version: { type: integer }
+                        stale: { type: boolean }
+
+  /api/v1/advice/{id}:
+    get:
+      summary: 读某一份建议（?version= 省略取最新一版）
+      description: 鉴权：device 令牌，作用域 api。返回 AdviceView：含 subject/status/version/stale/versions[]/current?/conversationId/error?。他人或非本人建议 404。
+      x-token-scope: [api]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, minLength: 1, maxLength: 80 } }
+        - { name: version, in: query, schema: { type: integer, minimum: 1, maximum: 1000 } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id: { type: string }
+                  subject: { type: object, properties: { kind: { type: string }, id: { type: string }, title: { type: string } } }
+                  status: { type: string, enum: [generating, ready, failed] }
+                  version: { type: integer }
+                  stale: { type: boolean }
+                  versions: { type: array, items: { type: object, properties: { version: { type: integer }, createdAt: { type: string }, changeNote: { type: [string, "null"] } } } }
+                  current: { type: object }
+                  conversationId: { type: string }
+                  error: { type: string }
+        '404': { description: 没有这份建议, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+
+  /api/v1/advice/{id}/plan/{index}:
+    post:
+      summary: 一键执行建议行动计划第 index 步（无请求体）
+      description: 鉴权：device 令牌，作用域 api。复用 ActionDispatcher.runDo；幂等键 advice:id:v{version}:{index}。do.kind 为 tool/batch 时执行白名单写工具；其他 kind 回“不可一键执行”。
+      x-token-scope: [api]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, minLength: 1, maxLength: 80 } }
+        - { name: index, in: path, required: true, schema: { type: integer, minimum: 0, maximum: 5 } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  result: { type: string }
+                  undo: { type: array, items: { type: string } }
+        '404': { description: 没有这份建议, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+
+  /api/v1/insights/{id}/act:
+    post:
+      summary: 点发现上的建议动作（下标 0–2），交给管家后台办
+      description: 鉴权：device 令牌，作用域 api。同时记 acted 反馈；动作不存在 404。
+      x-token-scope: [api]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, minLength: 1, maxLength: 80 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [action]
+              properties:
+                action: { type: integer, minimum: 0, maximum: 2 }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties: { taskId: { type: string } }
+        '404': { description: 没有这条发现 / 没有这个动作, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+
+  /api/v1/insights/scan:
+    post:
+      summary: 立即跑一次发现扫描
+      description: 鉴权：device 令牌，作用域 api。返回本次新发现的条数与列表。
+      x-token-scope: [api]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  found: { type: integer }
+                  items:
+                    type: array
+                    items: { $ref: '#/components/schemas/Insight' }
+
+  /api/v1/reviews:
+    get:
+      summary: 复盘列表（每日 / 每周 / 每月 / 事务复盘，最多 50 条）
+      description: 鉴权：device 令牌，作用域 api。
+      x-token-scope: [api]
+      parameters:
+        - name: kind
+          in: query
+          required: false
+          schema: { type: string, enum: [matter, daily, weekly, monthly] }
+        - name: q
+          in: query
+          required: false
+          schema: { type: string, maxLength: 40 }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    maxItems: 50
+                    items:
+                      allOf:
+                        - { $ref: '#/components/schemas/Review' }
+
+  /api/v1/reviews/run:
+    post:
+      summary: 立即生成一期复盘（同步等待，最长 3 分钟）
+      description: 鉴权：device 令牌，作用域 api。没有产出时 review 为 null。
+      x-token-scope: [api]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [kind]
+              properties:
+                kind: { type: string, enum: [daily, weekly, monthly] }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  review:
+                    description: 本期复盘，没有则 null
+                    oneOf:
+                      - { $ref: '#/components/schemas/Review' }
+                      - { type: 'null' }
+
+  /api/v1/device/usage:
+    get:
+      summary: 手机敏感能力使用审计（最近 200 条）
+      description: 鉴权：device 令牌，作用域 api。
+      x-token-scope: [api]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items: { type: array, maxItems: 200, items: { type: object } }
+    post:
+      summary: 手机批量上报敏感能力使用记录（1–200 条）
+      description: 鉴权：device 令牌，作用域 api。
+      x-token-scope: [api]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [items]
+              properties:
+                items:
+                  type: array
+                  minItems: 1
+                  maxItems: 200
+                  items:
+                    type: object
+                    additionalProperties: false
+                    required: [capability, actor, at]
+                    properties:
+                      capability: { type: string, minLength: 1, maxLength: 60 }
+                      reason: { type: string, maxLength: 200 }
+                      actor: { type: string, maxLength: 80 }
+                      at: { type: string, format: date-time }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean, const: true }
+                  count: { type: integer }
+
+  /api/v1/traces:
+    get:
+      summary: 最近 20 轮对话的执行轨迹（诊断用）
+      description: 鉴权：device 令牌，作用域 api。
+      x-token-scope: [api]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    maxItems: 20
+                    description: 轮次轨迹（模型 / 耗时 / 状态 / 费用等，字段以 store.traces 实现为准）
+                    items: { type: object }
+
+  # ---------------- 提醒双保险：镜像与漏发（routes/reminders-mirror.ts） ----------------
+
+  /api/v1/reminders/upcoming:
+    get:
+      summary: 未来要响的提醒（手机据此对齐本机闹钟）
+      description: |
+        鉴权：device 令牌，作用域 api。
+        窗口：过去 10 分钟起、未来 60 天内 status=active 的提醒，最多 200 条。
+      x-token-scope: [api]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  serverTime: { type: string, format: date-time, description: 手机据此校正与本机时钟的偏差 }
+                  items: { type: array, maxItems: 200, items: { $ref: '#/components/schemas/MirrorItem' } }
+
+  /api/v1/matters/deadlines:
+    get:
+      summary: 有硬截止的事务及 7d/3d/1d/due 节点的触发时刻
+      description: 鉴权：device 令牌，作用域 api。未来 60 天内截止、属于当前成员的事务。
+      x-token-scope: [api]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  serverTime: { type: string, format: date-time }
+                  items: { type: array, items: { $ref: '#/components/schemas/MirrorItem' } }
+
+  /api/v1/mirror:
+    get:
+      summary: 提醒 + 截止节点合并好的镜像清单（手机只需要调这一个）
+      description: 鉴权：device 令牌，作用域 api。
+      x-token-scope: [api]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  serverTime: { type: string, format: date-time }
+                  items: { type: array, items: { $ref: '#/components/schemas/MirrorItem' } }
+
+  /api/v1/mirror/fired:
+    post:
+      summary: 手机回报：这些键在本机已经响过（服务端据此去重并检测漏发）
+      description: 鉴权：device 令牌，作用域 api。1–200 条一批。source=mirror 为镜像闹钟触发，backfill 为补发。
+      x-token-scope: [api]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [fires]
+              properties:
+                fires:
+                  type: array
+                  minItems: 1
+                  maxItems: 200
+                  items:
+                    type: object
+                    additionalProperties: false
+                    required: [key, dueAt, firedAt, source]
+                    properties:
+                      key: { type: string, minLength: 3, maxLength: 120 }
+                      dueAt: { type: string, format: date-time }
+                      firedAt: { type: string, format: date-time }
+                      source: { type: string, enum: [mirror, backfill] }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  recorded: { type: integer, description: 新记下的条数 }
+                  duplicates: { type: integer }
+
+  /api/v1/mirror/misses:
+    get:
+      summary: 漏发记录（诊断页）：最近 50 条漏发与最近 30 条触发
+      description: |
+        鉴权：device 令牌，作用域 api。
+        漏发＝已到期（超过宽限）的提醒 / 截止节点，既没有镜像回报、也没有服务端推送记录。
+      x-token-scope: [api]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  misses: { type: array, maxItems: 50, items: { type: object } }
+                  recentFires: { type: array, maxItems: 30, items: { type: object } }
+
+  /api/v1/mirror/scan:
+    post:
+      summary: 服务端自查漏发并落库，返回新发现的漏发条数
+      description: 鉴权：device 令牌，作用域 api。检查过去 24 小时到期（status≠cancelled）的提醒。
+      x-token-scope: [api]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties: { found: { type: integer } }
+
+  # ---------------- 两核复制（routes/replication.ts） ----------------
+
+  /api/v1/replica/push:
+    post:
+      summary: 手机数据副本上行（家庭枢纽，契约 X3 replica-push）
+      description: 鉴权：device 令牌，作用域 api。手机是主本（D5），同一行 HLC 大者胜；opId 幂等；live 给出时删除手机已删的行。audit 行只有计数和规则 ID，不含正文。
+      x-token-scope: [api]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, description: 'contracts/x3/replica-push.request.schema.json' }
+      responses:
+        '200': { description: '{accepted, duplicate, stale, pruned, rejected}' }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+  /api/v1/replica/status:
+    get:
+      summary: 副本各表条数与最大 HLC（契约 X3 replica-status）
+      x-token-scope: [api]
+      responses:
+        '200': { description: '{tables: {rec|chunk|audit: {count, maxHlc}}, lastPushAt}' }
+        '401': { $ref: '#/components/responses/Error' }
+  /api/v1/backup/key:
+    put:
+      summary: 托管手机备份密钥（D2，仅管理员）
+      x-token-scope: [api]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, description: 'contracts/x3/backup-key.schema.json' }
+      responses:
+        '200': { description: '{ok: true}' }
+        '403': { $ref: '#/components/responses/Error' }
+    get:
+      summary: 取回托管的备份密钥（换机恢复，仅管理员）
+      x-token-scope: [api]
+      responses:
+        '200': { description: 'contracts/x3/backup-key.schema.json' }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+  /api/v1/backup/blob:
+    put:
+      summary: 上传加密后的整机备份（AES-256-GCM，hearthd 只见密文，保留最近 7 份）
+      x-token-scope: [api]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, description: 'contracts/x3/backup-blob.request.schema.json' }
+      responses:
+        '200': { description: '{id, kept}' }
+        '400': { $ref: '#/components/responses/Error' }
+  /api/v1/backup/blob/latest:
+    get:
+      summary: 取最新一份加密备份（换机恢复）
+      x-token-scope: [api]
+      responses:
+        '200': { description: 'contracts/x3/backup-blob.response.schema.json' }
+        '404': { $ref: '#/components/responses/Error' }
+  /api/v1/robot/status:
+    get:
+      summary: 家里机器人的状态（契约 I4 status；不含位姿、地图、图像）
+      x-token-scope: [api]
+      responses:
+        '200': { description: 'contracts/i4/status.output.schema.json' }
+        '503': { $ref: '#/components/responses/Error' }
+  /api/v1/robot/plan:
+    post:
+      summary: 预演机器人任务（只规划不执行，返回 plan_id 和步骤给主人确认）
+      x-token-scope: [api]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, description: 'contracts/x3/robot-plan.request.schema.json' }
+      responses:
+        '200': { description: 'contracts/i4/run_task.output.schema.json（预演）' }
+        '400': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/Error' }
+  /api/v1/robot/run:
+    post:
+      summary: 执行主人确认过的机器人任务（必须带 plan_id 和手机待确认 id）
+      x-token-scope: [api]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, description: 'contracts/x3/robot-run.request.schema.json' }
+      responses:
+        '200': { description: '{task_id, status: queued}' }
+        '400': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/Error' }
+  /api/v1/robot/stop:
+    post:
+      summary: 立即让机器人停下（先取消，0.8 秒内没停就急停）
+      x-token-scope: [api]
+      responses:
+        '200': { description: 'contracts/i4/stop.output.schema.json' }
+        '503': { $ref: '#/components/responses/Error' }
+  /api/v1/repl/push:
+    post:
+      summary: 对端推来一批操作（仅管理员令牌）
+      description: |
+        鉴权：device 令牌，作用域 api + 成员角色 admin，否则 403（"只有管理员可以同步数据"）。
+        请求体上限 8 MB，最多 1000 个操作；接收端按本家庭过滤。
+        未启用两核复制时 404 not_available。
+      x-token-scope: [api]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [nodeId, ops]
+              properties:
+                nodeId: { type: string, minLength: 3, maxLength: 40 }
+                ops:
+                  type: array
+                  maxItems: 1000
+                  items: { $ref: '#/components/schemas/ReplOp' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  applied: { type: integer }
+                  skipped: { type: integer }
+                  rejected: { type: integer }
+                  conflicts: { type: integer }
+        '404': { description: 未启用两核复制（not_available）, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+
+  /api/v1/repl/pull:
+    get:
+      summary: 对端来拉本节点的操作（仅管理员）
+      description: |
+        鉴权：device 令牌，作用域 api + admin。after 为游标（lastSeq），缺省 0。
+        返回本节点 seq>after 的操作批次（字段以 replication.serve 实现为准）。
+      x-token-scope: [api]
+      parameters:
+        - name: after
+          in: query
+          required: false
+          schema: { type: integer, minimum: 0, default: 0 }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { type: object }
+        '404': { description: 未启用两核复制（not_available）, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+
+  /api/v1/repl/status:
+    get:
+      summary: 复制状态与最近 20 条冲突（诊断页，仅管理员）
+      description: 鉴权：device 令牌，作用域 api + admin。未启用时返回 {enabled:false}（不报错）。
+      x-token-scope: [api]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  enabled: { type: boolean }
+                  conflicts: { type: array, maxItems: 20, items: { type: object } }
+
+  # ---------------- 实时通道（routes/stream.ts） ----------------
+
+  /api/v1/stream:
+    get:
+      summary: SSE 长连接：有新通知 / 新待确认 / 新设备指令时通知手机去拉取
+      description: |
+        鉴权：device 令牌，作用域 api。
+        事件只带类型不带内容（event: <type>，data: {}），内容仍按权限走原有接口读取；
+        连接建立先送 event: hello。心跳 45 秒一次（": ping"），同一类型事件 1 秒内合并。
+      x-token-scope: [api]
+      responses:
+        '200':
+          description: SSE 流（text/event-stream）
+          content:
+            text/event-stream:
+              schema: { type: string }
+        '4XX': { $ref: '#/components/responses/Error' }
+
+  # ---------------- E1–E6 演化接口（EVOLUTION_DESIGN §5）----------------
+  # 全部 device 令牌鉴权（作用域 api）、只访问本人作用域；对应服务未启用时 503。
+  /api/v1/facts:
+    get:
+      summary: 查事实账本（六类实体：money / person / commitment / asset_doc / health / place）
+      description: |
+        按域、关键词、到期窗口过滤，每条附出处摘要。
+      x-token-scope: [api]
+      parameters:
+        - name: kind
+          in: query
+          schema: { type: string }
+        - name: q
+          in: query
+          schema: { type: string, maxLength: 40 }
+        - name: dueWithinDays
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 730 }
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 100, default: 50 }
+      responses:
+        '200':
+          description: OK
+  /api/v1/facts/completeness:
+    get:
+      summary: 六个域的完整度与最近要到期的一条（台账首页圆环）
+      x-token-scope: [api]
+      responses:
+        '200':
+          description: OK
+  /api/v1/facts/audit:
+    get:
+      summary: 账本体检：缺失 / 过期 / 冲突，最多 3 条
+      x-token-scope: [api]
+      responses:
+        '200':
+          description: OK
+  /api/v1/facts/{kind}/{id}:
+    get:
+      summary: 单条事实详情：关键字段、出处列表、关联事务
+      x-token-scope: [api]
+      parameters:
+        - name: kind
+          in: path
+          required: true
+          schema: { type: string }
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, minLength: 1, maxLength: 80 }
+      responses:
+        '200':
+          description: OK
+        '404':
+          description: 账本里没有这条
+    patch:
+      summary: 主人纠正事实（记入管家日志，可核对项 confirmed 提到置信度 1）
+      x-token-scope: [api]
+      parameters:
+        - name: kind
+          in: path
+          required: true
+          schema: { type: string }
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, minLength: 1, maxLength: 80 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                title: { type: string, minLength: 1, maxLength: 120 }
+                dueAt: { type: [string, 'null'], format: date-time }
+                attrs: { type: object }
+                confirmed: { type: boolean }
+                archived: { type: boolean }
+      responses:
+        '200':
+          description: OK
+  /api/v1/today:
+    get:
+      summary: 今天页：核心 3 件 + 还有 N 条不急的 + 管家在办
+      x-token-scope: [api]
+      responses:
+        '200':
+          description: OK
+  /api/v1/suggestions/{id}/feedback:
+    post:
+      summary: 建议反馈（useful / useless / mute / acted），写回排序权重
+      x-token-scope: [api]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, minLength: 1, maxLength: 80 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [verdict]
+              properties:
+                verdict: { type: string, enum: [useful, useless, mute, acted] }
+      responses:
+        '200':
+          description: OK
+  /api/v1/privacy/uploads:
+    get:
+      summary: 隐私面板：最近 N 小时上行到家里的记录（标题与净化预览，不含原文）
+      x-token-scope: [api]
+      parameters:
+        - name: hours
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 168, default: 24 }
+      responses:
+        '200':
+          description: OK
+  /api/v1/privacy/uploads/{id}:
+    delete:
+      summary: 删除一条上行记录（LifeEvent 及其衍生行）
+      x-token-scope: [api]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, minLength: 1, maxLength: 80 }
+      responses:
+        '200':
+          description: OK
+        '404':
+          description: 没有这条上行记录
+  /api/v1/decisions/{id}/outcome:
+    post:
+      summary: 决策结果回填（实际发生、满意度 1–5、备注），到期复盘的数据来源
+      x-token-scope: [api]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, minLength: 1, maxLength: 80 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [actual]
+              properties:
+                actual: { type: string, minLength: 1, maxLength: 200 }
+                satisfaction: { type: integer, minimum: 1, maximum: 5 }
+                note: { type: string, maxLength: 200 }
+      responses:
+        '200':
+          description: OK
+  /api/v1/decisions/{id}/meta:
+    get:
+      summary: 决策档案元信息（schema_version、domain、跟进/复盘时间、结果）
+      x-token-scope: [api]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, minLength: 1, maxLength: 80 }
+      responses:
+        '200':
+          description: OK
+  /api/v1/exec:
+    get:
+      summary: 最近的执行计划（Today「管家在办」进度条数据源）
+      x-token-scope: [api]
+      responses:
+        '200':
+          description: OK
+  /api/v1/exec/{id}:
+    get:
+      summary: 执行计划详情：步骤、证据、状态机位置
+      x-token-scope: [api]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, minLength: 1, maxLength: 80 }
+      responses:
+        '200':
+          description: OK
+        '404':
+          description: 没有这个执行计划
+  /api/v1/exec/{id}/confirm:
+    post:
+      summary: 确认执行（L1+ 停在 awaiting_confirm 等这一步；L3 由手机生物识别后再调）
+      x-token-scope: [api]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, minLength: 1, maxLength: 80 }
+      responses:
+        '200':
+          description: OK
+  /api/v1/exec/{id}/owner-confirm:
+    post:
+      summary: 主人在通知上点「已办好」（owner_confirm 证据）
+      x-token-scope: [api]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, minLength: 1, maxLength: 80 }
+      responses:
+        '200':
+          description: OK
+  /api/v1/exec/{id}/cancel:
+    post:
+      summary: 取消执行计划
+      x-token-scope: [api]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, minLength: 1, maxLength: 80 }
+      responses:
+        '200':
+          description: OK
+  /api/v1/delivery/stats:
+    get:
+      summary: 送达时延 p50 / p95（最近 7 天，E1 验收观测点）
+      x-token-scope: [api]
+      responses:
+        '200':
+          description: OK
+
+components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      schema: { type: string, maxLength: 64 }
+
+  responses:
+    Error:
+      description: 错误
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+
+  schemas:
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code: { type: string }
+            message: { type: string }
+            details: {}
+
+    Zone:
+      type: string
+      enum: [home, device, self_remote, cloud]
+
+    Repeat:
+      type: string
+      enum: [none, daily, weekly, monthly, yearly]
+
+    Household:
+      type: object
+      properties:
+        id: { type: string }
+        name: { type: string }
+        timezone: { type: string }
+
+    Member:
+      type: object
+      properties:
+        id: { type: string }
+        householdId: { type: string }
+        name: { type: string }
+        role: { type: string, enum: [admin, adult, teen, child, elder] }
+
+    EngineInfo:
+      type: object
+      properties:
+        id: { type: string }
+        isDefault: { type: boolean }
+        capabilities:
+          type: object
+          additionalProperties: { type: boolean }
+        health:
+          type: object
+          properties:
+            ok: { type: boolean }
+            detail: { type: string }
+
+    ProvisioningReport:
+      type: object
+      properties:
+        engineId: { type: string }
+        ok: { type: boolean }
+        checks:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: string }
+              ok: { type: [boolean, 'null'] }
+              detail: { type: string }
+
+    ProviderStatus:
+      type: object
+      properties:
+        id: { type: string }
+        zone: { $ref: '#/components/schemas/Zone' }
+        effectiveZone: { $ref: '#/components/schemas/Zone' }
+        healthy: { type: [boolean, 'null'] }
+        lastCheckedAt: { type: [string, 'null'] }
+        lastError: { type: [string, 'null'] }
+        overBudget: { type: boolean }
+        queue:
+          type: object
+          properties:
+            running: { type: integer }
+            waiting: { type: integer }
+
+    Settings:
+      type: object
+      properties:
+        defaultEngine: { type: string }
+        localOnly: { type: boolean }
+        deviceAgentScope:
+          type: string
+          enum: ['off', chat, read, all]
+          description: 手机端云端智能体可用的家庭工具范围（修改需管理员；read / all 会把家里的数据发给云端模型）
+        deviceCloudBudgetTokens:
+          type: [integer, 'null']
+          description: 手机直连云端的月度 token 预算（docs/shengji/UPGRADE_REQUIREMENTS.md C-5）；null 不设上限，默认 20000000
+
+    Conversation:
+      type: object
+      properties:
+        id: { type: string }
+        memberId: { type: string }
+        engineId: { type: string }
+        title: { type: [string, 'null'] }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+
+    Message:
+      type: object
+      properties:
+        id: { type: string }
+        conversationId: { type: string }
+        role: { type: string, enum: [user, assistant] }
+        content: { type: string }
+        status: { type: string, enum: [complete, error, cancelled] }
+        createdAt: { type: string, format: date-time }
+
+    PendingAction:
+      type: object
+      properties:
+        id: { type: string }
+        tool: { type: string }
+        preview: { type: string }
+        reason: { type: string }
+        status: { type: string, enum: [pending, approved, rejected, expired, failed] }
+        createdAt: { type: string, format: date-time }
+        expiresAt: { type: string, format: date-time }
+
+    Reminder:
+      type: object
+      properties:
+        id: { type: string }
+        ownerMemberId: { type: string }
+        title: { type: string }
+        note: { type: [string, 'null'] }
+        dueAt: { type: string, format: date-time }
+        repeat: { $ref: '#/components/schemas/Repeat' }
+        status: { type: string, enum: [active, done, cancelled] }
+        notifiedAt: { type: [string, 'null'] }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+
+    Memory:
+      type: object
+      properties:
+        id: { type: string }
+        ownerMemberId: { type: string }
+        visibility: { type: string, enum: [private, household] }
+        content: { type: string }
+        tags: { type: array, items: { type: string } }
+        source: { type: string }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+
+    AuditEntry:
+      type: object
+      properties:
+        id: { type: string }
+        ts: { type: string, format: date-time }
+        actor: { type: string }
+        action: { type: string }
+        decision: { type: string }
+        target: { type: string }
+        sensitivity: { type: string, enum: [public, private, secret] }
+        zone: { $ref: '#/components/schemas/Zone' }
+        provider: { type: string }
+        model: { type: string }
+        tokensIn: { type: integer }
+        tokensOut: { type: integer }
+        durationMs: { type: integer }
+        detail: { type: object }
+
+    # ---------------- 管家 ----------------
+
+    RawSignal:
+      type: object
+      additionalProperties: false
+      required: [sourceId, source, text, receivedAt]
+      properties:
+        sourceId: { type: string, maxLength: 200 }
+        source: { type: string, enum: [sms, notification, share, manual] }
+        sender: { type: string, maxLength: 200 }
+        title: { type: string, maxLength: 500 }
+        text: { type: string, minLength: 1, maxLength: 5000 }
+        receivedAt: { type: string, format: date-time }
+
+    NudgeAction:
+      type: object
+      description: 手机端可一键执行的动作，按 type 区分，其余字段按类型出现
+      required: [type, label]
+      additionalProperties: true
+      properties:
+        type:
+          type: string
+          enum: [copy, navigate, calendar, alarm, open_app, dial, matter_done, ask]
+        label: { type: string }
+        text: { type: string, description: copy }
+        query: { type: string, description: navigate }
+        title: { type: string, description: calendar }
+        start: { type: string, description: calendar，ISO 8601 }
+        end: { type: string }
+        location: { type: string }
+        notes: { type: string }
+        at: { type: string, description: alarm，家庭时区本地时间 YYYY-MM-DD HH:mm }
+        message: { type: string }
+        packageName: { type: string, description: open_app }
+        fallbackQuery: { type: string }
+        number: { type: string, description: dial }
+        matterId: { type: string, description: matter_done }
+        prompt: { type: string, description: ask }
+
+    Matter:
+      type: object
+      properties:
+        id: { type: string }
+        ownerMemberId: { type: string }
+        kind: { type: string, description: parcel / bill / trip / appointment / … }
+        title: { type: string }
+        detail: { type: string, nullable: true }
+        status: { type: string, enum: [open, done, dismissed] }
+        dueAt: { type: string, format: date-time, nullable: true }
+        fields: { type: object, additionalProperties: true }
+        source: { type: string }
+        goals: { type: array, items: { type: string }, description: 关联的目标 ID }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+        closedAt: { type: string, format: date-time, nullable: true }
+
+    Briefing:
+      type: object
+      properties:
+        generatedAt: { type: string, format: date-time }
+        headline: { type: string }
+        items:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: string }
+              kind: { type: string }
+              title: { type: string }
+              detail: { type: string, nullable: true }
+              why: { type: string, nullable: true }
+              dueAt: { type: string, format: date-time, nullable: true }
+              urgent: { type: boolean }
+              actions: { type: array, items: { $ref: '#/components/schemas/NudgeAction' } }
+              nudgeId: { type: string, nullable: true }
+              category: { type: string, nullable: true }
+        spending:
+          type: object
+          nullable: true
+          properties:
+            weekOut: { type: number }
+            weekVsAvg: { type: number, nullable: true }
+            topCategory: { type: string, nullable: true }
+            monthOut: { type: number }
+        alerts:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: string }
+              category: { type: string }
+              tier: { type: string, enum: [now, moment, digest] }
+              title: { type: string }
+              body: { type: string, nullable: true }
+              actions: { type: array, items: { $ref: '#/components/schemas/NudgeAction' } }
+              createdAt: { type: string, format: date-time }
+        focusGoals: { type: array, items: { $ref: '#/components/schemas/Goal' } }
+        yesterday:
+          type: object
+          nullable: true
+          description: 昨天管家做了什么
+          properties:
+            count: { type: integer }
+            summary: { type: string }
+
+    JournalEntry:
+      type: object
+      properties:
+        id: { type: string }
+        actor: { type: string, description: butler / engine:<id> / member:<id> }
+        kind:
+          type: string
+          enum:
+            [
+              txn.recorded,
+              matter.created,
+              matter.closed,
+              nudge.sent,
+              insight,
+              goal.progress,
+              capture,
+            ]
+        summary: { type: string }
+        matterId: { type: string, nullable: true }
+        goalId: { type: string, nullable: true }
+        createdAt: { type: string, format: date-time }
+
+    FinanceSummary:
+      type: object
+      properties:
+        days: { type: integer }
+        totalOut: { type: number }
+        totalIn: { type: number }
+        byCategory:
+          type: array
+          items:
+            type: object
+            properties:
+              category: { type: string }
+              amount: { type: number }
+              count: { type: integer }
+        recent:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: string }
+              direction: { type: string, enum: [out, in] }
+              amount: { type: number }
+              merchant: { type: string, nullable: true }
+              category: { type: string }
+              cardTail: { type: string, nullable: true }
+              occurredAt: { type: string, format: date-time }
+
+    Goal:
+      type: object
+      properties:
+        id: { type: string }
+        title: { type: string }
+        why: { type: string, nullable: true }
+        domain: { type: string }
+        owner: { type: string }
+        declaredTier: { type: string, enum: [focus, watch, dormant] }
+        effectiveTier: { type: string, enum: [focus, watch, dormant] }
+        does: { type: array, items: { type: string } }
+        sources: { type: array, items: { type: string } }
+        requires:
+          type: array
+          items:
+            type: object
+            properties: { id: { type: string }, label: { type: string } }
+        missing:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: string }
+              label: { type: string }
+              stage: { type: integer, minimum: 1, maximum: 4 }
+              score: { type: number, nullable: true }
+        canWake: { type: boolean }
+        report: { type: object, additionalProperties: true }
+        activity:
+          type: object
+          properties: { open: { type: integer }, done: { type: integer } }
+
+    Capability:
+      type: object
+      properties:
+        id: { type: string }
+        label: { type: string }
+        stage: { type: integer, minimum: 1, maximum: 4 }
+        available: { type: boolean }
+        score: { type: number, nullable: true }
+        evaluatedWith: { type: string, nullable: true }
+        evaluatedAt: { type: string, format: date-time, nullable: true }
+
+    Profile:
+      type: object
+      additionalProperties: false
+      required: [facts]
+      properties:
+        facts:
+          type: array
+          maxItems: 200
+          items:
+            type: object
+            additionalProperties: false
+            required: [category, key, value]
+            properties:
+              category: { type: string, maxLength: 40 }
+              key: { type: string, maxLength: 60 }
+              value: { type: string, maxLength: 500 }
+
+    Onboarding:
+      type: object
+      properties:
+        step: { type: string, enum: [profile, goals, permissions, done] }
+        completedAt: { type: string, format: date-time, nullable: true }
+        sources:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: string }
+              label: { type: string }
+              goals: { type: array, items: { type: string } }
+
+    ButlerTask:
+      type: object
+      properties:
+        id: { type: string }
+        ownerMemberId: { type: string }
+        engineId: { type: string }
+        conversationId:
+          { type: string, description: 任务在该会话中执行，可以打开查看过程、接着追问 }
+        kind: { type: string, enum: [ask, review] }
+        title: { type: string }
+        prompt: { type: string }
+        status: { type: string, enum: [queued, running, done, failed, cancelled] }
+        result: { type: string, nullable: true }
+        error: { type: string, nullable: true }
+        toolCalls: { type: integer }
+        createdAt: { type: string, format: date-time }
+        startedAt: { type: string, format: date-time, nullable: true }
+        finishedAt: { type: string, format: date-time, nullable: true }
+
+    # ---------- 以下 schema 为 C1 补全（2026-10-08）新增，均为只增不改 ----------
+
+    CapabilityView:
+      type: object
+      description: 能力目录里的一项（手机上报 + 服务端内置），含授权状态
+      properties:
+        id: { type: string }
+        title: { type: string }
+        description: { type: string }
+        kind: { type: string, enum: [sense, tool, both] }
+        origin: { type: string, enum: [device, server], description: device＝手机、server＝家里的 Hearth }
+        state:
+          type: string
+          enum: [enabled, available, needs_permission, coming_soon]
+        actions:
+          type: array
+          description: 手机侧提供的动作（只有 enabled 时才会变成管家的工具）
+          items:
+            type: object
+            properties:
+              name: { type: string }
+              description: { type: string }
+              risk: { type: string, enum: [read, write, external] }
+              params: { type: object }
+
+    DeviceCommand:
+      type: object
+      description: 管家让手机执行的一条指令
+      properties:
+        id: { type: string }
+        capability: { type: string }
+        action: { type: string }
+        args: { type: object, additionalProperties: true }
+        status: { type: string, description: pending / claimed / done 等，见 store.DeviceCommandStatus }
+        result:
+          type: [object, 'null']
+          properties:
+            ok: { type: boolean }
+            text: { type: string }
+        createdAt: { type: string, format: date-time }
+
+    Plan:
+      type: object
+      description: 计划（里程碑推进），见 store.Plan
+      properties:
+        id: { type: string }
+        title: { type: string }
+        why: { type: [string, 'null'] }
+        goalId: { type: [string, 'null'] }
+        status: { type: string, enum: [active, paused, done, dropped] }
+        milestones:
+          type: array
+          items:
+            type: object
+            properties:
+              title: { type: string }
+              done: { type: boolean }
+        progress: { type: array, maxItems: 50, description: 进展记录（按时间正序）, items: { type: object } }
+        next: { type: [string, 'null'], description: 管家定的下一步 }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+
+    UsageStat:
+      type: object
+      description: 一段时间内的模型用量（audit.usage）
+      properties:
+        calls: { type: integer }
+        tokens: { type: integer }
+        cloudCalls: { type: integer, description: 其中出网（cloud）次数 }
+        byPurpose:
+          type: array
+          items:
+            type: object
+            properties:
+              purpose: { type: string }
+              label: { type: string, description: 中文用途名，未知的原样显示 }
+              calls: { type: integer }
+              tokens: { type: integer }
+
+    Outbox:
+      type: object
+      description: 手机弹出的一条通知（含各类引用与操作按钮）
+      additionalProperties: true
+      properties:
+        id: { type: string }
+        title: { type: string }
+        body: { type: string }
+        priority: { type: number }
+        ref:
+          type: object
+          description: 关联对象：nudge / reminder / matter / task / insight（见 store.OutboxItem）
+          properties:
+            nudgeId: { type: string }
+            reminderId: { type: string }
+            matterId: { type: string }
+            taskId: { type: string }
+            insightId: { type: string }
+            insightActions: { type: array, maxItems: 2, items: { type: string } }
+        createdAt: { type: string, format: date-time }
+
+    OutboxItem:
+      description: /api/v1/outbox 返回的通知条目
+      allOf:
+        - $ref: '#/components/schemas/Outbox'
+        - type: object
+          properties:
+            actions:
+              type: array
+              description: 通知上的操作按钮（字段与顺序以 store.OutboxItem 实现为准）
+              items: { type: object }
+
+    BudgetStatus:
+      type: object
+      description: 一项预算的本月执行情况（butler.budgetStatus）
+      properties:
+        category: { type: string, description: '* 为总预算' }
+        monthlyAmount: { type: number }
+        spent: { type: number }
+        forecast: { type: number, description: 按本月已过天数线性预测的月底支出 }
+        ratio: { type: number, description: spent / monthlyAmount }
+        state: { type: string, enum: [ok, warning, over] }
+
+    CalendarEvent:
+      type: object
+      description: 手机上报的日历事件镜像（store.CalendarEvent）
+      required: [eventId, title, startAt, endAt]
+      additionalProperties: false
+      properties:
+        eventId: { type: string, minLength: 1, maxLength: 200 }
+        title: { type: string, maxLength: 500 }
+        location: { type: [string, 'null'], maxLength: 500 }
+        startAt: { type: string, format: date-time }
+        endAt: { type: string, format: date-time }
+        allDay: { type: boolean, default: false }
+
+    MirrorItem:
+      type: object
+      description: 镜像清单里的一条（提醒或截止节点，见 gateway.mirror-logic.MirrorItem）
+      required: [key, kind, id, title, at]
+      properties:
+        key: { type: string, description: 去重键，手机触发后原样回报 /api/v1/mirror/fired }
+        kind: { type: string, enum: [reminder, deadline] }
+        id: { type: string }
+        title: { type: string }
+        at: { type: string, format: date-time, description: 触发时刻（UTC ISO） }
+        stage: { type: string, description: 截止节点（仅 deadline）：7d / 3d / 1d / due }
+        repeat: { type: string, description: 重复提醒的规则，手机可据此在触发后自己排下一次 }
+        body: { type: string }
+
+    MediaBatch:
+      type: object
+      description: 一批图片的理解任务（store.MediaBatch）
+      properties:
+        id: { type: string }
+        memberId: { type: string }
+        source: { type: string, enum: [share, gallery, screenshot, capture, chat] }
+        note: { type: [string, 'null'] }
+        count: { type: integer }
+        status: { type: string, enum: [processing, done, partial, failed] }
+        summary: { type: [string, 'null'] }
+        analysis: {}
+        createdAt: { type: string, format: date-time }
+        items: { type: array, description: 逐图结果（store.MediaItem）, items: { type: object } }
+
+    Insight:
+      type: object
+      description: 管家主动发现的一条洞察（store.Insight）
+      properties:
+        id: { type: string }
+        memberId: { type: string }
+        kind: { type: string, description: 发现类型（detector 的类别或 model） }
+        fingerprint: { type: string }
+        title: { type: string }
+        body: { type: string }
+        evidence:
+          type: array
+          description: 依据（type / ref / note / at）
+          items: { type: object }
+        impact: { type: number }
+        urgency: { type: number }
+        confidence: { type: number }
+        score: { type: number }
+        actions:
+          type: array
+          maxItems: 3
+          description: 建议动作（label 显示文字；delegate 为交给管家的话，act 用下标调用）
+          items:
+            type: object
+            properties:
+              label: { type: string }
+              delegate: { type: [string, 'null'] }
+        source: { type: string, enum: [detector, model] }
+        status: { type: string, description: 见 store.InsightStatus }
+
+    Review:
+      type: object
+      description: 一期复盘（每日 / 每周 / 每月 / 事务），见 store.Review
+      properties:
+        id: { type: string }
+        kind: { type: string, enum: [matter, daily, weekly, monthly] }
+        period: { type: string }
+        title: { type: string }
+        body: { type: string }
+        actions: { type: array, items: { type: object } }
+        evidence: { type: array, items: { type: object } }
+        createdAt: { type: string, format: date-time }
+
+    ReplOp:
+      type: object
+      description: 两核复制的一个操作（store 行级变更，HLC 定序）
+      required: [opId, nodeId, hlc, tbl, pk, kind, createdAt]
+      properties:
+        opId: { type: string, minLength: 3, maxLength: 80 }
+        nodeId: { type: string, minLength: 3, maxLength: 40 }
+        hlc: { type: string, pattern: '^\d{13}-\d{5}-.+$', description: 混合逻辑时钟 }
+        tbl: { type: string, minLength: 1, maxLength: 40 }
+        pk: { type: string, minLength: 1, maxLength: 80 }
+        kind: { type: string, enum: [upsert, delete] }
+        row: { type: [object, 'null'], additionalProperties: true }
+        changed: { type: [array, 'null'], items: { type: string } }
+        createdAt: { type: string }

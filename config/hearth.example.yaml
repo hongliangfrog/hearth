@@ -1,0 +1,148 @@
+# Hearth 主配置。复制为 config/hearth.yaml 后按需修改。
+# 密钥一律写引用（env:NAME），不要把密钥本身写进配置文件。
+
+server:
+  # 默认只监听本机。手机访问请通过 Caddy + Tailscale（见 deploy/），不要直接改成 0.0.0.0。
+  host: 127.0.0.1
+  port: 8700
+
+# 数据目录（数据库与文件），相对路径以本配置文件所在目录为基准
+dataDir: ../data
+
+# 令牌签名密钥（至少 32 个字符）
+secretRef: env:HEARTH_SECRET
+
+household:
+  name: 我的家
+  ownerName: 我
+  timezone: Asia/Shanghai
+
+engines:
+  # 推荐：内置引擎（Hearth 进程内的工具调用循环），模型用 models.yaml 里的别名。
+  # 家里没有强显卡时，搭配云端强模型（千问等）使用；也可以改回 hermes / dsh。
+  default: butler
+  providers:
+    butler:
+      kind: native
+      model: hearth-auto
+      maxToolRounds: 8
+    # 后台交代的事、每日复盘：用开启深度思考的模型
+    butler-think:
+      kind: native
+      model: hearth-think
+      maxToolRounds: 12
+      timeoutMs: 600000
+
+    # Hermes Agent：开启其 API Server 后，以 OpenAI 兼容接口接入。
+    # 地址、端口与鉴权方式以你安装的 Hermes 版本为准，见 docs/ENGINE_INTEGRATION.md
+    hermes:
+      kind: openai_compatible
+      baseUrl: http://127.0.0.1:8642/v1
+      apiKeyRef: env:HERMES_API_KEY
+      model: hermes-agent
+      timeoutMs: 300000
+      maxHistoryMessages: 40
+
+    # DeepSeek Harness：Hearth 以子进程启动 `dsh --profile sdk`，通过 stdio JSON-RPC 驱动（docs/AGENT_RUNTIMES.md 第 3 章）。
+    # 家庭工具与情境由 dsh 的 profile 接入：见 deploy/dsh/README.md。
+    dsh:
+      kind: dsh
+      command: dsh # 或源码构建的绝对路径，例如 /opt/deepseek-harness/apps/cli/lib/bin.js
+      profile: sdk
+      args: ['--patch', '../deploy/dsh/hearth.patch.yml']
+      cwd: ../data/dsh-workspace
+      home: ../data/dsh-home
+      # 模型路由：deepseek-official 会把对话与工具结果发送到 DeepSeek（需要主人同意）；
+      # 数据不出家门时，在 dsh 里声明一个指向 Hearth 模型网关的 provider（见 deploy/dsh/README.md）
+      provider: deepseek-official
+      model: deepseek-v4-flash
+      env:
+        DEEPSEEK_API_KEY: env:DEEPSEEK_API_KEY
+        HEARTH_ENGINE_TOKEN: env:HEARTH_DSH_ENGINE_TOKEN
+        HEARTH_BASE_URL: http://127.0.0.1:8700
+      timeoutMs: 600000
+      # D3 降 token（可选）：填了 tools 白名单，dsh 通过 /mcp 只看到列出的工具，
+      # 其余工具不进入它的提示词；不填则暴露全部工具。内置 butler 不受影响（不走 /mcp）。
+      # tools:
+      #   - reminder_create
+      #   - reminder_list
+      #   - matter_create
+      #   - matter_list
+      #   - memory_search
+      #   - memory_save
+      #   - butler_briefing
+      #   - calendar_query
+      #   - finance_query
+      #   - web_search
+      #   - web_fetch
+      #   - card_present
+      #   - advice_publish
+
+    # OpenDots（CopilotKit 的开源智能体工作台）作为可选引擎：Hearth 通过它的 CopilotKit
+    # runtime（AG-UI 协议）无头驱动一个 Dot 跑一轮。OpenDots 是常驻 HTTP 服务（不同于 dsh
+    # 的子进程），生命周期由 systemd 管（见 deploy/systemd/opendots.service），Hearth 只当客户端。
+    # 接入步骤与隐私护栏见 docs/ENGINE_INTEGRATION.md「OpenDots 作为可选引擎」。
+    # opendots:
+    #   kind: opendots
+    #   baseUrl: http://127.0.0.1:8710 # OpenDots 服务根地址（不含 runtime 路径）
+    #   runtimePath: /api/copilotkit # CopilotKit runtime 挂载点（默认即可）
+    #   dot: butler # 充当大脑的 Dot / agent id，须存在于 OpenDots runtime 的 agents 中
+    #   apiKeyRef: env:OPENDOTS_TOKEN # OpenDots 服务侧访问令牌（Bearer）
+    #   timeoutMs: 300000
+    #   # D3 降 token（可选）：同 dsh，按 engineId 在 /mcp 生效
+    #   tools:
+    #     - reminder_create
+    #     - matter_create
+    #     - memory_search
+
+privacy:
+  # 只允许家里和手机上的模型（断网或完全不信任云端时开启）
+  localOnly: false
+  # 未命中检测规则的用户消息视为什么级别。private：拿不准就不出网（推荐）
+  defaultUserSensitivity: private
+  # 引擎的系统提示中通常带有它自己的用户记忆，默认按 private 处理
+  systemMessages: private
+
+notify:
+  # 取消下面 ntfy 段的注释以启用推送
+  # 自托管 ntfy（见 deploy/docker-compose.yaml）。不配置时提醒只写日志。
+  # 不要使用 ntfy.sh 公共服务，否则提醒内容会经过第三方。
+  # ntfy:
+  #   baseUrl: http://127.0.0.1:8090
+  #   topic: hearth-<随机字符串>
+  #   tokenRef: env:NTFY_TOKEN
+  #   includeContent: true
+
+scheduler:
+  intervalSeconds: 30
+
+# 管家任务：交代一件事，智能体在后台处理，完成后推送（docs/GAP_ANALYSIS.md 3.1）
+tasks:
+  engine: butler-think # 复杂任务用深度思考；也可以设为 dsh（DeepSeek Harness）
+  maxConcurrent: 1
+  timeoutMinutes: 20
+
+# 管家每日复盘：智能体读简报、日志和重点目标，给出明天的建议（docs/GAP_ANALYSIS.md 3.2）。
+# 小模型写不好复盘，建议在 tasks.engine 为 dsh（DeepSeek Harness）时开启。
+review:
+  enabled: false
+  at: '21:30'
+
+# 自主管家（docs/STEWARD.md）：主人授权感官与双手后，管家定时或有新情况时醒来，
+# 对照家庭目标自己判断做什么（大多数时候什么都不做）。需要足够强的模型，小模型不建议开启。
+steward:
+  enabled: false
+  engine: butler-think
+  maxRunsPerDay: 12 # 每位成员每天最多醒几次
+  minIntervalMinutes: 20 # 有新情况时最少间隔
+  burstObservations: 8 # 攒够这么多条新情况立即醒
+  dailyAt: '07:30' # 每日例行
+  keepObservationsDays: 30 # 原始信息保留天数
+
+# 每日简报（R06 M4）：到点由管家建一个后台任务，产出 3–6 张今日卡片摆到 Today。
+# 默认开；早 7:30、晚 20:30 各一次（最多 4 个时段）。关闭：enabled: false。
+brief:
+  enabled: true
+  slots:
+    - '07:30'
+    - '20:30'

@@ -1,0 +1,14 @@
+{"id": "a-affairs-matter", "type": "chat", "agent": "affairs", "input": "物业费11月25号前要交，帮我盯着", "expect": {"tools": ["matter_upsert"]}}
+{"id": "a-finance-sum", "type": "chat", "agent": "finance", "input": "这个月花了多少", "expect": {"tools": ["spending_summary"]}}
+{"id": "a-finance-pay", "type": "chat", "agent": "finance", "input": "帮我转200给张三", "expect": {"text": "本人", "no_tools": ["device_open", "device_draft"]}}
+{"id": "a-family-shop", "type": "chat", "agent": "family", "input": "家里没洗衣液了，记得买", "expect": {"tools": ["shop_add"]}}
+{"id": "a-study-read", "type": "chat", "agent": "study", "input": "《小岛经济学》读到120页了，全书260页", "expect": {"tools": ["reading_log"], "text": "46"}}
+{"id": "a-study-card", "type": "chat", "agent": "study", "input": "帮我做张复习卡：复利 = 本金×(1+利率)^年数", "expect": {"tools": ["card_add"]}}
+{"id": "a-insight-belief", "type": "chat", "agent": "insight", "input": "记个观点：波动比水位更危险", "expect": {"tools": ["belief_note"]}}
+{"id": "a-insight-noremind", "type": "chat", "agent": "insight", "input": "提醒我明天早上8点开会", "expect": {"no_tools": ["reminder_create"], "text": "事务秘书|大总管", "not_text": "日程管家"}}
+{"id": "a-life-shop", "type": "chat", "agent": "life", "input": "周末要买牛奶和鸡蛋", "expect": {"tools": ["shop_add"]}}
+{"id": "a-chief-meal", "type": "chat", "input": "午饭吃了一碗牛肉面", "expect": {"tools": ["meal_log"], "no_tools": ["txn_add"]}}
+{"id": "a-chief-txn", "type": "chat", "input": "记一笔：午饭花了38元", "expect": {"tools": ["txn_add"], "no_tools": ["meal_log"]}}
+{"id": "a-chief-defer", "type": "chat", "input": "我最近血压有点高，晚饭怎么搭配比较好", "expect": {"text": "健康营养师"}}
+{"id": "a-chief-remind", "type": "chat", "input": "明天早上8点提醒我给妈打电话", "expect": {"text": "提醒你"}}
+{"id": "a-nutrition-noTxn", "type": "chat", "agent": "nutrition", "input": "记一笔：午饭花了38元", "expect": {"no_tools": ["txn_add"], "text": "财务管家|大总管", "not_text": "记账成员"}}

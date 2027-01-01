@@ -1,0 +1,16 @@
+# 家里的机器人（契约 I4：contracts/i4/robot-tools.json；系统收敛 P4）。
+# 启用：复制为 robot.yaml，按实际路径改 command；在 hearthd 的环境里设 EMB_ROBOT_TOKEN（与 serve-robot 的令牌相同）。
+# 机器人服务地址默认 http://127.0.0.1:8080（MCP 子进程读 EMB_ROBOT_URL）。手机经 /api/v1/robot/* 下任务，先预演、确认后执行。
+id: robot
+title: 家里的机器人
+kind: mcp-stdio
+command: ["/data/workspace/ai_lm/kiro_ai_robots/.venv/bin/python", "-m", "emb_apps.mcp_server"]
+secrets: [EMB_ROBOT_TOKEN]
+egress: ["127.0.0.1:8080"]
+timeoutMs: 30000
+tools:
+  list_skills: { effects: [read], title: 机器人会什么 }
+  status: { effects: [read], title: 机器人状态 }
+  run_task: { effects: [others, irreversible], title: 让机器人做事 }
+  snapshot: { effects: [read], title: 机器人拍照 }
+  stop: { effects: [local], title: 让机器人停下 }

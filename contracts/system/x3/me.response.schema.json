@@ -1,0 +1,28 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://hearth.local/contracts/x3-me.schema.json",
+  "title": "GET /api/v1/me（手机依赖的字段）",
+  "type": "object",
+  "properties": {
+    "member": {
+      "type": "object",
+      "required": [
+        "id"
+      ]
+    },
+    "household": {
+      "type": "object"
+    },
+    "contracts": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer",
+        "minimum": 1
+      }
+    }
+  },
+  "required": [
+    "member"
+  ],
+  "additionalProperties": true
+}

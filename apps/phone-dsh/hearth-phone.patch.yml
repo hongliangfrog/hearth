@@ -1,0 +1,36 @@
+# 手机端 DeepSeek Harness overlay：模型在云端（initialize 指定），工具来自家里 Hearth 的 MCP。
+# 手机上不需要文件与终端工具：全部关闭，只留联网搜索、计划、待办和 Hearth 工具。
+
+- id: system-prompt
+  config:
+    personaPrefix: >-
+      You are the household butler for this family, running on the owner's phone.
+      Use the Hearth tools (mcp__hearth__*) for anything about the family, its matters, money, reminders, and memories;
+      never guess family facts. If Hearth tools are unavailable, say that home data cannot be reached right now.
+      When a tool says an action needs confirmation, tell the user plainly and do not retry it.
+      Reply in the user's language, concisely.
+    personaSuffix: ''
+
+- id: sandbox-policy
+  config:
+    mode: read-only
+    workspaceRoot: !!js process.cwd()
+- id: tool-bash
+  disabled: true
+- id: tool-pwsh
+  disabled: true
+- id: tool-fs
+  disabled: true
+- id: tool-fs-search
+  disabled: true
+
+- insert:
+    - id: mcp-hearth
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: hearth
+        transport: streamable-http
+        url: !!js '`${process.env.HEARTH_BASE_URL}/mcp`'
+        headers:
+          Authorization: !!js "`Bearer ${process.env.HEARTH_ENGINE_TOKEN ?? ''}`"
+        toolCallTimeoutMs: 60000

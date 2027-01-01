@@ -1,0 +1,9 @@
+{
+  "v": 1,
+  "alg": "none",
+  "ivB64": "AAECAwQFBgcICQoL",
+  "createdAt": "2026-10-26T12:00:00Z",
+  "plainBytes": 20480,
+  "sha256OfCipher": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+  "deviceId": "dev-1a2b3c"
+}

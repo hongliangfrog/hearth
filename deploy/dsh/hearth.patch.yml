@@ -1,0 +1,49 @@
+# Hearth 管家 overlay（与 vendor/deepseek-harness/packages/extensions/hearth/cordis.patch.yml 相同）
+# Hearth 启动 dsh 时通过 `--patch` 传入（config/hearth.yaml 的 engines.providers.dsh.args）。
+#
+# 需要的环境变量（由 Hearth 按 engines.providers.dsh.env 传给子进程，其余环境变量不传递）：
+#   HEARTH_BASE_URL       Hearth 地址
+#   HEARTH_ENGINE_TOKEN   `pnpm hearthd token issue-engine --engine dsh` 签发的引擎令牌
+#   DEEPSEEK_API_KEY      provider 为 deepseek-official 时需要（也用于联网搜索）
+
+# 管家人设（来自 dsh-hearth），替换编码助手人设
+- id: system-prompt
+  config:
+    personaPrefix: ''
+    personaSuffix: ''
+
+# 家庭智能体只查资料、只通过 Hearth 办事：终端、自带文件读写、联网、技能执行全部不挂载。
+# 联网走 Hearth 自己有授权的 web_fetch/web_search，文件与技能也只在 Hearth 侧受控。
+- id: sandbox-policy
+  config:
+    mode: read-only
+    workspaceRoot: !!js process.cwd()
+- id: tool-bash
+  disabled: true
+- id: tool-pwsh
+  disabled: true
+- id: tool-fs
+  disabled: true
+- id: tool-web
+  disabled: true
+- id: tool-skill
+  disabled: true
+
+- insert:
+    # 家庭工具：Hearth MCP（Streamable HTTP），工具名为 mcp__hearth__<tool>
+    - id: mcp-hearth
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: hearth
+        transport: streamable-http
+        url: !!js "`${process.env.HEARTH_BASE_URL ?? 'http://127.0.0.1:8700'}/mcp`"
+        headers:
+          Authorization: !!js "`Bearer ${process.env.HEARTH_ENGINE_TOKEN ?? ''}`"
+        toolCallTimeoutMs: 60000
+
+    # 每步推理前的家庭情境 + 管家人设
+    - id: hearth
+      name: '@deepseek-ai/dsh-hearth'
+      config:
+        baseUrl: !!js "process.env.HEARTH_BASE_URL ?? 'http://127.0.0.1:8700'"
+        tokenEnv: HEARTH_ENGINE_TOKEN

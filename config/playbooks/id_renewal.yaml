@@ -1,0 +1,31 @@
+id: id_renewal
+title: 证件续期
+kinds: [todo, appointment]
+keywords: [身份证, 护照, 驾照, 行驶证, 签证, 港澳通行证, 证件到期]
+needs:
+  - key: doc
+    ask: 是哪个证件？
+    type: choice
+    choices: [身份证, 护照, 驾照, 行驶证, 其他]
+steps:
+  - id: expiry
+    title: 查到期日
+    kind: auto
+    hint: 从记忆里查 {{doc}} 的到期日和办理地点、所需材料。
+    tools: [memory_search]
+  - id: materials
+    title: 列材料清单
+    kind: auto
+    hint: 列出办理 {{doc}} 需要的材料（照片、旧证、户口本等），并提醒提前准备。
+  - id: book
+    title: 预约办理
+    kind: handoff
+    hint: 预约办理需要你本人完成，我把入口和可约时间整理好。
+    tools: [device_open]
+  - id: remind
+    title: 办理当天提醒
+    kind: auto
+    hint: 办理前一天提醒带齐材料。
+    tools: [reminder_create]
+    dueOffsetDays: 1
+example: 身份证下个月到期

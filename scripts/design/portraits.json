@@ -1,0 +1,240 @@
+{
+  "_说明": "智能体头像（卡通简笔画）：DiceBear 的 Notionists 风格（Zoish 设计，CC0 1.0）按下面的参数生成，存在 portraits/<名字>.svg；agent_avatars.py 把它们裁成头肩像，转成手机上的 VectorDrawable（feature/chat/src/main/res/drawable/agent_portrait_<名字>.xml），并出设计稿。AGENT.md 的 portrait 写这里的名字。",
+  "crop": [
+    250,
+    120,
+    1300
+  ],
+  "tile_mix": 0.66,
+  "portraits": {
+    "chief": {
+      "note": "老管家：白发、八字胡、黑领带，眯眼微笑",
+      "options": {
+        "hair": [
+          "variant42"
+        ],
+        "body": [
+          "variant20"
+        ],
+        "eyes": [
+          "variant01"
+        ],
+        "brows": [
+          "variant07"
+        ],
+        "lips": [
+          "variant22"
+        ],
+        "beard": [
+          "variant05"
+        ],
+        "beardProbability": 100
+      }
+    },
+    "affairs": {
+      "note": "秘书：高发髻、方框眼镜、在看手机上的日程",
+      "options": {
+        "hair": [
+          "variant48"
+        ],
+        "body": [
+          "variant13"
+        ],
+        "eyes": [
+          "variant04"
+        ],
+        "brows": [
+          "variant10"
+        ],
+        "lips": [
+          "variant03"
+        ],
+        "glasses": [
+          "variant08"
+        ],
+        "glassesProbability": 100,
+        "gesture": [
+          "handPhone"
+        ],
+        "gestureProbability": 100
+      }
+    },
+    "finance": {
+      "note": "账房先生：圆眼镜、一撮小胡子、黑马甲",
+      "options": {
+        "hair": [
+          "variant55"
+        ],
+        "body": [
+          "variant06"
+        ],
+        "eyes": [
+          "variant04"
+        ],
+        "brows": [
+          "variant07"
+        ],
+        "lips": [
+          "variant01"
+        ],
+        "glasses": [
+          "variant11"
+        ],
+        "glassesProbability": 100,
+        "beard": [
+          "variant04"
+        ],
+        "beardProbability": 100
+      }
+    },
+    "nutrition": {
+      "note": "营养师：长卷发、白大褂、温和地眯眼笑",
+      "options": {
+        "hair": [
+          "variant23"
+        ],
+        "body": [
+          "variant16"
+        ],
+        "eyes": [
+          "variant01"
+        ],
+        "brows": [
+          "variant10"
+        ],
+        "lips": [
+          "variant23"
+        ]
+      }
+    },
+    "family": {
+      "note": "家里人：蝴蝶结长发、彩虹毛衣、挥手打招呼",
+      "options": {
+        "hair": [
+          "variant46"
+        ],
+        "body": [
+          "variant22"
+        ],
+        "eyes": [
+          "variant04"
+        ],
+        "brows": [
+          "variant10"
+        ],
+        "lips": [
+          "variant14"
+        ],
+        "gesture": [
+          "waveLongArm"
+        ],
+        "gestureProbability": 100
+      }
+    },
+    "study": {
+      "note": "教练：刺头、衬衫口袋插着笔、竖起食指",
+      "options": {
+        "hair": [
+          "variant53"
+        ],
+        "body": [
+          "variant25"
+        ],
+        "eyes": [
+          "variant05"
+        ],
+        "brows": [
+          "variant02"
+        ],
+        "lips": [
+          "variant25"
+        ],
+        "gesture": [
+          "pointLongArm"
+        ],
+        "gestureProbability": 100
+      }
+    },
+    "insight": {
+      "note": "思考伙伴：卷发、细框眼镜、围巾、挑一边眉毛",
+      "options": {
+        "hair": [
+          "variant26"
+        ],
+        "body": [
+          "variant12"
+        ],
+        "eyes": [
+          "variant04"
+        ],
+        "brows": [
+          "variant11"
+        ],
+        "lips": [
+          "variant22"
+        ],
+        "glasses": [
+          "variant03"
+        ],
+        "glassesProbability": 100,
+        "gesture": [
+          "hand"
+        ],
+        "gestureProbability": 100
+      }
+    },
+    "life": {
+      "note": "生活帮手：棒球帽、卫衣、比 OK",
+      "options": {
+        "hair": [
+          "hat"
+        ],
+        "body": [
+          "variant23"
+        ],
+        "eyes": [
+          "variant05"
+        ],
+        "brows": [
+          "variant02"
+        ],
+        "lips": [
+          "variant30"
+        ],
+        "gesture": [
+          "okLongArm"
+        ],
+        "gestureProbability": 100
+      }
+    },
+    "work": {
+      "note": "工作助理：利落短发、衬衫领带",
+      "options": {
+        "hair": [
+          "variant06"
+        ],
+        "body": [
+          "variant19"
+        ],
+        "eyes": [
+          "variant04"
+        ],
+        "brows": [
+          "variant04"
+        ],
+        "lips": [
+          "variant01"
+        ]
+      }
+    }
+  },
+  "defaults": {
+    "nose": [
+      "variant01"
+    ],
+    "glassesProbability": 0,
+    "beardProbability": 0,
+    "gestureProbability": 0,
+    "bodyIconProbability": 0
+  }
+}

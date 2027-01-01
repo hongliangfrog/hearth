@@ -1,0 +1,74 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://hearth.local/contracts/i1-batch.schema.json",
+  "title": "I1 批次清单（与同名 .jsonl 并排放在 inbox）",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "hearth.i1-batch/1"
+    },
+    "file": {
+      "type": "string",
+      "pattern": "^hearth-\\d{8}(-\\d+)?\\.jsonl$"
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "since": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "until": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "exported_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d+)?)?(Z|[+-]\\d{2}:\\d{2})$"
+    },
+    "excluded": {
+      "type": "object",
+      "properties": {
+        "secret": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unmapped_author": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "empty": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "too_long": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "secret",
+        "unmapped_author",
+        "empty",
+        "too_long"
+      ]
+    }
+  },
+  "required": [
+    "schema",
+    "file",
+    "count",
+    "sha256",
+    "since",
+    "until",
+    "exported_at",
+    "excluded"
+  ],
+  "additionalProperties": true
+}

@@ -1,0 +1,99 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://hearth.local/contracts/i1-line.schema.json",
+  "title": "I1 训练数据行（hearthd → ai_faminy_llm inbox）",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "hearth.i1/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^hearth:(rec|chunk|feedback):[A-Za-z0-9:_#.\\-]{1,120}@\\d{13}$"
+    },
+    "author": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]{1,32}$"
+    },
+    "occurred_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d+)?)?(Z|[+-]\\d{2}:\\d{2})$"
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000
+    },
+    "sensitivity": {
+      "enum": [
+        "public",
+        "family",
+        "private"
+      ]
+    },
+    "source": {
+      "type": "string",
+      "pattern": "^hearth:[a-z_]+:\\S{1,160}$"
+    },
+    "kind": {
+      "enum": [
+        "note",
+        "fact",
+        "reminder",
+        "txn_month",
+        "feedback"
+      ]
+    },
+    "exported_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d+)?)?(Z|[+-]\\d{2}:\\d{2})$"
+    },
+    "feedback": {
+      "type": "object",
+      "properties": {
+        "useful": {
+          "type": "boolean"
+        },
+        "target": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "useful"
+      ]
+    }
+  },
+  "required": [
+    "schema",
+    "id",
+    "author",
+    "occurred_at",
+    "text",
+    "sensitivity",
+    "source",
+    "kind",
+    "exported_at"
+  ],
+  "additionalProperties": true,
+  "if": {
+    "properties": {
+      "kind": {
+        "const": "feedback"
+      }
+    }
+  },
+  "then": {
+    "required": [
+      "feedback"
+    ]
+  },
+  "else": {
+    "not": {
+      "required": [
+        "feedback"
+      ]
+    }
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "topic": "window.2026-10-tonight",
+  "tag": { "period": "tonight", "label": "时间窗口", "icon": "clock" },
+  "tone": "blue",
+  "headline": "今晚把四个时间窗口并排看，比逐条读更有用",
+  "detail": "四个窗口的时钟方向不一样：一个今晚就生效，一个在 10 月 11 日零时，一个等到 10 月 15 日 24 时，一个持续到 10 月 31 日。",
+  "blocks": [
+    {
+      "type": "rows",
+      "rows": [
+        {
+          "label": "休息",
+          "text": "明天周六要上班，先把明天的闹钟拨好",
+          "chip": { "text": "今晚", "urgency": "soon" }
+        },
+        {
+          "label": "铁路",
+          "text": "全国铁路换新运行图，出发前复核时刻",
+          "chip": { "text": "10/11 零时", "at": "2026-10-10T16:00:00Z", "urgency": "soon" }
+        },
+        {
+          "label": "加油",
+          "text": "调价窗口大概率下调，能等就再等几天",
+          "chip": { "text": "10/15 24时", "at": "2026-10-15T16:00:00Z", "urgency": "normal" }
+        },
+        {
+          "label": "机票",
+          "text": "国内机票处在低谷，要出门就现在锁价",
+          "chip": { "text": "10/31 前", "at": "2026-10-31T15:59:00Z", "urgency": "normal" }
+        }
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "label": "排一张今晚的提醒清单",
+      "style": "primary",
+      "do": {
+        "kind": "batch",
+        "items": [
+          {
+            "kind": "tool",
+            "name": "reminder_create",
+            "args": { "title": "拨好明早上班闹钟", "due": "2026-10-10 21:30" }
+          },
+          {
+            "kind": "tool",
+            "name": "reminder_create",
+            "args": { "title": "出发前复核火车时刻", "due": "2026-10-11 08:00" }
+          },
+          {
+            "kind": "tool",
+            "name": "reminder_create",
+            "args": { "title": "油价调整后再加油", "due": "2026-10-16 09:00" }
+          },
+          {
+            "kind": "tool",
+            "name": "reminder_create",
+            "args": { "title": "决定要不要锁国内机票", "due": "2026-10-25 20:00" }
+          }
+        ]
+      }
+    }
+  ],
+  "evidence": [
+    {
+      "label": "铁路调图公告",
+      "at": "2026-10-09",
+      "ref": { "kind": "web", "url": "https://www.12306.cn/" }
+    }
+  ],
+  "priority": 0.9
+}

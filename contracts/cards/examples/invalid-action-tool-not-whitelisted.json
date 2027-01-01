@@ -1,0 +1,30 @@
+{
+  "topic": "notify.2026-10-weekly-report",
+  "tag": { "period": "week", "label": "工作", "icon": "target" },
+  "tone": "blue",
+  "headline": "周报还没写，周五下班前得交",
+  "detail": "反例：按钮里放了 notify_owner。硬限制与对外发送类工具永远不进白名单，schema 和 dispatcher 各拦一次。",
+  "blocks": [
+    {
+      "type": "focus",
+      "caption": "唯一要定",
+      "title": "周五几点开始写",
+      "sub": "你上次是周四晚上赶的"
+    }
+  ],
+  "actions": [
+    {
+      "label": "发到工作群",
+      "style": "primary",
+      "do": { "kind": "tool", "name": "notify_owner", "args": { "text": "周报今晚交" } }
+    }
+  ],
+  "evidence": [
+    {
+      "label": "周五交周报的惯例",
+      "at": "2026-08-14",
+      "ref": { "kind": "memory", "id": "mem_9b3d05ce7fa1" }
+    }
+  ],
+  "priority": 0.6
+}

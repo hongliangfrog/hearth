@@ -1,0 +1,67 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://hearth.local/contracts/i4-run_task-output.schema.json",
+  "title": "run_task 输出",
+  "type": "object",
+  "properties": {
+    "plan_id": {
+      "type": "string"
+    },
+    "instruction": {
+      "type": "string"
+    },
+    "summary": {
+      "type": "string",
+      "maxLength": 80
+    },
+    "steps": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "required": [
+          "skill",
+          "say"
+        ],
+        "properties": {
+          "skill": {
+            "type": "string"
+          },
+          "say": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d+)?)?(Z|[+-]\\d{2}:\\d{2})$"
+    },
+    "task_id": {
+      "type": "string"
+    },
+    "status": {
+      "const": "queued"
+    }
+  },
+  "required": [],
+  "additionalProperties": true,
+  "oneOf": [
+    {
+      "required": [
+        "plan_id",
+        "steps",
+        "summary",
+        "expires_at"
+      ]
+    },
+    {
+      "required": [
+        "task_id",
+        "status"
+      ]
+    }
+  ]
+}

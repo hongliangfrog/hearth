@@ -1,0 +1,10 @@
+dist
+node_modules
+data
+pnpm-lock.yaml
+# 安卓工程使用 Kotlin 官方代码风格，不由 Prettier 管理
+apps/android
+.toolchain/
+vendor/
+# 主人下载的外部参考工程：不属于本项目
+OpenDots-main/

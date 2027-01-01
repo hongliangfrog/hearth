@@ -1,0 +1,35 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://hearth.local/contracts/i4-snapshot-output.schema.json",
+  "title": "snapshot 输出",
+  "type": "object",
+  "properties": {
+    "available": {
+      "type": "boolean"
+    },
+    "code": {
+      "type": "string"
+    },
+    "caption": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "available"
+  ],
+  "additionalProperties": true,
+  "not": {
+    "anyOf": [
+      {
+        "required": [
+          "image"
+        ]
+      },
+      {
+        "required": [
+          "pose"
+        ]
+      }
+    ]
+  }
+}

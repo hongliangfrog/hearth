@@ -1,0 +1,68 @@
+# 配置档：手机（Phone_Core，运行在 Termux）。用法：hearthd serve --profile phone
+# 手机上没有强显卡，模型走云端；后台调度 15 分钟一次省电；嵌入用云端模型。
+# 只能覆盖白名单内的字段；密钥一律写引用（env:NAME）。
+
+server:
+  host: 127.0.0.1
+  port: 8700
+
+dataDir: ../data
+
+runtime:
+  kind: phone
+  # 15 分钟一次的后台调度（需求 3.6、14.1）
+  backgroundIntervalSeconds: 900
+  # 内存软上限，超过后暂停后台任务（手机被系统杀掉的主要原因）
+  memoryLimitMb: 350
+  # 已配对且家里主机可达时，把家里的 MCP 工具并入（家里的数据和工具也能用）
+  mergeHomeTools: true
+  # homeUrl: https://home.example.ts.net
+  # homeTokenRef: env:HEARTH_HOME_TOKEN
+
+scheduler:
+  intervalSeconds: 60
+
+engines:
+  default: dsh
+  fallback: butler
+  providers:
+    butler:
+      kind: native
+      model: hearth-auto
+      maxToolRounds: 8
+    dsh:
+      kind: dsh
+      command: dsh
+      profile: sdk
+      cwd: ../data/dsh-workspace
+      home: ../data/dsh-home
+      provider: deepseek-official
+      model: deepseek-v4-flash
+      env:
+        DEEPSEEK_API_KEY: env:DEEPSEEK_API_KEY
+        HEARTH_ENGINE_TOKEN: env:HEARTH_DSH_ENGINE_TOKEN
+        HEARTH_BASE_URL: http://127.0.0.1:8700
+      timeoutMs: 600000
+
+# 手机上的密钥和家庭数据交给云端模型，需要在 App 设置页同意；这里不强制 localOnly
+privacy:
+  localOnly: false
+
+# 手机上不跑自主管家的高频醒来，交给复制过来的 Home_Core 执行；Home 离线时由租约接管
+steward:
+  enabled: false
+
+mind:
+  enabled: true
+
+backup:
+  enabled: true
+  keep: 3
+
+replication:
+  enabled: false
+  role: edge
+  intervalSeconds: 60
+  leaseSeconds: 300
+  # peerUrl: https://home.example.ts.net
+  # peerTokenRef: env:HEARTH_HOME_TOKEN

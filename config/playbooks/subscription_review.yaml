@@ -1,0 +1,27 @@
+id: subscription_review
+title: 订阅盘点
+kinds: [bill]
+keywords: [订阅, 自动续费, 会员]
+needs: []
+steps:
+  - id: list
+    title: 列出所有订阅
+    kind: auto
+    hint: 从账目里找出每月固定扣款的订阅，按金额排序，标出近 3 个月没怎么用的。
+    tools: [finance_query]
+  - id: decide
+    title: 哪些要取消
+    kind: decide
+    question: 这些订阅怎么处理？
+    options: [全部保留, 取消没用的, 我自己看看]
+    hint: 给出每个订阅的月费、年费、建议保留还是取消，并说明理由。
+  - id: cancel
+    title: 你来取消
+    kind: handoff
+    hint: 取消订阅要在对应 App 里由你本人操作，我把取消入口整理好。
+  - id: record
+    title: 更新预算
+    kind: auto
+    hint: 取消后更新每月预算和提醒。
+    tools: [budget_set]
+example: 每个月自动扣了好几笔会员费

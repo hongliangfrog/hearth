@@ -1,0 +1,45 @@
+node_modules/
+dist/
+*.log
+
+# 运行数据（数据库、文件）不进仓库。
+# 必须锁在仓库根：写成 `data/` 会把任何叫 data 的目录一并忽略，
+# 而 apps/android/core/data 是一个真实的源码模块（之前整块被 git 忽略了）。
+/data/
+
+# 本地配置与密钥不进仓库，仓库中只保留 *.example.yaml
+config/hearth.yaml
+config/models.yaml
+.env
+.env.*
+!.env.example
+
+# Hearth 专用的 Hermes 运行目录（包含令牌与会话）
+.hermes-hearth/
+
+# 本机 Android 构建工具链（JDK / SDK / Gradle），不入库
+.toolchain/
+
+# DeepSeek Harness 上游源码（二次开发用，单独管理）
+vendor/deepseek-harness/
+
+# 构建产物与大体积归档不入库
+*.apk
+*.aab
+manager_agent.zip
+
+# 端侧推理可执行文件：由 scripts/ondevice/build-llama-android.sh 生成，不进仓库
+apps/android/app/src/main/jniLibs/
+
+# 评测结果含日记原文片段（隐私），不入库
+evals/oda/results/
+
+# Python 缓存
+__pycache__/
+*.pyc
+
+# 走查证据（含请求留档 req.jsonl，私密，不入库）
+shots/conv/
+shots/
+# system/up.sh --robot 从 robot.example.yaml 生成（本机配置）
+config/skills/robot.yaml

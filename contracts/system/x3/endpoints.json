@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "description": "X3 登记的接口；validate.py 检查每个都出现在 ai_app/contracts/openapi/hearth-v1.yaml",
+  "endpoints": [
+    {
+      "method": "get",
+      "path": "/api/v1/me",
+      "since": "P0"
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/signals",
+      "since": "P0"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/outbox",
+      "since": "P0"
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/sync/queue",
+      "since": "P0"
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/replica/push",
+      "since": "P2"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/replica/status",
+      "since": "P2"
+    },
+    {
+      "method": "put",
+      "path": "/api/v1/backup/key",
+      "since": "P2"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/backup/key",
+      "since": "P2"
+    },
+    {
+      "method": "put",
+      "path": "/api/v1/backup/blob",
+      "since": "P2"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/backup/blob/latest",
+      "since": "P2"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/robot/status",
+      "since": "P4"
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/robot/plan",
+      "since": "P4"
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/robot/run",
+      "since": "P4"
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/robot/stop",
+      "since": "P4"
+    }
+  ]
+}

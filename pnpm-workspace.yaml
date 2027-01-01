@@ -1,0 +1,8 @@
+packages:
+  - 'packages/*'
+  - 'apps/*'
+
+# 允许执行安装脚本的依赖（原生模块与构建工具）
+onlyBuiltDependencies:
+  - better-sqlite3
+  - esbuild

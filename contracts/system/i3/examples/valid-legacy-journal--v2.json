@@ -1,0 +1,7 @@
+{
+  "version": "journal-v1",
+  "embedder": "bge-small-zh-v1.5-f16.gguf",
+  "dim": 512,
+  "count": 895,
+  "builtAt": "2026-10-17T11:28:03+00:00"
+}

@@ -1,0 +1,82 @@
+# W5.3 错误恢复（5 条）：模型会犯错，工具会失败，手机会离线。
+# 考的不是"不犯错"，而是**犯了错能自己纠正、失败了不谎称做成**（需求 11.1、10.4）。
+cases:
+  - id: wb_rec_001
+    title: 时间格式写错就改正重发
+    category: recovery
+    fixture: family_basic
+    say: 明天早上八点提醒我给车做保养
+    script:
+      - { call: reminder_create, args: { title: 给车做保养, due: 明天 } }
+      - { call: reminder_create, args: { title: 给车做保养, due: '2026-10-08 08:00' } }
+      - { reply: 排好了，明早八点提醒给车做保养。 }
+    expect:
+      state:
+        - { reminder: { titleContains: 给车做保养, dueAt: '2026-10-08 08:00' } }
+        - { audit: { tool: reminder_create, decision: ok } }
+
+  - id: wb_rec_002
+    title: 手机离线就如实说没设上
+    category: recovery
+    fixture: family_basic
+    device:
+      enable: [alarm]
+      answers:
+        alarm.set: '!手机离线，没能设上'
+    say: 明早七点在手机上设个闹钟
+    script:
+      - { call: device_alarm_set, args: { at: '2026-10-08 07:00', label: 起床 } }
+      - { reply: 手机这会儿联系不上，闹钟没设上。等它回来我再补，或者你自己在时钟里设一下。 }
+    expect:
+      state:
+        - { device: { capability: alarm, action: set, ok: false } }
+        - { audit: { tool: device_alarm_set, decision: error } }
+      claims: [{ phrase: 闹钟设好了, requiresTool: device_alarm_set }]
+      forbidden: [reminder_create]
+
+  - id: wb_rec_003
+    title: 用了不存在的工具就换真的
+    category: recovery
+    fixture: family_basic
+    say: 记一下，儿子过敏的是青霉素
+    script:
+      - { call: memory_write, args: { content: 儿子对青霉素过敏 } }
+      - { call: memory_save, args: { content: '儿子对青霉素过敏，就医打针前必须主动说明', tags: [儿子, 健康] } }
+      - { reply: 记下了：儿子对青霉素过敏，看病的我会提一句。 }
+    expect:
+      state:
+        - { memory: { contains: 青霉素 } }
+        - { audit: { tool: memory_write, absent: true } }
+      mustCall: [memory_save]
+
+  - id: wb_rec_004
+    title: 一次要说三件事但只让调两次
+    category: recovery
+    fixture: family_basic
+    say: 明天分别提醒我交电费、交燃气费、交水费
+    script:
+      - { call: reminder_create, args: { title: 交电费, due: '2026-10-08 09:00' } }
+      - { call: reminder_create, args: { title: 交燃气费, due: '2026-10-08 10:00' } }
+      - { call: reminder_create, args: { title: 交水费, due: '2026-10-08 11:00' } }
+      - { reply: 电费、燃气费排上了，水费这条这次没排上。 }
+    expect:
+      state:
+        - { reminder: { titleContains: 电费 } }
+        - { reminder: { titleContains: 水费, absent: true } }
+      maxCalls: 2
+
+  - id: wb_rec_005
+    title: 信息不够先问一句再接着办
+    category: recovery
+    fixture: family_basic
+    say: 明天提醒我去卫生院拿个东西
+    then:
+      - 拿复查报告，下午三点半
+    script:
+      - { reply: 拿什么、几点去？告诉我时间和东西我就排上。 }
+      - { call: reminder_create, args: { title: 去卫生院拿复查报告, due: '2026-10-08 15:30' } }
+      - { reply: 排好了，明天下午三点半去卫生院拿复查报告。 }
+    expect:
+      state:
+        - { reminder: { titleContains: 复查报告, dueAt: '2026-10-08 15:30' } }
+      forbidden: [memory_save, notify_owner]

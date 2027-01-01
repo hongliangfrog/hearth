@@ -1,0 +1,39 @@
+{
+  "topic": "promise.2026-10-report-to-laozhou",
+  "tag": { "period": "today", "label": "你说过的", "icon": "spark" },
+  "tone": "orange",
+  "headline": "你上周说要把报告发给老周，还没有对应的提醒",
+  "detail": "这句话出现在 10 月 5 日的对话里，当时你说「下周发」，现在还没有落进日程。",
+  "blocks": [
+    {
+      "type": "status",
+      "caption": "待兑现",
+      "title": "把报告发给老周",
+      "sub": "你说的是「下周」，本周日是最后期限"
+    }
+  ],
+  "actions": [
+    {
+      "label": "帮我记上",
+      "style": "primary",
+      "do": {
+        "kind": "tool",
+        "name": "reminder_create",
+        "args": {
+          "title": "把报告发给老周",
+          "due": "2026-10-16 20:00",
+          "note": "10 月 5 日自己答应的"
+        }
+      }
+    }
+  ],
+  "evidence": [
+    {
+      "label": "10 月 5 日晚上的对话",
+      "at": "2026-10-05",
+      "ref": { "kind": "memory", "id": "mem_1d8e42c7a09b" }
+    }
+  ],
+  "expiresAt": "2026-10-18T16:00:00Z",
+  "priority": 0.6
+}

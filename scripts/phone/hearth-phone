@@ -1,0 +1,162 @@
+#!/usr/bin/env bash
+#
+# 手机上的 Hearth（Phone_Core）启停（docs/R05_PLAN.md W12.2，任务 15.1）。
+#
+# ⚠ 未在真机验证：这一轮只写代码，不执行任何启动与安装（docs/R05_PLAN.md 第 11 章）。
+#
+# 用法：hearth-phone start | stop | status | restart | log
+#
+# status 输出的 JSON 字段是**固定的**：{running, pid, uptimeSec, port, version}
+# —— 安卓 App 的 com.hearth.core.data.termux.HealthProbe 按这几个键名解析（W11.2），
+# 键名改了 App 就会「读不到状态」。认不出来时 App 只会显示「读不到」，
+# 不会猜成「在运行」，所以这里宁可不输出也不能输出半截。
+#
+# running 只看进程在不在（PID 文件 + kill -0），不去问 HTTP：
+# 服务是不是真的能干活，由 App 自己打 127.0.0.1:8700/healthz 判断，两边不重复。
+
+set -euo pipefail
+
+HEARTH_HOME="${HEARTH_HOME:-$HOME/.hearth}"
+INSTALL_DIR="${HEARTH_INSTALL_DIR:-$HOME/hearth-phone}"
+ENTRY="$INSTALL_DIR/dist/main.js"
+
+ENV_FILE="$HEARTH_HOME/env"
+SECRET_FILE="$HEARTH_HOME/secret"
+PID_FILE="$HEARTH_HOME/hearthd.pid"
+LOG_DIR="$HEARTH_HOME/logs"
+LOG_FILE="$LOG_DIR/hearthd.log"
+
+# 单个日志超过 5MB 就滚动一份（手机上没有 logrotate）
+LOG_MAX_BYTES=$((5 * 1024 * 1024))
+
+PORT="${HEARTH_PORT:-8700}"
+PROFILE="${HEARTH_PROFILE:-phone}"
+
+die() { printf '%s\n' "$*" >&2; exit 1; }
+
+# 版本号：装包时写进 ~/.hearth/version（或发布包里的 VERSION），拿不到就 unknown —— 不编一个数
+version_text() {
+  local f
+  for f in "$HEARTH_HOME/version" "$INSTALL_DIR/VERSION"; do
+    if [ -r "$f" ]; then
+      head -n 1 "$f" | tr -d '[:space:]'
+      return 0
+    fi
+  done
+  printf 'unknown'
+}
+
+# 从 PID 文件读出还活着的 PID；不活着输出空。
+# 这两个函数无论如何都 return 0：否则 set -e 会把「没在运行」当成错误直接退出脚本。
+live_pid() {
+  [ -r "$PID_FILE" ] || return 0
+  local pid
+  pid="$(head -n 1 "$PID_FILE" 2>/dev/null | tr -d '[:space:]')"
+  [ -n "$pid" ] || return 0
+  if kill -0 "$pid" 2>/dev/null; then printf '%s' "$pid"; fi
+  return 0
+}
+
+# 已跑多久：用 PID 文件的修改时间当启动时间（stop 会删掉它，不会留下越跑越久的假数字）
+uptime_sec() {
+  [ -r "$PID_FILE" ] || return 0
+  local start now d
+  start="$(stat -c '%Y' "$PID_FILE" 2>/dev/null || printf '')"
+  now="$(date +%s)"
+  [ -n "$start" ] || return 0
+  d=$((now - start))
+  if [ "$d" -gt 0 ]; then printf '%s' "$d"; fi
+  return 0
+}
+
+load_env() {
+  [ -r "$ENV_FILE" ] || die "没有 $ENV_FILE，先跑 scripts/phone/phone-install.sh"
+  # 只 source 自己生成的这个文件（600 权限，内容是 HEARTH_* 与 NODE_OPTIONS）
+  # shellcheck disable=SC1090
+  . "$ENV_FILE"
+}
+
+roll_log() {
+  mkdir -p "$LOG_DIR"
+  [ -f "$LOG_FILE" ] || return 0
+  local size
+  size="$(stat -c '%s' "$LOG_FILE" 2>/dev/null || printf '0')"
+  if [ "$size" -gt "$LOG_MAX_BYTES" ]; then
+    mv -f "$LOG_FILE" "$LOG_FILE.1"
+  fi
+  return 0
+}
+
+start() {
+  [ -f "$ENTRY" ] || die "找不到 $ENTRY（发布包没解开，或 HEARTH_INSTALL_DIR 指错了）。"
+  if [ -n "$(live_pid)" ]; then
+    printf '已经在运行（PID %s），不用重复启动。\n' "$(live_pid)"
+    return 0
+  fi
+  load_env
+  if [ -r "$SECRET_FILE" ]; then
+    export HEARTH_SECRET="$(cat "$SECRET_FILE")"
+    export HEARTH_SECRET_FILE="$SECRET_FILE"
+  fi
+  [ -n "${HEARTH_PORT:-}" ] || export HEARTH_PORT="$PORT"
+
+  # 值班期间不让手机休眠（需求 15.5）；没有这个命令（在电脑上跑）就算了，不算错误
+  command -v termux-wake-lock >/dev/null 2>&1 && termux-wake-lock || true
+
+  roll_log
+  nohup node "$ENTRY" serve --profile "$PROFILE" >>"$LOG_FILE" 2>&1 &
+  printf '%s\n' "$!" > "$PID_FILE"
+  chmod 600 "$PID_FILE"
+  printf '已启动（PID %s，端口 %s，日志 %s）\n' "$!" "$PORT" "$LOG_FILE"
+}
+
+stop() {
+  local pid
+  pid="$(live_pid)"
+  if [ -z "$pid" ]; then
+    rm -f "$PID_FILE"
+    printf '本来就没有在运行。\n'
+    return 0
+  fi
+  kill "$pid" 2>/dev/null || true
+  # 最多等 10 秒让它把手上的轮次收干净，再强杀
+  for _ in 1 2 3 4 5 6 7 8 9 10; do
+    kill -0 "$pid" 2>/dev/null || break
+    sleep 1
+  done
+  kill -9 "$pid" 2>/dev/null || true
+  rm -f "$PID_FILE"
+  printf '已停止（PID %s）\n' "$pid"
+}
+
+status() {
+  local pid uptime version
+  pid="$(live_pid)"
+  uptime="$(uptime_sec)"
+  version="$(version_text)"
+  if [ -n "$pid" ]; then
+    printf '{"running":true,"pid":%s,"uptimeSec":%s,"port":%s,"version":"%s"}\n' \
+      "$pid" "${uptime:-0}" "$PORT" "$version"
+  else
+    # 没在运行时 pid 是 null（App 会把这一格显示成空白），不是 0 —— 0 会被当成一个真 PID
+    printf '{"running":false,"pid":null,"uptimeSec":0,"port":%s,"version":"%s"}\n' "$PORT" "$version"
+  fi
+}
+
+log() {
+  [ -r "$LOG_FILE" ] || die "还没有日志文件（$LOG_FILE）。"
+  tail -n "${2:-80}" "$LOG_FILE"
+}
+
+case "${1:-}" in
+  start) start ;;
+  stop) stop ;;
+  restart) stop; start ;;
+  status) status ;;
+  log) log "$@" ;;
+  '' | help | --help | -h)
+    printf '用法：hearth-phone start|stop|restart|status|log [行数]\n'
+    printf '环境：%s（安装时生成）；数据与配置见 %s\n' "$ENV_FILE" "${HEARTH_CONFIG_DIR:-$HEARTH_HOME/config}"
+    ;;
+  *) die "不认识的命令：$1（试试 hearth-phone help）" ;;
+esac

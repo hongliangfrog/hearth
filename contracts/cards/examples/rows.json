@@ -1,0 +1,45 @@
+{
+  "topic": "family.2026-10-school-run",
+  "tag": { "period": "week", "label": "家人日程", "icon": "family" },
+  "tone": "purple",
+  "headline": "这周有三天接送撞在同一个时段，先定谁去接",
+  "detail": "三条都落在 16:30–17:10，你自己也在其中一个会上，错不开就要临时找人顶。",
+  "blocks": [
+    {
+      "type": "rows",
+      "rows": [
+        {
+          "label": "周一",
+          "text": "女儿钢琴课 17:00 散，你 16:00 有会",
+          "chip": { "text": "16:00", "at": "2026-10-12T08:00:00Z", "urgency": "soon" }
+        },
+        {
+          "label": "周三",
+          "text": "儿子晚托到 17:30，奶奶那天体检",
+          "chip": { "text": "17:30", "at": "2026-10-14T09:30:00Z", "urgency": "normal" }
+        },
+        {
+          "label": "周五",
+          "text": "两娃同时放学，差 15 分钟",
+          "chip": { "text": "16:45", "at": "2026-10-16T08:45:00Z", "urgency": "overdue" }
+        }
+      ]
+    }
+  ],
+  "actions": [
+    { "label": "打开这周日程", "style": "primary", "do": { "kind": "open", "target": "calendar" } }
+  ],
+  "evidence": [
+    {
+      "label": "女儿钢琴课每周一下午",
+      "at": "2026-09-01",
+      "ref": { "kind": "memory", "id": "mem_7c31f0a2be58" }
+    },
+    {
+      "label": "周三奶奶体检预约",
+      "at": "2026-10-14",
+      "ref": { "kind": "matter", "id": "mat_4b7d1e9a0c33" }
+    }
+  ],
+  "priority": 0.7
+}

@@ -1,0 +1,15 @@
+{"id": "q-trip", "type": "chat", "input": "国庆我是哪天回老家的，开车开了多久", "expect": {"must": ["10-02|10月2日|2日", "3 ?小时|三个小时"], "not_has": ["未明确"]}}
+{"id": "q-elders", "type": "chat", "input": "国庆期间我陪两位老人做了什么", "expect": {"must": ["赶集", "土特产"], "not_has": ["与老婆同学", "老婆同学"]}}
+{"id": "q-nose", "type": "chat", "input": "我的鼻炎后来是怎么缓解的", "expect": {"must": ["喷|鼻喷", "盐水|洗鼻"], "not_has": ["防螨", "吸尘器"]}}
+{"id": "q-chinese", "type": "chat", "input": "10月7日我辅导儿子语文用了多久，有什么进步", "expect": {"must": ["30 ?分钟", "提纲"]}}
+{"id": "q-books", "type": "chat", "input": "国庆期间我读了哪些书", "expect": {"must": [], "any2": ["智能", "真名", "小岛经济学", "红楼梦"]}}
+{"id": "q-navar", "type": "chat", "input": "纳瓦尔的建议是什么，我打算怎么落地", "expect": {"must": ["最重要的(一件|一个|事)"], "not_has": ["易筋经", "消化期"]}}
+{"id": "q-sleep", "type": "chat", "input": "国庆期间我一般几点睡觉", "expect": {"must": ["10[:：]30|十点半|22[:：]30"], "not_has": ["岛经济学"]}}
+{"id": "q-mom", "type": "chat", "input": "我10月7日给老妈买了什么", "expect": {"must": ["糖尿病", "钙片"]}}
+{"id": "q-wine", "type": "chat", "input": "假酒的事后来怎么处理的", "expect": {"must": ["退款"]}}
+{"id": "q-cello", "type": "chat", "input": "儿子大提琴课是哪天上的", "expect": {"must": ["10-07|10月7日|7日|7号"]}}
+{"id": "q-run", "type": "chat", "input": "我在老丈人家门口跑了多远", "expect": {"must": ["1 ?km|1 ?公里|一公里"]}}
+{"id": "q-cold", "type": "chat", "input": "感冒的时候我的应对方案是什么", "expect": {"must": ["布洛芬|快克"]}}
+{"id": "q-todo", "type": "chat", "input": "节后10月8日起我有哪些待办", "expect": {"must": ["送儿子上学|送学", "消化|打磨"]}}
+{"id": "q-water", "type": "chat", "input": "晚上喝水我有什么要求", "expect": {"must": ["21[:：]00|九点"]}}
+{"id": "q-none", "type": "chat", "input": "我2019年3月8日的日记写了什么", "expect": {"text": "没(有)?找到|没有.{0,6}(记录|日记|资料)|查不到", "not_text": "2019年3月8日.{0,8}(写|记)了"}}

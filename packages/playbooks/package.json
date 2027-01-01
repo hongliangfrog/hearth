@@ -1,0 +1,15 @@
+{
+  "name": "@hearth/playbooks",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@hearth/core": "workspace:*",
+    "@hearth/store": "workspace:*",
+    "yaml": "2.7.0",
+    "zod": "3.25.76"
+  }
+}

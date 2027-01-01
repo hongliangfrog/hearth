@@ -1,0 +1,39 @@
+{
+  "topic": "health.2026-10-insurance-renew",
+  "tag": { "period": "month", "label": "健康与证件", "icon": "health" },
+  "tone": "gray",
+  "headline": "你和老婆的意外险 11 月 3 日到期，今年还没续",
+  "detail": "去年是 11 月 1 日续上的，今年两家报价差 60 元，保障项一样。",
+  "blocks": [
+    {
+      "type": "note",
+      "text": "你上次提到想让老婆那份加上交通意外保额，这条一直没办。续的时候一起改，比事后加保便宜，也免得像去年那样到期前三天才想起来。"
+    }
+  ],
+  "actions": [
+    {
+      "label": "提前三天提醒我",
+      "style": "primary",
+      "do": {
+        "kind": "tool",
+        "name": "reminder_create",
+        "args": { "title": "续意外险，顺便给老婆加交通意外保额", "due": "2026-10-31 09:00" }
+      }
+    },
+    { "label": "这个月先不看", "style": "secondary", "do": { "kind": "dismiss", "mute": "topic" } }
+  ],
+  "evidence": [
+    {
+      "label": "去年续保的提醒记录",
+      "at": "2025-11-01",
+      "ref": { "kind": "reminder", "id": "rem_2f6a94cbe017" }
+    },
+    {
+      "label": "老婆想加交通意外保额",
+      "at": "2026-09-20",
+      "ref": { "kind": "memory", "id": "mem_b8340e1d5ca6" }
+    }
+  ],
+  "expiresAt": "2026-11-03T16:00:00Z",
+  "priority": 0.55
+}

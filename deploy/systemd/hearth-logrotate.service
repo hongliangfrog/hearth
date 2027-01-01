@@ -1,0 +1,7 @@
+# 用户级：每小时跑一次 logrotate 轮转 hearth.log。状态文件放在 data/logs，避免要 root 权限。
+[Unit]
+Description=轮转 Hearth 日志（按大小，保留 3 份）
+
+[Service]
+Type=oneshot
+ExecStart=/usr/sbin/logrotate -s /data/workspace/ai_lm/ai_app/data/logs/.logrotate.state /data/workspace/ai_lm/ai_app/deploy/systemd/hearth.logrotate
