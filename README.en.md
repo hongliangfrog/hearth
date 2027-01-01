@@ -4,6 +4,10 @@
 
 ![Hearth Android App](docs/assets/hearth-home.png)
 
+| Multi-Agent Chat | Group Chat (8 Specialists) | Personal Ledger & Memory |
+| :---: | :---: | :---: |
+| <img src="docs/assets/hearth-chat.jpg" width="240" alt="Hearth multi-agent chat list" /> | <img src="docs/assets/hearth-team.jpg" width="240" alt="Hearth multi-agent group chat" /> | <img src="docs/assets/hearth-profile.jpg" width="240" alt="Hearth personal ledger and memory" /> |
+
 A **local-first, privacy-first home AI butler** living on your phone. Your data stays on your home host while letting you freely switch between local models (Ollama) and cloud LLM APIs. Every action is auditable and reversible.
 
 ## Highlights
