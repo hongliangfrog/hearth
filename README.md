@@ -1,5 +1,9 @@
 # Hearth
 
+> [English](README.en.md) · **下载**：[Releases（v2.0.0 APK）](https://github.com/hongliangfrog/hearth/releases/tag/v2.0.0) · **协议**：[MIT](LICENSE)
+
+![Hearth 助手首页](docs/assets/hearth-home.png)
+
 住在手机里的家庭 AI 管家。数据存在家里的主机上，模型可以用家里部署的，也可以用云端 API（默认千问）。管家能记事、提醒、识别短信里的账单和快递、自动记账、按目标主动提醒，并且每一步可审计、可撤销。
 
 ## 在家庭智能体系统里
