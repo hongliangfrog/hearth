@@ -1,12 +1,41 @@
+<div align="center">
+
 # Hearth
 
-> [English](README.en.md) · **下载**：[Releases（v2.0.0 APK）](https://github.com/hongliangfrog/hearth/releases/tag/v2.0.0) · **协议**：[MIT](LICENSE)
+**住在手机里的本地优先家庭 AI 管家**  
+数据留在自家主机 · 端云模型自由切换 · 8 位专业管家协作 · 每一步可审计可撤销
 
-![Hearth 助手首页](docs/assets/hearth-home.png)
+<p>
+  <a href="https://github.com/hongliangfrog/hearth/releases/tag/v2.0.0"><img src="https://img.shields.io/badge/Release-v2.0.0%20APK-2563eb?style=flat-square&logo=android&logoColor=white" alt="Release v2.0.0" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-10b981?style=flat-square" alt="License MIT" /></a>
+  <img src="https://img.shields.io/badge/Client-Kotlin%20%2B%20Compose-7F52FF?style=flat-square&logo=kotlin&logoColor=white" alt="Kotlin" />
+  <img src="https://img.shields.io/badge/Server-TypeScript%20%2B%20MCP-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript" />
+  <img src="https://img.shields.io/badge/Privacy-Local--first-0f172a?style=flat-square" alt="Local-first" />
+</p>
 
-| 多智能体聊天 | 发起群聊（8 位管家） | 我的账本与记忆 |
-| :---: | :---: | :---: |
-| <img src="docs/assets/hearth-chat.jpg" width="240" alt="Hearth 多智能体聊天列表" /> | <img src="docs/assets/hearth-team.jpg" width="240" alt="Hearth 发起多智能体群聊" /> | <img src="docs/assets/hearth-profile.jpg" width="240" alt="Hearth 我的账本与长期记忆" /> |
+<p>
+  <a href="README.en.md">English</a> ·
+  <a href="https://github.com/hongliangfrog/hearth/releases/tag/v2.0.0">下载 APK</a> ·
+  <a href="docs/MANUAL.md">使用手册</a> ·
+  <a href="docs/ARCHITECTURE.md">架构设计</a>
+</p>
+
+<table align="center">
+  <tr>
+    <td align="center"><img src="docs/assets/hearth-chat.jpg" width="260" alt="Hearth 多智能体聊天列表" /></td>
+    <td align="center"><img src="docs/assets/hearth-team.jpg" width="260" alt="Hearth 发起多智能体群聊" /></td>
+    <td align="center"><img src="docs/assets/hearth-profile.jpg" width="260" alt="Hearth 我的账本与长期记忆" /></td>
+  </tr>
+  <tr>
+    <td align="center"><sub><b>多智能体聊天</b><br/>大总管 + 7 位专业管家</sub></td>
+    <td align="center"><sub><b>多智能体群聊</b><br/>按需拉群协同，确认后执行</sub></td>
+    <td align="center"><sub><b>账本与长期记忆</b><br/>钱、日程、健康与「我对你的了解」</sub></td>
+  </tr>
+</table>
+
+</div>
+
+---
 
 住在手机里的家庭 AI 管家。数据存在家里的主机上，模型可以用家里部署的，也可以用云端 API（默认千问）。管家能记事、提醒、识别短信里的账单和快递、自动记账、按目标主动提醒，并且每一步可审计、可撤销。
 
