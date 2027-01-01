@@ -4,6 +4,10 @@
 
 ![Hearth 助手首页](docs/assets/hearth-home.png)
 
+| 多智能体聊天 | 发起群聊（8 位管家） | 我的账本与记忆 |
+| :---: | :---: | :---: |
+| <img src="docs/assets/hearth-chat.jpg" width="240" alt="Hearth 多智能体聊天列表" /> | <img src="docs/assets/hearth-team.jpg" width="240" alt="Hearth 发起多智能体群聊" /> | <img src="docs/assets/hearth-profile.jpg" width="240" alt="Hearth 我的账本与长期记忆" /> |
+
 住在手机里的家庭 AI 管家。数据存在家里的主机上，模型可以用家里部署的，也可以用云端 API（默认千问）。管家能记事、提醒、识别短信里的账单和快递、自动记账、按目标主动提醒，并且每一步可审计、可撤销。
 
 ## 在家庭智能体系统里
